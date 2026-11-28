@@ -2786,26 +2786,32 @@ joursModal.addEventListener("click", e => {
 
 // ---- Vue Carte : affichage alternatif des circuits ----
 var viewModeVue = false;
-var vueViewEl = null;
-var calViewEl = null;
-var vueBtnEl = null;
+
+function getVueViewEl(){ return document.getElementById("vueView"); }
+function getCalViewEl(){ return document.getElementById("calView"); }
+function getVueBtnEl(){ return document.getElementById("vueBtn"); }
 
 function toggleVue(){
   viewModeVue = !viewModeVue;
+  var vv = document.getElementById("vueView");
+  var cv = document.getElementById("calView");
+  var btn = document.getElementById("vueBtn");
   if(viewModeVue){
-    calViewEl.style.display = "none";
-    vueViewEl.style.display = "block";
-    vueBtnEl.classList.add("actif");
+    if(cv) cv.style.display = "none";
+    if(vv) vv.style.display = "block";
+    if(btn) btn.classList.add("actif");
     renderVue();
   } else {
-    vueViewEl.style.display = "none";
-    calViewEl.style.display = "";
-    vueBtnEl.classList.remove("actif");
+    if(vv) vv.style.display = "none";
+    if(cv) cv.style.display = "";
+    if(btn) btn.classList.remove("actif");
   }
 }
 
 function renderVue(){
   if(!viewModeVue) return;
+  var vv = document.getElementById("vueView");
+  if(!vv) return;
   var q = document.getElementById("filtre-commune") ? document.getElementById("filtre-commune").value.trim() : "";
   var ventF = document.getElementById("filtre-vent") ? document.getElementById("filtre-vent").value : "all";
 
@@ -2856,18 +2862,18 @@ function renderVue(){
   if(!html){
     html = '<div style="text-align:center;padding:40px;color:#64748b;">Aucun circuit ne correspond aux filtres.</div>';
   }
-  vueViewEl.innerHTML = html;
+  vv.innerHTML = html;
 
   // Initialiser les cartes Leaflet après injection du DOM
   DATA.forEach(function(day){
     day.circuits.forEach(function(c){
-      var q = document.getElementById("filtre-commune") ? document.getElementById("filtre-commune").value.trim() : "";
-      var ventF = document.getElementById("filtre-vent") ? document.getElementById("filtre-vent").value : "all";
-      if(q && !c.route.toLowerCase().includes(q.toLowerCase())) return;
-      if(ventF !== "all"){
+      var q2 = document.getElementById("filtre-commune") ? document.getElementById("filtre-commune").value.trim() : "";
+      var ventF2 = document.getElementById("filtre-vent") ? document.getElementById("filtre-vent").value : "all";
+      if(q2 && !c.route.toLowerCase().includes(q2.toLowerCase())) return;
+      if(ventF2 !== "all"){
         var t2 = TRACKS[tk(day.date, c)] || {};
         var ori2 = t2.ori || "";
-        if(!ori2.includes(ventF)) return;
+        if(!ori2.includes(ventF2)) return;
       }
       var t2 = TRACKS[tk(day.date, c)] || {};
       if(!t2.pts || !t2.pts.length) return;
@@ -2885,18 +2891,7 @@ function renderVue(){
       map.fitBounds(latlngs, { padding: [20, 20] });
       el._leaflet_map = map;
     });
-  });}
-
-// Initialisation immédiate (le script est en fin de body, les éléments existent déjà)
-vueViewEl = document.getElementById("vueView");
-calViewEl = document.getElementById("calView");
-vueBtnEl = document.getElementById("vueBtn");
-vueBtnEl.addEventListener("click", toggleVue);
-
-// Re-render la vue quand les filtres changent
-var _filtreCommune = document.getElementById("filtre-commune");
-var _filtreVent = document.getElementById("filtre-vent");
-if(_filtreCommune)_filtreCommune.addEventListener("input", function(){ if(viewModeVue) renderVue(); });
-if(_filtreVent)_filtreVent.addEventListener("change", function(){ if(viewModeVue) renderVue(); });</script>
+  });
+}</script>
 </body>
 </html>
