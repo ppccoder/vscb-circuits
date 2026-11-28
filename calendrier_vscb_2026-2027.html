@@ -137,9 +137,9 @@
   /* Vue liste */
   #listView{display:none}  .lmonth{margin:18px 0 6px}
   /* en mode liste : la ligne recherche + Liste/Imprimer + Aujourd'hui disparaît (seuls restent Imprimer/PDF et Retour) */
-  .toolbar.mode-liste #searchBtn, .toolbar.mode-liste #listBtn, .toolbar.mode-liste #todayBtn, .toolbar.mode-liste #ventBtn, .toolbar.mode-liste #parcBtn, .toolbar.mode-liste #helpBtn, .toolbar.mode-liste #effBtn{display:none}
+  .toolbar.mode-liste #searchBtn, .toolbar.mode-liste #listBtn, .toolbar.mode-liste #todayBtn, .toolbar.mode-liste #ventBtn, .toolbar.mode-liste #parcBtn, .toolbar.mode-liste #helpBtn, .toolbar.mode-liste #effBtn, .toolbar.mode-liste #vueBtn{display:none}
   /* Vue circuit plein écran (façon vue liste) : barre dédiée + fiche intégrée à la page */
-  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #listBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn{display:none}
+  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #listBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn{display:none}
   #circHead{display:none;max-width:960px;margin:2px auto 10px}
   #circHead h2{margin:0 0 2px;font-size:1.15rem}
   #circHead .date-sub{color:var(--muted);font-size:.85rem}
@@ -291,6 +291,10 @@
   #vueView .vue-titre{font-size:1.25rem;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:10px}
   #vueView .vue-meta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:1rem}
   #vueView .vue-date{margin-left:auto;font-size:.85rem;font-weight:600;color:#64748b;text-transform:capitalize}
+  #vueView .vue-eff-box{display:inline-flex;align-items:center;gap:5px;font-size:.9rem;font-weight:600;color:#1e3a8a}
+  #vueView .eff{width:54px;font-size:.9rem;padding:3px 5px;margin-left:0}
+  #vueView .vue-container{cursor:pointer;transition:box-shadow .15s,border-color .15s}
+  #vueView .vue-container:hover{border-color:#0ea5e9;box-shadow:0 3px 12px rgba(14,165,233,.18)}
   #vueView .vue-imp{font-size:.7rem;font-weight:700;color:#fff;background:#0ea5e9;border-radius:5px;padding:1px 7px;text-transform:uppercase;letter-spacing:.03em}
   #vueView .vue-km{font-size:1rem;font-weight:600;color:#0ea5e9}
   #vueView .vue-d{font-size:1rem;font-weight:600;color:#c2410c}
@@ -911,6 +915,8 @@ function fermerCirc(){
   } else if (circRetour === "rech") {
     resultsBox.style.display = "block";
     document.getElementById("searchHint").style.display = "flex";
+  } else if (circRetour === "vue") {
+    ouvrirVue();
   } else {
     calView.style.display = "";
   }
@@ -939,6 +945,12 @@ function restaurerVue(s){
   document.querySelector("#topbar .toolbar").classList.remove("mode-liste", "mode-circ", "mode-rb");
   if (s && s.vue === "circ" && byISO[s.iso]) {
     openDay(s.iso, true);
+    if (s.depuis === "vue") {
+      circRetour = "vue";
+      if (s.i) { circIdx = s.i; majCircBar(); }
+    }
+  } else if (s && s.vue === "vue") {
+    ouvrirVue();
   } else if (s && s.vue === "pile" && ventSel.length) {
     ouvrirSelVent(true);
   } else if (s && s.vue === "rb" && byISO[s.iso]) {
@@ -2828,21 +2840,45 @@ function vueMiniCarte(t){
     + '</svg>';
 }
 
-function toggleVue(){
-  viewModeVue = !viewModeVue;
+function ouvrirVue(){
+  viewModeVue = true;
   var vv = document.getElementById("vueView");
   var cv = document.getElementById("calView");
   var btn = document.getElementById("vueBtn");
-  if(viewModeVue){
-    if(cv) cv.style.display = "none";
-    if(vv) vv.style.display = "block";
-    if(btn) btn.classList.add("actif");
-    renderVue();
-  } else {
-    if(vv) vv.style.display = "none";
-    if(cv) cv.style.display = "";
-    if(btn) btn.classList.remove("actif");
-  }
+  if(cv) cv.style.display = "none";
+  if(vv) vv.style.display = "block";
+  if(btn) btn.classList.add("actif");
+  try { if (!history.state || history.state.vue !== "vue") history.pushState({ vue: "vue" }, ""); } catch (e) {}
+  renderVue();
+}
+function fermerVue(){
+  viewModeVue = false;
+  var vv = document.getElementById("vueView");
+  var cv = document.getElementById("calView");
+  var btn = document.getElementById("vueBtn");
+  if(vv) vv.style.display = "none";
+  if(cv) cv.style.display = "";
+  if(btn) btn.classList.remove("actif");
+  try { if(history.state && history.state.vue === "vue") history.replaceState({ vue: "cal" }, ""); } catch (e) {}
+}
+function toggleVue(){
+  if(viewModeVue) fermerVue(); else ouvrirVue();
+}
+
+// Ouvre la fiche détaillée d'un circuit depuis le mode Vue
+function ouvrirCircuitVue(iso, i){
+  if(!iso) return;
+  viewModeVue = false;
+  var vv = document.getElementById("vueView");
+  var cv = document.getElementById("calView");
+  var btn = document.getElementById("vueBtn");
+  if(vv) vv.style.display = "none";
+  if(cv) cv.style.display = "none";
+  if(btn) btn.classList.remove("actif");
+  openDay(iso);
+  circRetour = "vue";                       // ↩ Retour ramènera au mode Vue
+  if(i > 0){ circIdx = i; majCircBar(); }
+  history.replaceState({ vue: "circ", iso: iso, i: i, depuis: "vue" }, "");
 }
 
 function renderVue(){
@@ -2856,17 +2892,16 @@ function renderVue(){
 
   var html = '';
   DATA.forEach(function(day){
-    day.circuits.forEach(function(c){
+    day.circuits.forEach(function(c, idx){
       if(q && c.route.toLowerCase().indexOf(q) === -1) return;
       var key = tk(day.date, c);
       var t = TRACKS[key] || {};
       if(ventF !== "all" && (t.ori || "").indexOf(ventF) === -1) return;
 
       var isImported = !!IMPORTS[key];
-      var effVal = EFFETIFS[key];
-      var effHtml = effVal ? '<span class="vue-eff">👥 ' + effVal + ' cycliste' + (effVal > 1 ? 's' : '') + '</span>' : '';
+      var nb = EFFETIFS[key] || "";
 
-      html += '<div class="vue-container">';
+      html += '<div class="vue-container" data-iso="' + day.date + '" data-i="' + idx + '" title="Ouvrir la fiche détaillée du circuit">';
       html += '<div class="vue-carte">' + vueMiniCarte(t) + '</div>';
       html += '<div class="vue-infos">';
       html += '<div class="vue-titre">🚴 ' + (c.roule ? "Parcours roulé " : "Circuit ") + escX(c.label)
@@ -2876,7 +2911,7 @@ function renderVue(){
       html += '<span class="vue-km">' + c.km + ' km</span>';
       html += '<span class="vue-d">D+ ' + (t.asc || 0) + ' m</span>';
       html += '<span class="vue-ori">' + (t.ori || "—") + '</span>';
-      html += effHtml;
+      html += '<label class="vue-eff-box" title="Nombre de cyclistes présents à cette sortie">👥 <input type="number" min="0" class="eff" data-key="' + escX(key) + '" value="' + nb + '"></label>';
       html += '</div>';
       html += '<div class="vue-sep"></div>';
       html += '<div class="vue-meteo">' + (METEO[day.date] ? '🌡️ ' + METEO[day.date].t + '° · ' + METEO[day.date].w + ' km/h' : 'Météo : —') + '</div>';
@@ -2895,6 +2930,27 @@ function renderVue(){
     html = '<div style="text-align:center;padding:40px;color:#64748b;">Aucun circuit ne correspond aux filtres.</div>';
   }
   vv.innerHTML = html;
+
+  // Saisie des effectifs directement dans la vue
+  vv.querySelectorAll("input.eff[data-key]").forEach(function(inp){
+    inp.addEventListener("click", function(e){ e.stopPropagation(); });
+    inp.addEventListener("change", function(){
+      var k = this.dataset.key, v = parseInt(this.value || "0", 10);
+      if(v >= 1) EFFETIFS[k] = v;
+      else { delete EFFETIFS[k]; this.value = ""; }
+      try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
+      var p = document.getElementById("effPanel");
+      if(p && p.style.display === "flex") majEffListe();
+    });
+  });
+
+  // Clic sur un circuit : fiche détaillée
+  vv.querySelectorAll(".vue-container").forEach(function(el){
+    el.addEventListener("click", function(e){
+      if(e.target.closest("input")) return;
+      ouvrirCircuitVue(el.dataset.iso, Number(el.dataset.i));
+    });
+  });
 }
 
 // Re-rendu quand les filtres changent (noms uniques pour éviter les doublons)
