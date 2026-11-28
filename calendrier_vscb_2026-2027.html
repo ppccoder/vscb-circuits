@@ -2796,7 +2796,8 @@ joursOk.onclick = () => {
     if (cb.checked) joursSelectionnes.add(Number(cb.dataset.dow));
   });
   joursModal.style.display = "none";
-  renderMonth();   // recharger l'affichage avec le filtre
+  renderMonth();                              // recharger le calendrier avec le filtre
+  if(viewModeVue) renderVue();                // et la vue Carte si elle est affichée
 };
 
 // Fermer en cliquant à l'extérieur de la modale
@@ -2886,7 +2887,9 @@ function renderVue(){
   var ventF = elV ? elV.value : "all";
 
   var html = '';
+  var nbJours = joursSelectionnes.size;
   DATA.forEach(function(day){
+    if(nbJours < 7 && !joursSelectionnes.has(new Date(day.date + "T12:00:00").getDay())) return;
     day.circuits.forEach(function(c, idx){
       if(q && c.route.toLowerCase().indexOf(q) === -1) return;
       var key = tk(day.date, c);
@@ -2922,7 +2925,12 @@ function renderVue(){
   });
 
   if(!html){
-    html = '<div style="text-align:center;padding:40px;color:#64748b;">Aucun circuit ne correspond aux filtres.</div>';
+    var actifs = [];
+    if(q) actifs.push("commune");
+    if(ventF !== "all") actifs.push("vent");
+    if(nbJours < 7) actifs.push("jours");
+    html = '<div style="text-align:center;padding:40px;color:#64748b;">Aucun circuit ne correspond aux filtres'
+      + (actifs.length ? " (" + actifs.join(", ") + ")" : "") + '.</div>';
   }
   vv.innerHTML = html;
 
