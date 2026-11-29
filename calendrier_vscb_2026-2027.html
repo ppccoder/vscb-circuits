@@ -43,7 +43,8 @@
   .topbar.peut-gauche.peut-droite .toolbar{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
   body.tbglisse, body.tbglisse .toolbar, body.tbglisse .toolbar *{cursor:grabbing!important}
   /* Barre fixe (recherche + boutons + libellé de résultat) — sous l'en-tête */
-  .topbar{position:sticky;top:var(--hdrH,72px);z-index:40;background:rgba(255,255,255,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.65);padding-top:10px;padding-bottom:6px;box-shadow:0 8px 14px -10px rgba(20,30,45,.22);margin-bottom:4px}
+  /* Barre de boutons : pleine largeur de l'écran, quel que soit l'appareil */
+  .topbar{position:sticky;top:var(--hdrH,72px);z-index:40;width:100%;background:rgba(255,255,255,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.65);padding:10px 12px 6px;box-shadow:0 8px 14px -10px rgba(20,30,45,.22);margin-bottom:4px}
   /* Recherche de commune : bouton loupe + fenêtre de saisie */
   #rechPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,430px);background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
   #rechPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
@@ -366,26 +367,27 @@
   </div>
 </div>
 
-<main class="wrap">
-  <div id="topbar" class="topbar">
-    <div class="toolbar">
-      <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)">🔍 Commune</button>
-      <button class="btn" id="listBtn" title="Liste complète de la saison">📃 Liste / Imprimer</button>
-      <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)">🧭 Vent</button>
-      <button class="btn" id="todayBtn" title="Aller au mois courant">📅 Aujourd'hui</button>
-      <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement">💾 Mes parcours</button>
-      <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement">👥 Effectifs</button>
-      <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier">📖 Aide</button>
-      <button class="btn" id="vueBtn" title="Basculer entre vue Calendrier et vue Carte" onclick="toggleVue()">👁️ Vue</button>
-      <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine">📅 Jours</button>
-      <div id="circActions" style="display:none"></div>
-      <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
-    </div>
-    <div class="hint" id="searchHint" style="display:none;margin:2px 0 0;align-items:center;gap:10px;flex-wrap:wrap">
-      <span id="searchHintTxt"></span>
-      <button class="btn" id="resBack" title="Fermer les résultats et revenir au calendrier complet">↩ Calendrier complet</button>
-    </div>
+<div id="topbar" class="topbar">
+  <div class="toolbar">
+    <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)">🔍 Commune</button>
+    <button class="btn" id="listBtn" title="Liste complète de la saison">📃 Liste / Imprimer</button>
+    <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)">🧭 Vent</button>
+    <button class="btn" id="todayBtn" title="Aller au mois courant">📅 Aujourd'hui</button>
+    <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement">💾 Mes parcours</button>
+    <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement">👥 Effectifs</button>
+    <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier">📖 Aide</button>
+    <button class="btn" id="vueBtn" title="Basculer entre vue Calendrier et vue Carte" onclick="toggleVue()">👁️ Vue</button>
+    <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine">📅 Jours</button>
+    <div id="circActions" style="display:none"></div>
+    <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
   </div>
+  <div class="hint" id="searchHint" style="display:none;margin:2px 0 0;align-items:center;gap:10px;flex-wrap:wrap">
+    <span id="searchHintTxt"></span>
+    <button class="btn" id="resBack" title="Fermer les résultats et revenir au calendrier complet">↩ Calendrier complet</button>
+  </div>
+</div>
+
+<main class="wrap">
 
   <div id="calView">
     <div class="grid" id="grid"></div>
