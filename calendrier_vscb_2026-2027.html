@@ -31,16 +31,22 @@
   .hbadge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:2px 8px;border-radius:99px;font-size:.72rem;white-space:nowrap}
   /* Barre de boutons sur UNE seule ligne : on glisse de gauche à droite (doigt ou souris) */
   .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;margin:0 0 2px;
-    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;
+    width:100%;max-width:none;
+    overflow-x:auto;overflow-y:hidden;
     -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-behavior:smooth;
-    padding-bottom:2px}
-  .toolbar::-webkit-scrollbar{display:none;height:0}
+    padding-bottom:3px}
   .toolbar>*{flex:0 0 auto}
   .toolbar #circActions{flex-wrap:nowrap}
-  /* voile discret sur le bord : indique qu'il reste des boutons à faire glisser */
-  .topbar.peut-gauche .toolbar{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px);mask-image:linear-gradient(to right,transparent,#000 26px)}
-  .topbar.peut-droite .toolbar{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
-  .topbar.peut-gauche.peut-droite .toolbar{-webkit-mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+  /* barre de défilement fine et visible quand les boutons dépassent (repère surtout utile à la souris) */
+  .topbar .toolbar{scrollbar-width:thin;scrollbar-color:#1e3a8a rgba(30,58,138,.14)}
+  .topbar .toolbar::-webkit-scrollbar{height:7px}
+  .topbar .toolbar::-webkit-scrollbar-track{background:rgba(30,58,138,.10);border-radius:4px}
+  .topbar .toolbar::-webkit-scrollbar-thumb{background:#1e3a8a;border-radius:4px}
+  /* Sur ordinateur (écran large) : tous les boutons restent visibles, retour à la ligne si besoin.
+     Sur téléphone, on garde une seule ligne que l'on fait glisser. */
+  @media (pointer:fine), (min-width:900px){
+    .topbar .toolbar{flex-wrap:wrap;overflow-x:visible;padding-bottom:0}
+  }
   body.tbglisse, body.tbglisse .toolbar, body.tbglisse .toolbar *{cursor:grabbing!important}
   /* Barre fixe (recherche + boutons + libellé de résultat) — sous l'en-tête */
   /* Barre de boutons : pleine largeur de l'écran, quel que soit l'appareil */
