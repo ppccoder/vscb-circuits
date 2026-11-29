@@ -1,0 +1,532 @@
+# VSCB — Effectifs des sorties + publication GitHub (faisabilité)
+
+> Décisions prises lors de l'échange « VSCB effectifs : saisie locale + publication GitHub (faisabilité) ».
+> Rien n'a été modifié dans le calendrier à ce stade — tout ceci est un plan pour plus tard.
+
+## Ce qui a été décidé
+
+1. **Effectifs des sorties** : l'utilisateur veut, à terme, afficher le nombre de cyclistes
+   présents le jour de la sortie dans les cases du calendrier.
+2. **Solution retenue (option C via GitHub)** : saisie manuelle en local → consolidation
+   périodique (ex. tous les mois) → publication sur GitHub Pages pour tout le club.
+3. **Bouton de publication dans le programme** : un bouton « 📤 Publier sur GitHub »
+   enverra les saisies locales vers le dépôt — via un relais, pas en direct.
+
+## Architecture convenue
+
+```
+Téléphone (file://)                    Relais Google Apps Script           GitHub
+saisie effectifs + autres infos  →  vérifie mot de passe club  →  écrit effectifs.json
+(localStorage, bouton export          + détient le jeton GitHub       dans le dépôt
+secours)                                 (propriétés du script)       (Contents API)
+                                                                          ↓
+                                            site GitHub Pages à jour (~1 min) pour tout le club
+```
+
+- **Variante rejetée** : jeton GitHub embarqué dans le HTML (variante A) → lisible
+  par quiconque dans le code source public. Refusée.
+- **Variante retenue (B)** : relais Google Apps Script gratuit, mot de passe club +
+  jeton stockés dans les **propriétés du script** (compte Google de l'utilisateur).
+  Le téléphone ne connaît que le mot de passe ; le public ne connaît rien.
+- **Lecture de `effectifs.js`** : petit fichier à côté du HTML, chargé par la page ;
+  mise à jour mensuelle = remplacer ce fichier seulement (pas de régénération du
+  gros HTML). Fonctionne aussi en local s'il est posé à côté du fichier.
+
+## Rôles
+
+- **Membres du club** : consultent l'URL du site — aucun mot de passe, rien à télécharger.
+- **Diffuseurs** (l'utilisateur, éventuellement 1-2 personnes du bureau) : détiennent
+  le mot de passe club pour publier. Ne pas le distribuer à tous les membres.
+- Option future possible : inscription « Je participe » par les membres → liste
+  provisoire modérable côté relais, chiffre définitif publié par le diffuseur.
+
+## Points de vigilance à rappeler au moment de faire
+
+1. Dépôt GitHub **public** obligatoire (Pages gratuite) — le calendrier sera visible de tous.
+2. Vie privée : n'afficher que le compteur (+ prénoms éventuels), trancher avec le club (RGPD).
+3. Le mot de passe peut être mémorisé sur le téléphone (localStorage) — risque limité
+   au vol physique du téléphone ; sinon le retaper à chaque publication (1×/mois).
+4. Version locale `file://` : le compteur temps réel n'y marche pas, mais tout le reste
+   fonctionne ; le bouton de publication passe par le relais (CORS GitHub OK depuis file://).
+5. Ordre de mise en œuvre conseillé : ① création dépôt + activation Pages,
+   ② saisie locale + bouton export, ③ bouton de publication via relais Apps Script,
+   ④ (plus tard, si voulu) inscription en ligne par les membres.
+6. Suivi GPS du cycliste (souhait exprimé le 15/11) : afficher en TEMPS RÉEL la position
+   du cycliste sur la carte du circuit quand le GPS est engagé — en mode PÉRIODIQUE :
+   capter le signal toutes les 30 s (getCurrentPosition dans une boucle, GPS rendu au
+   système entre deux prises = économie de batterie) et déplacer le point bleu de la
+   carte. Possibles : réglage 15/30/60 s, lissage d'affichage entre deux prises,
+   verrouillage d'écran (Wake Lock), alerte « hors tracé ». Conditions : ne fonctionne
+   que sur la version hébergée HTTPS (GitHub Pages) — file:// bloque le GPS ; écran
+   allumé/page visible requis. Position strictement locale (rien n'est envoyé).
+   Constat technique : le GPS est refusé par les navigateurs sur les pages non HTTPS
+   (file://) — d'où le rattachement de ce souhait à l'étape ① (GitHub Pages).
+7. Enregistrement du parcours roulé (souhait exprimé le 15/11) — RÉALISÉ v29
+   (16/11, commit 5d66efe) : bouton 🔴 Démarrer/⏹ Arrêter dans la barre de chaque
+   circuit, badge 🔴 km cliquable dans le bandeau du haut, ligne d'info sous les
+   boutons, tracé rouge pointillé sur la carte ouverte, recâblage automatique
+   après navigation (reattacheRec dans openDay/ouvrirSelVent), export GPX 1.1
+   horodaté ROULE_C<label>_<date>.gpx avec altitude lissée (moyenne glissante ±2) ;
+   filtres : précision > 40 m ignorée, saut > 90 km/h ignoré, point gardé si
+   ≥ 8 m ou ≥ 15 s ; copies de secours localStorage (vscb_rec_en_cours pendant,
+   vscb_dernier_gpx_roule après). Reste voulu : réglage 15/30/60 s si besoin.
+   → SIMPLIFIÉ v30 (16/11, commit ca6c1ad) sur décision utilisateur : le bouton 🔴
+   (et tout le moteur d'enregistrement) est RETIRÉ, remplacé par l'IMPORT d'un
+   GPX roulé exporté d'une appli (Strava, enregistreur du téléphone…) : bouton
+   📥 Importer un GPX sur chaque fiche (marche même hors connexion file://),
+   remplace tracé + km + profil + roadbook + GPX téléchargeable du circuit,
+   mémorisé en localStorage (vscb_gpx_roule, ré-appliqué avant buildList via
+   restaurerImports), réversible par ♻️ Tracé officiel (originaux gardés en
+   t._officiel) ; décimation à 2 500 pts, altitudes manquantes recopiées.
+   → v35 (16/11, commit d6eefb4) : à l'import, les COMMUNES TRAVERSÉES sont
+   recalculées automatiquement sur le parcours roulé (table embarquée des 193
+   lieux du secteur issue de geo_stop.json, dédupliquée ; détection ≤ 800 m du
+   centre, ordre du parcours ; 21-32 ms). Sont mis à jour : chaîne de communes
+   de la fiche, marqueurs de la carte, roadbook (km/cap/alt réels), recherche,
+   GPX exporté. Calibré sur les 156 circuits officiels : 99,9 % des communes
+   officielles retrouvées (la liste roulée est plus complète : villages frôlés
+   inclus). ♻️ Tracé officiel restaure communes officielles incluses.
+   → v36 (17/11, commit 9a26ca5) : l'import est possible sur N'IMPORTE QUELLE
+   date du calendrier, même SANS circuit officiel (jour de semaine hors sortie
+   ou date hors saison perpétuelle). Sur le calendrier, le numéro du jour est
+   cliquable ; une fiche « 🚴 Parcours roulé (importé) » est créée à la volée
+   (assureCircuitRoule, label R, km —), l'import la remplit (tracé, km, profil,
+   communes, roadbook) et restaurerImports la recrée au rechargement
+   (evDe(iso) crée l'entrée calendrier si besoin, weekday calculé).
+   → v37 (17/11, commit 05f6ca2) : panneau « 💾 Mes parcours » dans la barre
+   du haut (bouton à droite de 📅 Aujourd'hui). Liste les GPX roulés importés
+   de l'appareil (date, circuit, km, points, fichier) avec retrait individuel
+   ♻️ (officiel → annuleImport ; roulé sans officiel → fiche supprimée).
+   ⬇ Sauvegarder JSON : tous les imports dans parcours_roules_vscb.json
+   (showSaveFilePicker sur PC, a.download sur mobile). ⬆ Charger JSON :
+   fusion dans IMPORTS (entrées invalides rejetées) + persist + reload.
+   Le JSON = sauvegarde/synchronisation entre appareils ; localStorage reste
+   le stockage primaire. Round-trip testé en node (2 parcours, 108 Ko).
+   → v38 (17/11, commit 7dcac46) : ARCHITECTURE — les tracés GPX quittent le
+   HTML (qui passe de 10,5 Mo à 320 Ko : TRACKS metadata sans pts + FULLPTS
+   vide) pour circuits_gpx.json dans le dépôt (~10,2 Mo, 156 tracés décimés
+   + 156 complets, v/date incluses). Au démarrage : chargerGpx() fetch
+   circuits_gpx.json (cache:no-cache, repli URL absolue Pages), copie dans
+   IndexedDB (base vscb_gpx, store traces, clé circuits_gpx) pour le
+   hors-ligne ; bascule sur la copie si pas de connexion ; écran d'attente
+   #gpxLoading (spinner + msg + 🔄 Réessayer). restaurerImports/buildList/
+   renderMonth déplacés APRÈS le chargement du JSON. Import, communes, 💾
+   Mes parcours inchangés (tests node : pipeline complet OK, ♻️ = valeurs du
+   JSON). Zip inclut désormais les 2 fichiers. Étape ③ simplifiée : le
+   relais écrira un JSON de données au lieu de réécrire le HTML.
+   → Étape ③ DÉCIDÉE (17/11, à faire) : bouton 📤 Publier RÉSERVÉ
+   (l'utilisateur seul). Montant validé : relais Apps Script chez Google
+   (script.google.com, compte de l'utilisateur, ~5 min de déploiement de
+   son côté) — clé secrète + jeton GitHub fine-grained limité au SEUL
+   fichier circuits_gpx.json, stockés dans le script Apps Script (jamais
+   dans le HTML public) ; clé demandée 1re fois puis mémorisée en
+   localStorage de l'appareil ; bouton 📤 visible seulement après clé
+   acceptée. Le relais met à jour circuits_gpx.json (10,2 Mo) via l'API
+   GitHub — possible et sûr depuis la v38 (plus de réécriture du HTML).
+   Priorité demain : soit étape ③, soit étape ② (effectifs) — au choix.
+   → v39 (18/11, commit 894c829) : CORRECTION BUG — après ♻️ Tracé officiel (ou import), le kilométrage affiché dans les pastilles du calendrier restait l'ancien (importé) tant qu'on ne rechargeait pas la page. majApresImport appelle maintenant renderMonth() pour que le calendrier se régénère immédiatement avec le bon km. Testé sur la date du 3 octobre 2026.
+   → v40 (18/11, commit 0d592c8) : ♻️ Tracé officiel sur une date SANS circuit
+   officiel (fiche « Parcours roulé » créée à la volée) retire complètement
+   la fiche (tracé, km, communes, localStorage) au lieu de laisser une coquille
+   « — km » dans le calendrier ; la cellule redevient vide et renderMonth()
+   régénère le calendrier immédiatement.
+   → v41 (18/11, commit c15077b) : différenciation visuelle des circuits roulés dans le calendrier — les pastilles km des parcours importés (c.roule) s'affichent avec un fond orangé (#f39c12, texte blanc) via la classe .chip.roule ; les circuits officiels conservent leur couleur classique (dimanche/mardi). Nouvelle classe CSS ajoutée, rendu modifié dans renderMonth().
+   → v42 (18/11, commit 7e65df9) : le bouton « 💾 Mes parcours » n'apparaît plus que sur l'écran principal du calendrier — masqué automatiquement en mode liste, circuit plein écran et roadbook grâce aux classes existantes .toolbar.mode-liste / .mode-circ / .mode-rb (3 règles CSS, pas de JS ajouté).
+   → v43 (18/11, commit e5b21cd) : CORRECTION BUG DONNÉES — sur le circuit 34.2
+   (dates 2027-05-23 et 2027-05-25, versions normale et à l'envers), les
+   coordonnées de Chabosse étaient aberrantes ([46.64631,-0.38878]) et
+   remplacées par les bonnes ([46.11615,-0.67939]) dans le tableau geo de
+   DATA. La table COMMUNES contenait déjà une valeur proche.
+   → v44 (18/11, commit 6bc9a7f) : EFFETIFS PAR SORTIE — chaque cellule du
+   calendrier comporte maintenant un petit input à côté de la puce km pour
+   saisir le nombre de cyclistes présents (stockage localStorage clé
+   vscb_effectifs, persistant entre visites). Panneau « 👥 Effectifs » avec
+   liste des saisies, export JSON (effectifs_vscb.json) et import JSON
+   (fusion). Au démarrage, la page tente aussi de charger effectifs.json
+   depuis GitHub (cache:no-cache) et fusionne les valeurs avec le localStorage.
+   Pour partager : exporter le JSON, me l'envoyer, je le dépose sur GitHub
+   (fichier effectifs.json) et il se recharge automatiquement sur tous les
+   appareils.
+   → v45 (18/11, commit 2f2583c) : PANNEau D'AIDE — nouveau bouton « 📖 Aide » dans la barre du haut
+   ouvrant un panneau expliquant toutes les fonctionnalités : calendrier, fiche circuit,
+   import GPX, Mes parcours, Effectifs, filtre vent, recherche commune, aujourd'hui,
+   hors-ligne. Masqué automatiquement en mode liste/circuit/roadbook (règle CSS #helpBtn).
+   → v46 (18/11, commit d6a4654) : scroll glissant du calendrier sur mobile — #calView
+   reçoit overflow-x:auto, -webkit-overflow-scrolling:touch et overscroll-behavior:contain
+   pour un défilement inertiel à gauche/droite au lieu d'un arrêt brutal (notamment sur iOS).
+   → v47 (18/11, commit dbba998) : SWIPE GLISSANT du calendrier — un geste franc vers la gauche
+   fait glisser le mois en cours hors de l'écran (translation 90% sur 0,28 s) avant d'afficher le
+   mois suivant ; un geste vers la droite fait revenir au mois précédent (borne : oct. 2026).
+   Bien plus fluide que le changement brutal précédent.
+   → v48 (19/11, commit d0cd092) : panneau d'aide — suppression du bouton ✕ (helpClose)
+   qui s'affichait en bandeau centré (pas de style .vfermer sur #helpPanel) et faisait
+   doublon avec le bouton « ✅ Fermer » en bas du panneau. CSS #helpPanel h3 sans marge droite.
+   → v49 (19/11, commit 7d6aa59) : MÉTÉO — chaque cellule du calendrier affiche la météo du jour
+   (icône WMO, température à l'heure de départ : Dim 9 h/8 h 30, Mar 13 h 30/14 h, 9 h les autres
+   jours) et le vent (flèche orientée + km/h, infobulle min/max/pluie/direction). Source : meteo.json
+   lu sur GitHub au démarrage (fait référence pour les dates qu'il contient) ; si une date manque,
+   appel Open-Meteo forecast (past_days=92 + forecast_days=16) puis archive ERA5 au-delà de 92 jours,
+   cache localStorage vscb_meteo + vscb_meteo_maj (anti-rebond 3 h). meteo.json généré pour le
+   1/10/2026 → J+15 (65 jours, 4,4 Ko), arrondis alignés sur Math.round. Fichier ajouté au zip
+   téléphone (3 fichiers) et à la liste blanche .gitignore.
+   → v50 (19/11, commit f0e10b8) : icônes météo agrandies de 0,66 → 1,05 rem, température 0,68 rem,
+   ligne météo centrée verticalement (align-items:center, gap 3 px).
+   → v51 (19/11, commit 2732cb5) : icônes météo encore agrandies à 1,3 rem, température 0,72 rem.
+   → v52 (20/11, commit 79f30f0) : CALENDRIER VERTICAL — l'ancienne grille 7 colonnes est
+   remplacée par une liste : une ligne par journée (date, chips km, champ effectifs, météo, chevron),
+   empilées verticalement. Défilement de haut en bas et inversement avec enchaînement automatique
+   des mois (prepend en haut avec compensation de scroll, append en bas), flèches ‹ › et swipe
+   conservés, libellé du mois suivant la ligne visible, bouton Aujourd'hui qui défile jusqu'à la
+   ligne du jour. Bandeau « programme reconduit » désormais par bloc de mois. Correctif au passage :
+   renderMonth() après lecture de meteo.json (la météo n'apparaissait pas si le fichier arrivait
+   avant le premier rendu). meteo.json régénéré (66 jours, 1/10 → 5/12).
+   → v53 (20/11, commit aecc7f7) : suppression des flèches ‹ › (le seul défilement enchaîne
+   les mois ; swipe horizontal retiré, bouton Aujourd'hui conservé). Chaque ligne reprend les
+   données de la vue Liste : « Circuit X », km, D+ (m), orientation (🧭) et communes traversées
+   (c.route) sous chaque sortie, en plus du champ effectifs et de la météo.
+   → v54 (20/11, commit ba0cc30) : suppression du libellé de mois centré « Octobre 2026 » en haut
+   du calendrier (bloc .mois-nav retiré, plus de maj de #moisLabel) ; chaque bloc de mois garde son
+   propre titre .mhead. CSS .mois-nav supprimé.
+   → v55 (20/11, commit 3b8f9b3) : ORIENTATION DES IMPORTS — un parcours importé reçoit désormais
+   une orientation calculée selon la règle « axe de la plus grande diagonale du parcours » :
+   orientationTrace(pts) échantillonne ~800 points (dernier conservé), projette en équirectangulaire
+   (longitudes × cos lat moyenne) et cherche le couple de points le plus éloigné (O(n²) borné).
+   Le cap de la diagonale est orienté dans le sens du parcours (premier point visité → second),
+   converti en rose des 16 points (COMPASS) et affiché « A → B ». Branchement dans appliqueImport
+   (t.ori recalculé ; t._officiel.ori mémorise l'orientation du club) et dans annuleImport
+   (restauration de l'orientation officielle). Fiche « parcours roulé » : ori vide au départ.
+   Les ori officielles des 156 circuits ne sont pas recalculées (règle non reproductible à 100 %).
+   Tests : 21 contrôles jsdom + 21 contrôles orientation (dont GPX réel 12 235 pts → SE → NO en 3 ms).
+   → v56 (20/11, commit f6c4030) : RECHERCHE DE COMMUNE — la zone de saisie permanente de la barre
+   est remplacée par un bouton « 🔍 Commune ». Au clic, une fenêtre (#rechPanel, style des autres
+   panneaux) s'ouvre avec un champ, OK et Annuler. OK (ou touche Entrée) lance la recherche dans
+   c.route : si des circuits traversent la commune, la fenêtre se ferme et la liste des résultats
+   s'affiche (commune surlignée, km, date) ; sinon un message d'anomalie rouge reste affiché dans la
+   fenêtre, qui reste ouverte pour corriger. Annuler / ✕ / Échap referment. CSS .searchwrap et #search
+   supprimés, règles d'affichage de la barre (mode-liste/circ/rb) et impression mises à jour
+   (#rechPanel masqué à l'impression), aide réécrite. Tests : 26 contrôles jsdom dédiés + suites
+   calendrier (22) et orientation (21) toujours OK.
+   → v57 (20/11, commit f389cfd) : retouches de la recherche — la surcharge CSS #searchBtn
+   (font-size 1rem / padding) est retirée : le bouton « 🔍 Commune » a exactement la typographie
+   des autres boutons (Vent, Aujourd'hui…). La liste des résultats remonte en haut de page
+   (window.scrollTo(0) + padding-top 8px sur #results) : elle commence sous la barre de boutons.
+   Nouveau bouton « ↩ Calendrier complet » dans le bandeau de résultats (lui-même dans la barre
+   fixe, donc toujours visible en défilant) : runSearch("") ferme les résultats et réaffiche tout
+   le calendrier. Le bandeau #searchHint est passé en flex (span #searchHintTxt + bouton).
+   Tests : 33 contrôles jsdom recherche + calendrier (22) + orientation (21) OK.
+   → v58 (21/11, commit 303dd0d) : MÉTÉO — le vent (flèche de direction + vitesse) est agrandi à
+   0,72 rem avec line-height 1, exactement comme la température : la flèche (.wfl) et le bloc .wnd
+   ont désormais la même hauteur que .wtemp (avant : 0,58/0,62 rem). Unité « km/h » ajoutée après la
+   vitesse dans la ligne météo (l'infobulle la donnait déjà). Test : 22 contrôles jsdom (dont
+   ↑14 km/h, tailles CSS identiques, flèche orientée) OK.
+   → v59/v60 (21/11, commits 58a24e6 / aa3a924) : FLÈCHE DU VENT BIEN PLUS VISIBLE — le fin glyphe
+   « ↑ » gris (0,62 rem) est remplacé par une icône SVG à trait épais (stroke-width 2,9, 11 px)
+   posée sur une pastille ronde vert clair (--accent-soft, bordure verte, 1,05 rem) avec la flèche
+   en vert foncé #1f5c39 ; la vitesse passe en #3f5260. Rotation inline conservée (sens du vent).
+   Vérifié dans le navigateur sur la page en ligne (pastille 16,8 px, SVG 11x11, rotation 81°)
+   + capture zoomée. Tests jsdom (22 contrôles) OK.
+   → v61 (21/11, commit 6c3733a) : BOUTON « AUJOURD'HUI » SUR MOBILE — la journée sélectionnée
+   restait cachée sous la barre d'icônes (3 lignes sur petit écran). Cause : demanderScroll() calculait
+   le décalage avec header.offsetHeight + topbar.offsetHeight (hauteurs de mise en page, fausses quand
+   l'en-tête se replie et que la barre d'adresse change la hauteur de la fenêtre) et ne se recalait
+   qu'une seule fois, 420 ms après le début du défilement doux. Correctif : nouvelle fonction
+   basBarres() qui lit le bas RÉEL de la barre fixe à l'écran (getBoundingClientRect().bottom) ;
+   demanderScroll() attend ensuite que window.scrollY se stabilise (3 mesures à 80 ms d'intervalle,
+   max 3,2 s) puis recale sur basBarres() + 6 px, avec un second recalage 350 ms plus tard pour la fin
+   du repli de l'en-tête ; si l'utilisateur fait défiler (wheel/touchmove) le recalage est annulé.
+   decalageHaut() supprimée ; majMoisVisible() utilise basBarres(). Mesuré dans le navigateur sur la
+   page en ligne, barre sur 3 lignes (147 px) : écart journée/barre = 6 px après stabilisation
+   (avant : journée entièrement sous la barre). PC : 6 px également. Tests jsdom (22) OK.
+   → v62 (21/11, commit c20739b) : BOUTON 👥 EFFECTIFS RÉSERVÉ AU CALENDRIER — il n'apparaît plus
+   sur les autres écrans : résultats de recherche de commune, Liste / Imprimer, fiche d'un circuit,
+   roadbook. Mécanisme : majVueEff() appelée par un MutationObserver sur l'attribut style de #calView
+   (le bouton est visible uniquement quand #calView est affiché), + ajout de #effBtn aux règles CSS
+   .toolbar.mode-liste / .mode-circ / .mode-rb qui masquent déjà les autres boutons (évite tout
+   clignotement). Vérifié sur la page en ligne : calendrier → block, résultats → none, retour → block,
+   liste → none, retour → block ; aucune erreur console. 36 contrôles jsdom OK (dont 5 nouveaux).
+   → v63 (22/11, commit 0a0b0f5) : ANALYSE DES GPX IMPORTÉS REVUE — les communes ne sont plus
+   déduites d'un rayon de 800 m autour du bourg (ce qui ratait Villiers en Bois, La Chauvière mal
+   positionnée, Ensigné à 1,9 km, et ne gardait qu'un seul passage par commune, d'où « La Villedieu –
+   Asnières… – Usseau »). Désormais : contours communaux simplifiés (IGN / geo.api.gouv.fr, tolérance
+   ~200 m, 247 communes du secteur, 86 Ko embarqués dans le HTML) + index spatial par grille de 0,02° ;
+   chaque point du GPX est rattaché à sa commune (lacunes de lisière comblées par la limite la plus
+   proche). Les passages successifs sont conservés (une commune réapparaît si on y repasse), les
+   micro-passages < 150 m sont ignorés (longueur prise entre les milieux des segments d'entrée/sortie,
+   donc un passage d'un seul point compte quand même). Noms affichés : Beauvoir, Villiers en Bois,
+   La Villedieu, La Foye-Monjault, Brioux s/Boutonne, Villiers s/Chizé, Brieuil s/Chizé,
+   St Mandé s/Brédoire, Asnières en Poitou. Résultat sur le GPX du 21/11 (81 km) :
+   Beauvoir – Villiers en Bois – Chizé – La Villedieu – St Mandé s/Brédoire – Ensigné – Asnières en
+   Poitou – Brioux s/Boutonne – Villefollet – Brieuil s/Chizé – Villiers s/Chizé – Chizé – Villiers en
+   Bois – Beauvoir – La Foye-Monjault – Usseau – La Foye-Monjault – Beauvoir (18 passages), identique
+   avec l'export Openrunner (817 pts) et l'export Suunto (10 420 pts) ; analyse 37–115 ms.
+   Note : La Chauvière est un hameau d'Asnières-en-Poitou (son ancienne coordonnée dans COMMUNES
+   pointait « Ré », Paizay-le-Chapt) ; à l'échelle des communes, il est couvert par Asnières en Poitou.
+   Tests : 20 contrôles jsdom (chaîne exacte sur les 2 GPX, répétitions Chizé/La Foye/Villiers, Ensigné,
+   aucun lieu-dit, aller-retour synthétique) + import réel dans le navigateur sur la page en ligne.
+   → v64 (22/11) : EFFECTIFS ET PARCOURS ROULÉS PARTAGÉS VIA GITHUB — deux fichiers du dépôt
+   deviennent la référence, rechargée à chaque démarrage :
+   • effectifs.json : 5 sorties renseignées, dont 2 présents le 17/11/2026 (circuit 7.2) et
+     2 présents le 21/11/2026 (parcours roulé du jour, clé 2026-11-21#R). Le fichier est relu au
+     démarrage (cache: no-cache, puis repli sur l'adresse GitHub Pages) et les valeurs sont reportées
+     dans les champs 👥 du calendrier.
+   • parcours_roules_vscb.json (nouveau, 19 Ko) : GPX du 21/11/2026 (81,0 km, 817 pts, D+ 568 m,
+     ONO → ESE, 18 passages de communes) enregistré sous 2026-11-21#R — samedi sans sortie au
+     calendrier, la fiche « 🚴 Parcours roulé (importé) » est donc créée automatiquement. Au
+     démarrage, la page télécharge ce fichier et fusionne les parcours AVANT de restaurer les imports
+     (chargerGpx attend la promesse parcoursPret). Arbitrage par horodatage t : un import local plus
+     récent garde la priorité ; un parcours retiré (♻️ ou « Mes parcours ») laisse une pierre tombale
+     dans localStorage « vscb_gpx_suppr » et ne revient pas ; « ⬇ Sauvegarder JSON » réestampille
+     les entrées (t = maintenant) pour que le fichier publié fasse foi. Libellé calendrier : « 🚴 Roulé »
+     au lieu de « Circuit R ». Aide et panneau « Mes parcours » mis à jour.
+   Tests : 15 contrôles jsdom (ligne du 21/11 créée, 81 km, D+ 568 m, ONO → ESE, chaîne des communes,
+   effectifs 2 et 2, fusion, non-résurrection après retrait) + chargement réel dans le navigateur
+   (avant/après rechargement) sans erreur console.
+   → v65 (22/11) : LIBELLÉS COHÉRENTS POUR UN PARCOURS ROULÉ — plus aucun « Circuit R » à l'écran :
+   helper nomCircuit(c) → « 🚴 Roulé » (calendrier, vue Liste / Imprimer, roadbook, filtre vent) et
+   « parcours roulé » dans le panneau Effectifs. Aucun changement de données (clé 2026-11-21#R inchangée).
+   → v66 (22/11) : PANNEAU « 👥 EFFECTIFS PAR SORTIE » — les sorties à 0 cycliste ne sont plus
+   affichées (filtre EFFETIFS[k] > 0 dans majEffListe) ; passer une valeur à 0 depuis le panneau
+   retire la ligne immédiatement (majEffListe rappelée). Une valeur 0 (ou un champ vidé) supprime
+   carrément l'entrée (calendrier et panneau), l'export JSON et la fusion du fichier ignorent les 0 :
+   une sortie non courue ne laisse aucune trace. L'aide et la note du panneau le précisent.
+   6 contrôles jsdom ajoutés (masquage, disparition de la ligne, suppression de la clé et du
+   localStorage). Constat : l'utilisateur a édité effectifs.json sur GitHub le 22/11 à 17 h 41
+   (commit 8daaae1) pour ne garder que les deux sorties de novembre ; le fichier et sa copie de
+   secours effectifs_vscb.json sont alignés sur cette version (2 présents le 17/11 circuit 7.2,
+   2 présents le 21/11 parcours roulé).
+   → v67 (22/11) : CORRECTION BOUTON CARTE — cliquer sur une commune dans la fiche circuit ouvre bien
+   la carte Leaflet, mais le bouton « 🗺️ Tracé GPX » n'était pas passé en « ✖ Masquer le tracé ».
+   Ajout de btn.textContent = "✖ Masquer le tracé" après btn.click() dans l'écouteur de clic sur
+   #circView (ligne commune .stop), pour que le texte du bouton suive systématiquement l'ouverture de
+   la carte. Tests jsdom : clic sur une commune avec carte masquée → bouton mis à jour, carte ouverte.
+   → v68 (22/11) : CORRECTION BOUTON CARTE (suite) — le bouton visible « 🗺️ Tracé GPX » dans la
+   barre du haut n'était pas mis à jour quand on ouvrait la carte en cliquant sur une commune.
+   L'écouteur de clic sur #circView appelait toggleMap sur le bouton caché dans .mapbar puis
+   modifiait seulement son texte, sans répercuter sur #cbMap. Appel à majCircBar() après
+   btn.click() pour synchroniser le bouton visible de la barre du haut. Même fix quand la carte
+   est déjà ouverte : majCircBar() garantit que le libellé reflète l'état réel.
+   → v69 (22/11) : PROFIL ALTIMÉTRIQUE — affichage de la pente (%) au point du curseur.
+   Quand on survole/clique le profil ou la carte, le bandeau infos affiche en plus :
+   « Pente : +x.x % » (montée) ou « Pente : −x.x % » (descente), calculée sur le segment
+   du tracé où se trouve le curseur (dénivelé / distance horizontale du segment).
+   Affiché en même temps que Altitude, Distance et Restant jusqu'à Beauvoir.
+   → v70 (23/11) : DÉMARRAGE ET CARTE AUTOMATIQUES —
+   • Au chargement de la page, le calendrier se cale automatiquement sur la date du jour (mois courant + ligne du jour visible sous la barre fixe), sans devoir cliquer sur « 📅 Aujourd'hui ».
+   • Quand on sélectionne un circuit (clic sur une journée du calendrier → openDay), la carte Leaflet avec le tracé GPX et le profil altimétrique s'ouvre automatiquement (plus besoin de cliquer sur « 🗺️ Tracé GPX »). Si le circuit n'a pas de données géographiques, rien ne s'ouvre.
+   → v71 (23/11) : ROSE DES VENTS PRÉ-CALÉE — au clic sur le bouton « 🧭 Vent », si aucune
+   direction n'a encore été choisie, la rose se cale automatiquement sur la direction du vent
+   du jour (METEO[todayISO].d, convertie en 8 points N/NE/E/SE/S/SO/O/NO par dir8()). La pale
+   correspondante est surbrillée sur la rose ; le filtre reste désactivé jusqu'à ce
+   que l'utilisateur clique sur le centre pour l'activer.
+   → v72 (23/11) : ROSE DES VENTS PRÉ-CALÉE (corrigée) — au clic sur « 🧭 Vent », si aucune
+   direction n'a encore été choisie, la rose se cale sur le vent du jour sélectionné
+   (circuit ouvert) ou d'aujourd'hui (todayISO), avec lecture de METEO et repli sur
+   « vscb_meteo » dans le localStorage (chargement asynchrone de la météo). Le filtre est
+   activé automatiquement pour que les circuits correspondants s'affichent.
+   → v73 (23/11) : LOGO OFFICIEL — la photo JPEG (base64, ~60 Ko) du header et de la vue route est
+   remplacée par un logo vectoriel SVG (hampe de vent + barbule, texte VSCB, couleurs vert club).
+   Le logo est désormais un data-URI SVG inline, plus léger et net à toutes les résolutions.
+   Si vous disposez du fichier officiel (PNG/SVG), remplacez simplement le data-URI dans
+   « header .logo » src.
+   → v74 (23/11) : LOGO OFFICIEL — la photo JPEG du header remplacée par un logo vectoriel SVG
+   « hampe de vent avec barbule » (symbole météo officiel) : hampe verte du club, barbules rouges
+   indiquant la force du vent, flèche de direction, texte VSCB. Le logo est un data-URI SVG inline,
+   net à toutes les résolutions. La vue route récupère automatiquement le src du header.
+   → v75 (23/11) : CORRECTION LOGO ET FLÈCHE VENT —
+   • Le logo VSCB dans le bandeau (à gauche de « Vélo Sport du Club de Beauvoir ») est restauré (photo JPEG originale, non modifiée).
+   • La flèche de direction du vent sur chaque ligne du calendrier est remplacée par un symbole officiel de barbule et hampe de vent : hampe qui pointe vers d'où vient le vent, barbules indiquant la force, le tout tournant selon la direction du vent (w.d).
+   → v76 (23/11) : SYMBOLE VENT PLUS VISIBLE — la flèche de direction du vent sur chaque ligne du
+   calendrier est maintenant plus grande (1.15 rem, au moins aussi grosse que le texte « km/h »)
+   et sans cercle ni fond autour : seul le symbole de barbule et hampe de vent reste, en vert club.
+   → v77 (23/11) : SYMBOLE VENT ENCORE PLUS GRIS — le conteneur du symbole de vent passe à 1.6 rem
+   (plus grand que le texte « km/h ») et le SVG remplit tout le conteneur (width/height 100 %).
+   Le symbole de barbule et hampe de vent est ainsi bien lisible sur chaque ligne du calendrier,
+   sans cercle ni fond autour.
+   → v78 (23/11) : SYMBOLE VENT AFFINÉ — le symbole de barbule et hampe de vent passe à 1.8 rem (plus grand que le texte « km/h ») et ses traits sont affinés (hampe 1.0, barbules 0.8) pour ressembler à l'épaisseur de la police de température (.72 rem). Le symbole reste sans cercle ni fond autour.
+   → v79 (23/11) : SYMBOLE VENT PROPORTIONNEL AUX PROPORTIONS DE L'IMAGE — le symbole de barbule
+   et hampe de vent est redessiné pour correspondre aux proportions de l'exemple fourni : hampe
+   verticale pleine hauteur, barbule au milieu, pointe de flèche à l'extrémité pour la direction.
+   Conteneur à 1.8 rem (taille du texte « km/h »), traits affinés (hampe 1.2, barbule 0.9).
+   Sans cercle ni fond autour.
+   → v80 (23/11) : SYMBOLE VENT SELON IMAGE FOURNIE — le symbole de barbule et hampe de vent
+   est redessiné pour correspondre au fichier fourni : cercle pointillé autour, croix des axes
+   (N/S/E/O) pointillée, hampe centrale verticale avec pointe de flèche à l'extrémité et barbule
+   au milieu. Le symbole tourne selon la direction du vent (w.d). Conteneur à 1.8 rem.
+   → v81 (23/11) : RETOUR À LA VERSION V72 — annulation des modifications de logo (v73-v74) et de
+   symbole de vent (v75-v80). Le calendrier redevient tel qu'en v72 : logo VSCB inchangé dans le
+   bandeau, petite flèche verte dans un cercle pour la direction du vent sur chaque ligne.
+   Les autres améliorations (démarrage date du jour, carte GPX auto, rose des vents pré-calée,
+   pente sur profil, effectifs 0 masqués, etc.) sont conservées dans le HTML restauré de v72.
+   → v82 (24/11) : NOUVEL HABILLAGE VISUEL — couleurs du maillot VSCB appliquées à l'interface :
+   • Orange maillot #EA580C : boutons principaux, accents, bordures actives, texte accent
+   • Orange doux #FDBA74 : fonds de badges, états légers, hover
+   • Bleu cyan #0EA5E9 : mardi, flèche vent, éléments secondaires
+   • Bleu cuissard #1E3A8A : texte important, titres, éléments de contraste
+   • Blanc #FFFFFF : cartes, modales, texte sur fond coloré
+   • Gris texte #374151 : texte courant, légendes
+   • Fond très clair #F8FAFC : arrière-plan global
+   • Header : dégradé orange/bleu du maillot
+   • Toutes les fonctionnalités sont conservées (météo, effectifs, GPX, carte Leaflet, profil, roadbook, import, hors-ligne, etc.)
+   → v83 (24/11) : NOUVELLES VUES MAQUETTE 2 — intégration visuelle des 3 vues (Flux & Cartes, Split-View, Grille Semaine) au-dessus du calendrier existant. Sélecteur de vues en haut, données vraies (DATA, TRACKS, METEO, EFFETIFS), filtres commune et vent opérationnels dans chaque vue. Toutes les fonctionnalités existantes conservées (analyse GPX, carte Leaflet, profil altimétrique, roadbook, import, hors-ligne, etc.).
+   → v84 (24/11) : INTÉGRATION FONCTIONNALITÉS AVANCÉES (partie 1) — boutons « Voir carte + profil + roadbook » dans les 3 vues maquette 2 (Flux, Split-View, Grille). Effectifs affichés à côté de chaque circuit. openDay() masque désormais #appView quand ouvert depuis une vue maquette 2. Toutes les fonctionnalités existantes conservées.
+   → v85 (25/11) : CARTE LEAFLET DIRECTE DANS LE SPLIT-VIEW — chaque circuit dans la fiche droite affiche maintenant sa carte Leaflet avec le tracé, le point de départ, et l'auto-zoom. Les cartes sont détruites/recréées au changement de jour. Bouton « Voir carte + profil + roadbook » conservé pour ouvrir la fiche complète openDay().
+   → v86 (25/11) : BOUTON TÉLÉCHARGER GPX DANS LE SPLIT-VIEW — chaque circuit dans la fiche droite affiche maintenant un bouton « ⬇ GPX » pour télécharger directement le fichier GPX du circuit, sans passer par openDay(). Carte Leaflet directe, bouton carte+profil+roadbook, effectifs, et téléchargement GPX sont tous accessibles depuis le Split-View.
+   → v87 (25/11) : PROFIL ALTIMÉTRIQUE + ROADBOOK DANS LE SPLIT-VIEW — chaque circuit dans la fiche droite affiche maintenant son profil altimétrique SVG (avec D+ et distance) et son roadbook simplifié (km, altitude, cap). Les éléments sont recréés à chaque changement de jour. Toutes les fonctionnalités existantes conservées.
+   → v88 (25/11) : DÉTAILS ET FINITIONS (Phase 4) —
+   • Bouton « 📅 Aujourd'hui » bascule vers le calendrier depuis les vues maquette 2 puis se cale sur le jour actuel (scroll mobile préservé).
+   • Bouton « 👥 Effectifs » masqué dans les vues Flux / Split-View / Grille (règle CSS #appView[style*="display:block"] #effBtn).
+   • Rose des vents pré-calée sur le vent du jour (v72 conservée).
+   • Pente (%) affichée sur le profil altimétrique (v69 conservée).
+   • Téléchargement GPX direct depuis le Split-View (v86), roadbook via openDay().
+   → v89 (25/11) : RESTAURATION VERSION V82 — retour à l'habillage visuel aux couleurs du maillot VSCB
+   (orange, bleu cyan, bleu foncé) sans les vues maquette 2 (Flux / Split-View / Grille). Toutes les
+   fonctionnalités sont conservées : analyse GPX par limites communales, carte Leaflet, profil
+   altimétrique, roadbook, import GPX, hors-ligne, effectifs, météo, etc.
+   → v90 (25/11) : BANDEAU EN BLEU — le bandeau en haut de page passe d’un dégradé orange à un dégradé bleu du maillot VSCB (bleu cuissard #1e3a8a vers bleu cyan #0ea5e9).
+   → v91 (25/11) : BOUTONS EN BLEU — tous les boutons du calendrier passent au bleu du maillot VSCB :
+   • Non sélectionné : lettres en bleu #1e3a8a sur fond blanc, contour bleu #1e3a8a
+   • Sélectionné (survol/actif) : lettres en blanc sur fond bleu #1e3a8a
+   • S'applique à : .btn, .btn:hover, .btn.navbtn, .btn.navbtn:hover, .btn.chiptri.seltri,
+     .mapbtn, .mapbtn:hover, #ventBtn.actif
+   → v92 (25/11) : REMPLACEMENT GPX CIRCUIT 8.2 DU 24/11/2026 — le fichier
+   suuntoapp-Cycling-2026-11-24T12-34-25Z-route.gpx (86,5 km, D+ 674 m, 12 289 pts →
+   2 459 après décimation) remplace le tracé officiel du circuit 8.2 du mardi 24/11/2026
+   dans circuits_gpx.json et dans TRACKS du HTML (km 68,8 → 86,5, D+ 563 → 674, min 36 → 27,
+   max 136 → 152). Le fichier GPX source est conservé dans le dépôt pour référence.
+   → v93 (25/11) : REMPLACEMENT GPX CIRCUIT 8.2 DU 24/11/2026 — le fichier
+   suuntoapp_cycling_2026_11_24t12_34_25z-25706183-1795643657-207.gpx (Openrunner,
+   66,5 km, D+ 495 m, 926 pts) remplace le tracé officiel du circuit 8.2 du mardi
+   24/11/2026 dans circuits_gpx.json et TRACKS (km 68,8 → 66,5, D+ 563 → 495,
+   min 36 → 34, max 136 → 150). Communes traversées recalculées par limites
+   communales : Beauvoir – Marigny – Juscorps – Saint-Martin-de-Bernegoue –
+   Prahecq – Mougon-Thorigné – Beaussais-Vitré – Celles-sur-Belle – Périgné –
+   Secondigné-sur-Belle – Brieuil s/Chizé – Chizé – Villiers en Bois – Beauvoir
+   (14 passages). DATA (stops, geo, route) mise à jour en conséquence.
+   → v94 (25/11) : FILTRE PAR JOURS DE LA SEMAINE — nouveau bouton « 📅 Jours » dans la barre d'outils ouvrant une modale avec les 7 jours de la semaine à cocher. Par défaut tous les jours sont affichés ; après sélection et OK, le calendrier ne montre que les jours cochés (filtre appliqué au calendrier et au défilement mois par mois).
+   → v95 (26/11) : CORRECTION MODALE JOURS — suppression du conflit CSS sur #joursModal
+   (display:none et display:flex dans la même règle faisaient s'afficher la modale au démarrage).
+   La modale reste maintenant cachée par défaut et ne s'affiche qu'au clic sur « 📅 Jours ».
+   → v96 (26/11) : CORRECTION MODALE JOURS — hauteur limitée (max-height:80vh avec scroll) et ordre des jours corrigé (Lundi → Dimanche au lieu de Dimanche → Samedi).
+   → v97 (26/11) : NOUVEAU BOUTON « 👁️ VUE » — bascule entre le calendrier vertical et une nouvelle vue « Carte » affichant chaque circuit avec sa carte GPX (placeholder pour l'instant), les infos km/D+/orientation, la météo et les communes traversées.
+   → v98 (28/11) : CORRECTION DU BOUTON « 👁️ VUE » — le bouton déclenchait deux fois la bascule
+   (attribut onclick + addEventListener), donc la vue s'ouvrait puis se refermait aussitôt.
+   Un seul gestionnaire subsiste ; variables de portée nettoyées (plus de window.viewModeVue).
+   → v99 (28/11) : CARTE DU MODE VUE — chaque circuit affiche désormais son tracé réel sur un
+   fond vert (SVG calculé à partir des points GPX, sans tuiles ni dépendance réseau : fonctionne
+   hors ligne dans le zip). Titre « Circuit X.X » + date, km / D+ / orientation / effectif,
+   météo, puis communes traversées. Affichage empilé sur téléphone.
+   → v100 (28/11) : MODE VUE — saisie des effectifs directement dans chaque fiche (champ 👥,
+   même règle qu'ailleurs : 0 ou vide efface la sortie) et clic sur un circuit pour ouvrir sa
+   fiche détaillée (tracé, position, roadbook…). Le bouton ↩ Retour de la fiche ramène au mode
+   Vue ; le bouton « Vue » est masqué dans la fiche détaillée.
+   → v101 (28/11) : FOND DE CARTE DU MODE VUE — le fond vert est remplacé par une image de carte
+   OpenStreetMap figée (720 × 551 px, embarquée en base64 dans le HTML, ~87 Ko) et identique pour
+   tous les circuits. Le repère géographique est commun (mêmes limites lat/lon, projection Mercator),
+   donc chaque tracé se place au bon endroit sur le fond, à la même échelle, sans tuiles ni réseau
+   (fonctionne hors ligne). Crédit « © OpenStreetMap » affiché sur chaque carte.
+   → v102 (28/11) : MODE VUE ET FILTRE DES JOURS — la vue Carte tient désormais compte des jours
+   cochés dans « 📅 Jours » (elle ne filtrait auparavant que par commune et par vent). Valider la
+   modale rafraîchit aussi la vue Carte. Le message « aucun circuit » précise les filtres actifs.
+   Rappel : 156 circuits au total, 104 le dimanche, 52 le mardi.
+   → v103 (29/11) : MODE VUE — LISTE DES JOURNÉES ET CAS VIDE.
+   • La vue ne montre que les journées qui ont réellement un circuit : planning officiel (156 sorties)
+     + parcours roulés importés sur d'autres dates (ex. samedi 21/11/2026). Les dates extrapolées
+     par reconduction ne sont jamais listées.
+   • Le filtre « 📅 Jours » s'applique aussi à la vue (déjà en v102) et la modale rafraîchit la vue.
+   • Si le résultat est vide : bandeau d'information (motif : jours cochés, vent) puis retour
+     automatique au calendrier. Pendant le chargement des tracés, la vue affiche « Chargement des
+     circuits… » au lieu de conclure à tort qu'il n'y a rien.
+   • Le filtre « Vent » (panneau 🧭) est également appliqué à la vue, via circuitsVent().
+   • Code mort supprimé (#filtre-commune / #filtre-vent, qui n'existaient pas dans la page).
+   → v104 (29/11) : MODALE « 📅 JOURS » — TOUT COCHER / TOUT DÉCOCHER.
+   • Nouveau bouton dans la modale : « ☑ Tout cocher » (ou « ☐ Tout décocher » si les 7 jours
+     sont déjà cochés). Un clic coche les 7 jours, le clic suivant les décoche.
+   • Le libellé suit l'état réel des cases, y compris quand on coche/décoche des jours à la main.
+   • À l'ouverture de la modale, les cases reflètent toujours le filtre réellement appliqué
+     (plus de décalage entre l'affichage et la sélection active).
+   → v105 (29/11) : BARRE DE BOUTONS SUR UNE SEULE LIGNE, GLISSEMENT HORIZONTAL.
+   • Les 9 boutons du haut (Commune, Liste, Vent, Aujourd'hui, Mes parcours, Effectifs, Aide,
+     Vue, Jours) tiennent désormais sur une seule ligne : la barre défile horizontalement
+     (glissement du doigt sur téléphone, glisser-déposer à la souris sur ordinateur).
+   • Gain de hauteur : la barre fixe passe de 2 lignes à 1, ce qui laisse plus de place
+     au visuel des circuits. Les boutons du mode Liste et de la fiche circuit suivent la même règle.
+   • Un voile dégradé apparaît sur le bord gauche / droit quand il reste des boutons à faire glisser.
+   • Au changement de mode, la barre revient automatiquement au début.
+   • Un glissement ne déclenche jamais le bouton survolé (le clic est neutralisé après le geste).
+   • La barre de défilement est masquée (rendu plus propre) et le geste vertical de la page
+     reste possible.
+   → v106 (29/11) : BARRE DE BOUTONS SUR TOUTE LA LARGEUR DE L'ÉCRAN.
+   • La barre de boutons n'est plus enfermée dans la colonne centrale de 1080 px : elle occupe
+     toute la largeur de l'écran (téléphone, tablette, PC), avec 12 px de marge de chaque côté.
+   • Le bloc #topbar a été sorti de <main class="wrap"> pour être à la racine de la page ;
+     son fond translucide s'étend donc d'un bord à l'autre, comme l'en-tête bleu.
+   • Conséquence : la longueur de la zone de glissement s'adapte à l'écran et davantage de
+     boutons sont visibles d'un coup sur les écrans larges ; sur téléphone, la barre va
+     jusqu'aux bords.
+   • Les cartes du calendrier restent, elles, dans la colonne centrée de 1080 px.
+   → v107 (29/11) : TOUS LES BOUTONS VISIBLES SUR ORDINATEUR.
+   • Sur ordinateur (souris détectée : pointer:fine, ou écran ≥ 900 px), la barre revient
+     à la ligne autant que nécessaire : les 9 boutons sont toujours visibles, sans glissement.
+     Vérifié : 1 ligne à 1220 px, 2 lignes à 700 px, 3 lignes à 420 px, 9/9 boutons visibles.
+   • Sur téléphone (tactile), on conserve la barre sur une seule ligne que l'on fait glisser.
+   • Le voile dégradé (mask-image) est supprimé : sur certains navigateurs il pouvait rendre
+     des boutons invisibles alors que la place existait. Il est remplacé par une barre de
+     défilement fine et visible (7 px) quand les boutons dépassent.
+   • .toolbar reçoit width:100% et max-width:none pour qu'aucune largeur héritée ne le limite.
+   → v108 (29/11) : AIDE RÉÉCRITE (14 rubriques) pour refléter l'état actuel du programme.
+   • Nouvelle rubrique « Barre de boutons » : barre collée sous l'en-tête, pleine largeur,
+     retour à la ligne sur ordinateur, glissement sur une ligne au doigt, fine barre bleue.
+   • Rubriques actualisées : Calendrier (mois ajoutés automatiquement en haut/en bas),
+     Liste / Imprimer (tri Date/km/D+/Orientation, second clic = ordre inverse sauf Date),
+     Vue (fond de carte embarqué, champ 👥, clic → fiche, ↩ Retour, filtres Jours et Vent,
+     message si vide), Fiche circuit (boutons de la barre + profil altimétrique interactif),
+     Jours (Tout cocher / Tout décocher, cases synchronisées), Vent, Recherche commune,
+     Aujourd'hui (calendrier ET liste), Importer un GPX, Mes parcours, Effectifs (0 ou vide
+     = suppression partout), Météo (heures hiver/été détaillées), Hors-ligne (IndexedDB).
+   • En-tête de la fenêtre : « mise à jour du 29/11/2026 ».
+   → v108b (29/11) : ajout circuit vscb_2026_11_28.gpx dans circuits_gpx.json.
+   • Fichier contenant les métadonnées du GPX : km (48,3 km), asc (0 m), ori (ESE → ONO), ns (ESE).
+   • Clé d"accès : 2026-11-28#8,3 (format date\#numéro_circuit).
+   • Intégré dans le zip telephone (217 Ko) et poussé sur GitHub.
+   → v108c (29/11) : mise à jour effectifs.json sur GitHub.
+   • Fichier effectifs.json poussé sur main avec entrée 2026-11-28#R : 6 cyclistes.
+   • Date du fichier : 2026-11-29.
+   • Les effectifs à 0 ou vide sont supprimés partout (calendrier, vue, panneau, export).
+   Objectifs : pouvoir REMPLACER
+   éventuellement le GPX officiel du circuit et REVOIR les communes traversées
+   (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
+   filtrage des points aberrants, réglage 15/30/60 s. Le traitement post-sortie
+   (analyse communes ↔ tracé, validation chaîne, re-routage éventuel, maj
+   DATA/TRACKS/FULLPTS + GPX + zip) suit le pipe rodé du 30.2. Condition : version
+   hébergée HTTPS uniquement ; téléphone sur la page avec écran allumé pendant la
+   sortie ; position et tracé restent locaux jusqu'à publication volontaire.
+   Synergie : le bouton « 📤 Publier » (étape ③) pourra aussi pousser le GPX roulé.
+
+## Environnement rappelé
+
+- PC = 192.168.0.50, téléphone = 192.168.0.81 ; serveur local arrêté ; ufw 8000/tcp en place.
+- GitHub Pages activerait : fond OSM officiel (Referer), géolocalisation mobile,
+  showSaveFilePicker pour les GPX.
+- Fichiers clés : `calendrier_vscb_2026-2027.html` (v24, archive dans `.travail_routage/`),
+  `calendrier_vscb_pour_telephone.zip`, GPX dans `gpx_vscb_2026-2027/`.
+- Dernier état du calendrier : surbrillance puce de commune (`.stop.sel`) quand le
+  point bleu du profil/cartes atteint un point orange (150/250 m, hystérésis).
+
+## ÉTAPE ① RÉALISÉE le 15/11/2026 — site en ligne
+
+- Compte GitHub : **ppccoder** ; dépôt public : **vscb-circuits**.
+- Contenu : `calendrier_vscb_2026-2027.html` (10,7 Mo, téléversé par l'interface web)
+  + `index.html` (redirection automatique vers le calendrier).
+- URL du site (à donner aux membres) : https://ppccoder.github.io/vscb-circuits/
+  (la racine redirige vers calendrier_vscb_2026-2027.html ; l'URL complète marche aussi).
+- Pages : Deploy from a branch / main / root — vérifié en réel : HTTPS OK, 156 circuits,
+  cartes Leaflet + tuiles OSM chargées (15 tuiles), géolocalisation disponible.
+- Mises à jour du calendrier : pour l'instant par l'interface web (Upload files) ;
+  git non installé sur le PC — l'installer pour les mises à jour en ligne de commande.
+- Le zip téléphone reste utile HORS connexion ; en ligne, le téléphone peut mettre
+  la page à l'écran d'accueil (plus besoin de re-transférer).
+- Accès mobile : le 15/11, premier échec sur le téléphone (« Ce site est inaccessible »)
+  malgré un serveur sain (testé depuis le PC) ; rétabli après vérifications côté
+  téléphone (date/heure auto OK ; piste : DNS privé Android / saisie dans la barre
+  d'adresse). URL de référence : https://ppccoder.github.io/vscb-circuits/
+- Prochaine brique (étape ②) : saisie des effectifs + bouton export.
