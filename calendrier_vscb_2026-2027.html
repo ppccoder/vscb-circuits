@@ -347,6 +347,7 @@
       <label class="jour-case"><input type="checkbox" data-dow="0" checked>Dimanche</label>
     </div>
     <div class="jours-boutons">
+      <button class="btn" id="joursTout" title="Cocher tous les jours / tout décocher" style="margin-right:auto">☑ Tout cocher</button>
       <button class="btn" id="joursAnnuler">Annuler</button>
       <button class="btn btn-vert" id="joursOk">OK</button>
     </div>
@@ -2785,7 +2786,27 @@ const joursBtn = document.getElementById("joursBtn");
 const joursOk = document.getElementById("joursOk");
 const joursAnnuler = document.getElementById("joursAnnuler");
 
+const joursTout = document.getElementById("joursTout");
+function majJoursTout(){
+  const cbs = joursModal.querySelectorAll("input[type='checkbox']");
+  const tous = [...cbs].every(c => c.checked);
+  joursTout.textContent = tous ? "☐ Tout décocher" : "☑ Tout cocher";
+}
+joursTout.onclick = () => {
+  const cbs = [...joursModal.querySelectorAll("input[type='checkbox']")];
+  const tous = cbs.every(c => c.checked);
+  cbs.forEach(c => { c.checked = !tous; });        // tout cocher, ou tout décocher si tout était coché
+  majJoursTout();
+};
+joursModal.querySelectorAll("input[type='checkbox']").forEach(c => c.addEventListener("change", majJoursTout));
+majJoursTout();
+
 joursBtn.onclick = () => {
+  // la modale reflète toujours le filtre réellement appliqué
+  joursModal.querySelectorAll("input[type='checkbox']").forEach(c => {
+    c.checked = joursSelectionnes.has(Number(c.dataset.dow));
+  });
+  majJoursTout();
   joursModal.style.display = "flex";
 };
 
