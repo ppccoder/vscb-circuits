@@ -492,6 +492,20 @@ secours)                                 (propriétés du script)       (Content
    • Fichier effectifs.json poussé sur main avec entrée 2026-11-28#R : 6 cyclistes.
    • Date du fichier : 2026-11-29.
    • Les effectifs à 0 ou vide sont supprimés partout (calendrier, vue, panneau, export).
+   → v108d (30/11) : INCIDENT circuits_gpx.json — message « Tracés GPX indisponibles ».
+   • Cause : circuits_gpx.json avait été écrasé par un petit fichier de métadonnées (177 octets)
+     au lieu de garder sa structure réelle {v, date, pts, full}. appliqueGpx() ne trouvait donc
+     plus data.pts → 0 tracé chargé → écran d'alerte « pas de connexion et aucune copie locale »
+     alors que la connexion était bonne.
+   • Correction : fichier restauré à l'identique depuis le commit 8a57a38 (v93) : 11,7 Mo,
+     156 tracés dans pts et 156 dans full. Vérifié en ligne : 158 tracés chargés avec points,
+     écran de chargement masqué, plus aucun message d'erreur.
+   • RAPPEL : circuits_gpx.json ne contient QUE les tracés officiels des circuits, au format
+     {v, date, pts:{clé:[lat,lon,alt]}, full:{clé:[lat,lon,alt]}}. Ne jamais y écrire autre chose.
+   • Le parcours roulé du 28/11/2026 (vscb_2026_11_28.gpx, 48,3 km, D+ 281 m, 303 pts) est publié
+     au bon endroit : parcours_roules_vscb.json → clé 2026-11-28#R (les parcours roulés ne vont
+     pas dans circuits_gpx.json). Effectif associé : 6 cyclistes.
+   • Zip téléphone reconstruit avec le fichier complet (2,7 Mo).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
