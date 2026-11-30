@@ -506,6 +506,27 @@ secours)                                 (propriétés du script)       (Content
      au bon endroit : parcours_roules_vscb.json → clé 2026-11-28#R (les parcours roulés ne vont
      pas dans circuits_gpx.json). Effectif associé : 6 cyclistes.
    • Zip téléphone reconstruit avec le fichier complet (2,7 Mo).
+   → v109 (30/11) : mode sombre, accessibilité et finitions (3 points retenus sur les 10 demandés).
+   • Mode sombre 🌓 : bouton en fin de barre (☀️ une fois activé). Palette sombre dérivée des
+     couleurs du club (fond #0b1220, cartes #141d2f, orange éclairci #fb923c pour rester lisible).
+     Choix mémorisé dans localStorage (« vscb_theme ») ; sans choix explicite, on suit le réglage
+     du système (prefers-color-scheme). Script appliqué AVANT l'affichage → aucun clignotement.
+     L'impression reste toujours en clair, même si le mode sombre est actif.
+   • Accessibilité : anneau de focus visible au clavier (3 px ambre), aria-expanded sur les boutons
+     qui ouvrent un panneau (Commune, Vent, Parcours, Effectifs, Aide, Jours), aria-pressed sur
+     Liste et Vue, aria-modal sur les fenêtres, aria-live sur les messages (recherche, chargement,
+     toast Vue), aria-label sur tous les champs d'effectif. Contraste renforcé de l'orange sur fond
+     clair : #ea580c → #c2410c pour les textes (l'orange du club reste sur les traits et aplats).
+   • Finitions : défilement fluide global, transitions douces des boutons et des lignes (léger
+     soulèvement au survol), respect de « animations réduites » (prefers-reduced-motion).
+   • Non retenus après analyse : Leaflet (casserait le fonctionnement hors-ligne et le fond OSM
+     partagé de la v99), grille de cartes auto-fit (casserait la liste une ligne par jour), tableau
+     HTML filtrable (la vue 📃 Liste + recherche + filtres Jours/Vent le font déjà), tri des colonnes
+     (déjà présent : Date/km/D+/Orientation), en-tête fixe et logo (déjà en place).
+   • Aide : nouvelle rubrique « 🌓 Mode sombre » (15 rubriques), note datée du 30/11/2026.
+   • Vérifié : node --check OK sur les 2 scripts, bascule clair/sombre (fond #f8fafc ↔ #0b1220),
+     aria-expanded Aide true→false, 10 boutons visibles en 1261 px, 15 rubriques d'aide,
+     zip 2 777 Ko (md5 identique).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

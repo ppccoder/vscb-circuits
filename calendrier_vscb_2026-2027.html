@@ -16,7 +16,7 @@
     --bg:#f8fafc; --card:#ffffff; --ink:#1e3a8a; --muted:#374151;
     --line:#e2e8f0; --sunday:#c0392b; --sunday-soft:#fdecea; --sunday-ink:#8f2418;
     --tuesday:#0ea5e9; --tuesday-soft:#e0f2fe; --tuesday-ink:#0369a1;
-    --accent:#ea580c; --accent-soft:#fdba74; --radius:14px;
+    --accent:#ea580c; --accent-ink:#c2410c; --accent-soft:#fdba74; --radius:14px;
     --shadow:0 1px 3px rgba(20,30,45,.08),0 8px 24px rgba(20,30,45,.06);
   }
   *{box-sizing:border-box}
@@ -69,7 +69,7 @@
   #calView{transition:none}
   /* Liste verticale : une ligne par journée */
   .mblock{display:flex;flex-direction:column;gap:6px}
-  .mhead{margin:16px 4px 0;font-size:.98rem;color:#ea580c;font-weight:700;text-transform:capitalize;letter-spacing:.2px}
+  .mhead{margin:16px 4px 0;font-size:.98rem;color:var(--accent-ink);font-weight:700;text-transform:capitalize;letter-spacing:.2px}
   .mblock:first-child .mhead{margin-top:4px}
   .mnote{font-size:.76rem;color:#c2410c;background:rgba(240,165,0,.14);border:1px solid rgba(240,165,0,.35);border-radius:10px;padding:6px 10px;margin:2px 0}
   .drow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);border-left:3px solid transparent;border-radius:10px;padding:7px 10px;cursor:pointer;box-shadow:0 1px 3px rgba(20,30,45,.05);transition:.15s}
@@ -84,8 +84,8 @@
   .drow.off .dnum{font-weight:600;color:#9aa8b3}
   .drow .dmain{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
   .drow .dcir{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-  .drow .clab{font-weight:700;font-size:.8rem;color:#ea580c;white-space:nowrap}
-  .drow .casc{font-size:.66rem;color:#c2410c;background:#fdba74;border-radius:5px;padding:1px 5px;white-space:nowrap}
+  .drow .clab{font-weight:700;font-size:.8rem;color:var(--accent-ink);white-space:nowrap}
+  .drow .casc{font-size:.66rem;color:#9a3412;background:#fdba74;border-radius:5px;padding:1px 5px;white-space:nowrap}
   .drow .cori{font-size:.66rem;color:#3d5b70;background:rgba(70,120,160,.12);border-radius:5px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
   .drow .croute{font-size:.64rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:1px}
   .drow .dchev{flex:0 0 auto;color:#b9c5cf;font-size:1.15rem;line-height:1}
@@ -104,7 +104,7 @@
   .wx .wemo{font-size:1.3rem;line-height:1}
   .wx .wtemp{font-weight:700;font-size:.72rem;line-height:1}
   .wx .wnd{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;line-height:1;color:#3f5260}
-  .wx .wfl{display:inline-flex;align-items:center;justify-content:center;width:1.05rem;height:1.05rem;border-radius:50%;background:var(--accent-soft);border:1px solid rgba(234,88,12,.4);color:#ea580c;flex:0 0 auto}
+  .wx .wfl{display:inline-flex;align-items:center;justify-content:center;width:1.05rem;height:1.05rem;border-radius:50%;background:var(--accent-soft);border:1px solid rgba(234,88,12,.4);color:var(--accent-ink);flex:0 0 auto}
   .wx .wfl svg{display:block}
   .cell.has .num{cursor:pointer}
   .cell.has:hover{border-color:var(--accent);box-shadow:var(--shadow)}
@@ -120,7 +120,7 @@
   .cir{border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.5);border-radius:12px;padding:12px 14px;margin-bottom:12px}
   .cir h4{margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .cir .rev{font-size:.72rem;background:#fff3cd;color:#7a5b00;border-radius:99px;padding:2px 9px;font-weight:600}
-  .km{font-size:.75rem;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 9px;font-weight:700}
+  .km{font-size:.75rem;background:var(--accent-soft);color:var(--accent-ink);border-radius:99px;padding:2px 9px;font-weight:700}
   .km.aschip{background:#fdba74;color:#c2410c;margin-left:5px}
   .km.orchip{background:#e9eff7;color:#2c5d8f;margin-left:5px}
   /* puces de tri de la vue liste */
@@ -133,9 +133,9 @@
   #listActions #printBtn{margin-left:16px}
   .route{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
   .stop{background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:.82rem;cursor:pointer}
-  .stop:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-  .stop.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
-  .stop.start{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+  .stop:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+  .stop.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  .stop.start{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
   .arr{color:var(--muted);font-size:.8rem}
   .hint{font-size:.75rem;color:var(--muted);margin-top:10px}
   /* Carte */
@@ -149,7 +149,7 @@
   .profilbox{margin-top:8px;background:rgba(255,255,255,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.78);border-radius:10px;padding:10px 12px 6px}
   .profilbox svg{display:block;width:100%;height:auto;touch-action:pan-y}
   .profilinfo{font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line);margin-top:5px;padding:4px 0 2px}
-  .profilinfo b{color:var(--accent)}
+  .profilinfo b{color:var(--accent-ink)}
   .posblink{background:#e53935;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 3px rgba(229,57,53,.35);animation:pospulse 1s ease-in-out infinite}
   @keyframes pospulse{0%,100%{opacity:1}50%{opacity:.3}}
   .plabel{font-size:.7rem;color:var(--muted)}
@@ -207,7 +207,7 @@
   #helpListe{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
   .helpItem{padding:8px 6px;border-bottom:1px solid rgba(234,88,12,.1);font-size:.9rem}
   .helpItem:last-child{border-bottom:none}
-  .helpItem b{color:var(--accent)}
+  .helpItem b{color:var(--accent-ink)}
   /* Écran de chargement des tracés (circuits_gpx.json) */
   #gpxLoading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:fixed;z-index:1300;inset:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);white-space:pre-line;text-align:center;padding:20px}
   #gpxLoading .spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(234,88,12,.25);border-top-color:var(--accent);animation:tourne 1s linear infinite}
@@ -337,7 +337,116 @@
   /* Masquer certains boutons en mode vue */
   #vueView.mode-vue #ventBtn,#vueView.mode-vue #effBtn,#vueView.mode-vue #parcBtn{display:none}
 
+
+  /* ================= Accessibilité & finitions ================= */
+  /* anneau de focus toujours visible, sur fond clair comme sombre */
+  :focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+  .btn:focus-visible,.mapbtn:focus-visible,.rose .pale:focus-visible,.rose .cdt:focus-visible{outline-offset:3px}
+  /* micro-animations discrètes */
+  .btn{transition:background .15s,border-color .15s,color .15s,transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .drow,.res,.lsess{transition:background .15s,border-color .15s,box-shadow .15s}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+      transition-duration:.001ms!important;scroll-behavior:auto!important}
+    .btn:hover{transform:none}
+  }
+
+  /* ================= MODE SOMBRE ================= */
+  html.sombre{
+    color-scheme:dark;
+    --bg:#0b1220; --card:#141d2f; --ink:#e8eef7; --muted:#a9b6c8; --line:#26334c;
+    --sunday:#f87171; --sunday-soft:rgba(192,57,43,.28); --sunday-ink:#fecaca;
+    --tuesday:#38bdf8; --tuesday-soft:rgba(14,165,233,.22); --tuesday-ink:#bae6fd;
+    --accent:#fb923c; --accent-ink:#fdba74; --accent-soft:rgba(234,88,12,.28);
+    --shadow:0 1px 3px rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.45);
+  }
+  html.sombre body{background:var(--bg);color:var(--ink)}
+  html.sombre header{background:linear-gradient(135deg,rgba(15,23,42,.97),rgba(30,58,138,.9))}
+  html.sombre .topbar{background:rgba(11,18,32,.74);border-bottom-color:rgba(148,163,184,.18);
+    box-shadow:0 8px 14px -10px rgba(0,0,0,.75)}
+  html.sombre .topbar .toolbar{scrollbar-color:#60a5fa rgba(96,165,250,.15)}
+  html.sombre .topbar .toolbar::-webkit-scrollbar-track{background:rgba(96,165,250,.12)}
+  html.sombre .topbar .toolbar::-webkit-scrollbar-thumb{background:#3b82f6}
+  html.sombre .btn,html.sombre .mapbtn{background:#172238;border-color:#3b82f6;color:#dbeafe}
+  html.sombre .btn:hover,html.sombre .mapbtn:hover{background:#1e3a8a;border-color:#60a5fa;color:#fff}
+  html.sombre .btn.chiptri.seltri,html.sombre #vueBtn.actif,html.sombre #ventBtn.actif{background:#2563eb;border-color:#60a5fa;color:#fff}
+  html.sombre .drow,html.sombre .cell,html.sombre .lsess,html.sombre .res,html.sombre .cir,
+  html.sombre .trackinfo,html.sombre .profilbox,html.sombre .modal,html.sombre .modal-content,
+  html.sombre #rbView,html.sombre .stop,html.sombre .effRow,html.sombre .parcRow{
+    background:rgba(20,29,47,.88);border-color:rgba(148,163,184,.18)}
+  html.sombre .drow .dnum{color:#e2e8f0}
+  html.sombre .drow.off .dnum{color:#64748b}
+  html.sombre .drow .cori{color:#cbd5e1;background:rgba(96,165,250,.16)}
+  html.sombre .drow .casc{background:rgba(251,146,60,.25);color:#fed7aa}
+  html.sombre .drow .croute,html.sombre .wx,html.sombre .wx .wnd,html.sombre .stats,
+  html.sombre .hint,html.sombre .mapnote,html.sombre .profilinfo,html.sombre .note,
+  html.sombre header .sub{color:var(--muted)}
+  html.sombre .dchev{color:#64748b}
+  html.sombre .chip.s{background:rgba(192,57,43,.28);color:#fca5a5}
+  html.sombre .chip.t{background:rgba(14,165,233,.24);color:#7dd3fc}
+  html.sombre .chip.roule{background:#b45309;color:#fff}
+  html.sombre .mnote{color:#fdba74;background:rgba(180,83,9,.22);border-color:rgba(251,146,60,.35)}
+  html.sombre .km{background:rgba(234,88,12,.26);color:#fdba74}
+  html.sombre .km.aschip{background:rgba(251,146,60,.26);color:#fed7aa}
+  html.sombre .km.orchip{background:rgba(96,165,250,.18);color:#bfdbfe}
+  html.sombre .rev{background:rgba(250,204,21,.18);color:#fde68a}
+  html.sombre .stop:hover,html.sombre .stop.sel,html.sombre .stop.start{
+    background:rgba(234,88,12,.24);border-color:#fb923c;color:#fdba74}
+  html.sombre .wx .wfl{background:rgba(234,88,12,.26);border-color:rgba(251,146,60,.5);color:#fdba74}
+  html.sombre input,html.sombre select{background:#0f172a;color:#e2e8f0;border-color:#334155}
+  html.sombre input::placeholder{color:#94a3b8}
+  html.sombre .rechmsg{background:rgba(192,57,43,.24);border-color:rgba(248,113,113,.5);color:#fecaca}
+  html.sombre mark{background:#a16207;color:#fff}
+  html.sombre .rose .pale{fill:#1e293b;stroke:#475569}
+  html.sombre .rose .pale:hover{fill:#334155}
+  html.sombre .rose .pale.sel{fill:#ea580c;stroke:#fdba74}
+  html.sombre .rose .cdt{fill:#0f172a;stroke:#64748b}
+  html.sombre .rose text{fill:#cbd5e1}
+  html.sombre #helpPanel,html.sombre #rechPanel,html.sombre #ventPanel,
+  html.sombre #parcPanel,html.sombre #effPanel{
+    background:rgba(15,23,42,.97);border-color:rgba(148,163,184,.22);color:var(--ink)}
+  html.sombre .vfermer{background:rgba(148,163,184,.16);color:#cbd5e1}
+  html.sombre #gpxLoading{background:rgba(11,18,32,.96)}
+  html.sombre #gpxLoading .gmsg{color:#cbd5e1}
+  html.sombre #vueToast{background:#1d4ed8}
+  html.sombre #vueView .vue-container{background:#141d2f;border-color:rgba(148,163,184,.2)}
+  html.sombre #vueView .vue-titre{color:#f1f5f9}
+  html.sombre #vueView .vue-ori,html.sombre #vueView .vue-eff{color:#bfdbfe}
+  html.sombre #vueView .vue-km{color:#7dd3fc}
+  html.sombre #vueView .vue-d{color:#fdba74}
+  html.sombre #vueView .vue-date{color:#94a3b8}
+  html.sombre #vueView .vue-sep{border-top-color:#26334c}
+  html.sombre #vueView .vue-meteo{color:#cbd5e1}
+  html.sombre #vueView .vue-commune{background:#1e293b;border-color:#334155;color:#cbd5e1}
+  html.sombre #vueView .vue-cred{background:rgba(15,23,42,.75);color:#cbd5e1}
+  html.sombre .lmonth h3{border-bottom-color:#fb923c}
+  html.sombre .ln .path,html.sombre .ln .lc{color:#dbe4f0}
+  html.sombre .drow.today,html.sombre .cell.today{outline-color:#fb923c}
+  html.sombre .drow:hover,html.sombre .cell.has:hover,html.sombre .res:hover,html.sombre .lsess:hover{
+    border-color:#fb923c}
+  html.sombre .jour-case{color:#e2e8f0}
+  html.sombre .jour-case input{accent-color:#fb923c}
+  html.sombre .overlay{background:rgba(0,0,0,.66)}
+  html.sombre .helpItem{border-bottom-color:rgba(251,146,60,.18)}
+  /* impression : toujours en clair, même en mode sombre */
+  @media print{
+    html.sombre body{background:#fff!important;color:#111!important}
+    html.sombre .lsess,html.sombre .lmonth h3,html.sombre #rbView{
+      background:#fff!important;color:#111!important;border-color:#999!important;box-shadow:none!important}
+    html.sombre .lsess *{color:#111!important;background:transparent!important;border-color:#ccc!important}
+  }
 </style>
+<script>
+/* Mode sombre : appliqué avant l'affichage pour éviter tout clignotement.
+   Choix mémorisé ; à défaut, on suit le réglage du système. */
+(function(){try{
+  var t = localStorage.getItem("vscb_theme");
+  if (t === "sombre" || (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches))
+    document.documentElement.classList.add("sombre");
+}catch(e){}})();
+</script>
 </head>
 <body>
 <header>
@@ -353,7 +462,7 @@
 <input type="file" id="jsonImport" accept=".json,application/json" style="display:none">
 <input type="file" id="jsonEffImport" accept=".json,application/json" style="display:none">
 
-<div id="joursModal">
+<div id="joursModal" role="dialog" aria-modal="true" aria-label="Jours de la semaine">
   <div class="modal-content">
     <h3>📅 Jours de la semaine</h3>
     <div class="jours-liste">
@@ -375,20 +484,21 @@
 
 <div id="topbar" class="topbar">
   <div class="toolbar">
-    <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)">🔍 Commune</button>
-    <button class="btn" id="listBtn" title="Liste complète de la saison">📃 Liste / Imprimer</button>
-    <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)">🧭 Vent</button>
+    <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)" aria-haspopup="dialog" aria-expanded="false">🔍 Commune</button>
+    <button class="btn" id="listBtn" title="Liste complète de la saison" aria-pressed="false">📃 Liste / Imprimer</button>
+    <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)" aria-haspopup="dialog" aria-expanded="false">🧭 Vent</button>
     <button class="btn" id="todayBtn" title="Aller au mois courant">📅 Aujourd'hui</button>
-    <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement">💾 Mes parcours</button>
-    <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement">👥 Effectifs</button>
-    <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier">📖 Aide</button>
-    <button class="btn" id="vueBtn" title="Basculer entre vue Calendrier et vue Carte" onclick="toggleVue()">👁️ Vue</button>
-    <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine">📅 Jours</button>
+    <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">💾 Mes parcours</button>
+    <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">👥 Effectifs</button>
+    <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-haspopup="dialog" aria-expanded="false">📖 Aide</button>
+    <button class="btn" id="vueBtn" title="Basculer entre vue Calendrier et vue Carte" aria-pressed="false" onclick="toggleVue()">👁️ Vue</button>
+    <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">📅 Jours</button>
+    <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
     <div id="circActions" style="display:none"></div>
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
   </div>
   <div class="hint" id="searchHint" style="display:none;margin:2px 0 0;align-items:center;gap:10px;flex-wrap:wrap">
-    <span id="searchHintTxt"></span>
+    <span id="searchHintTxt" aria-live="polite"></span>
     <button class="btn" id="resBack" title="Fermer les résultats et revenir au calendrier complet">↩ Calendrier complet</button>
   </div>
 </div>
@@ -405,7 +515,7 @@
   <div id="circView"></div>
   <div id="vueView"></div>
   <div id="rbView"></div>
-  <div id="ventPanel" role="dialog" aria-label="Filtre circuits selon le vent">
+  <div id="ventPanel" role="dialog" aria-modal="true" aria-label="Filtre circuits selon le vent">
     <button class="vfermer" id="ventClose" title="Fermer">✕</button>
     <h3>🧭 Filtre « vent »</h3>
     <p class="note">La direction choisie indique <b>d'où vient le vent</b>. Sont retenus les circuits dont la <b>1<sup>re</sup> moitié se fait face au vent</b> (on part vers le vent) et la <b>2<sup>e</sup> sous le vent</b> (on revient avec le vent). Le bouton central active / désactive le filtre.</p>
@@ -414,7 +524,7 @@
     <div id="ventRes"></div>
   </div>
 
-  <div id="parcPanel" role="dialog" aria-label="Mes parcours roulés importés">
+  <div id="parcPanel" role="dialog" aria-modal="true" aria-label="Mes parcours roulés importés">
     <button class="vfermer" id="parcClose" title="Fermer">✕</button>
     <h3>💾 Mes parcours roulés</h3>
     <p class="note">Parcours GPX importés sur cet appareil (mémorisés par le navigateur). Les parcours publiés dans <b>parcours_roules_vscb.json</b> sur GitHub sont rechargés automatiquement à chaque démarrage. « Sauvegarder » les enregistre dans ce fichier JSON à conserver ou copier sur un autre appareil ; « Charger » les restaure depuis ce fichier (fusion, sans écraser les vôtres).</p>
@@ -425,7 +535,7 @@
     </div>
   </div>
 
-  <div id="effPanel" role="dialog" aria-label="Effectifs des sorties">
+  <div id="effPanel" role="dialog" aria-modal="true" aria-label="Effectifs des sorties">
     <button class="vfermer" id="effClose" title="Fermer">✕</button>
     <h3>👥 Effectifs par sortie</h3>
     <p class="note">Nombre de cyclistes présents à chaque sortie (mémorisé sur cet appareil) ; les sorties à 0 ne sont pas listées. « Sauvegarder » exporte tous les effectifs dans un fichier JSON ; « Charger » restaure depuis un fichier JSON (fusion avec les vôtres).</p>
@@ -436,16 +546,16 @@
     </div>
   </div>
 
-  <div id="helpPanel" role="dialog" aria-label="Aide — fonctionnalités du calendrier VSCB">
+  <div id="helpPanel" role="dialog" aria-modal="true" aria-label="Aide — fonctionnalités du calendrier VSCB">
     <h3>📖 Aide — Calendrier VSCB 2026-2027</h3>
-    <p class="note">Explications des principales fonctionnalités du programme — mise à jour du 29/11/2026.</p>
+    <p class="note">Explications des principales fonctionnalités du programme — mise à jour du 30/11/2026.</p>
     <div id="helpListe"></div>
     <div class="parcBtns" style="justify-content:center">
       <button class="btn" id="helpFermer" title="Fermer l'aide">✅ Fermer</button>
     </div>
   </div>
 
-  <div id="rechPanel" role="dialog" aria-label="Rechercher une commune">
+  <div id="rechPanel" role="dialog" aria-modal="true" aria-label="Rechercher une commune">
     <button class="vfermer" id="rechClose" title="Fermer">✕</button>
     <h3>🔍 Rechercher une commune</h3>
     <p class="note">Tapez le nom d'une commune (ex. Coulon, Chizé, Beauvoir…) puis <b>OK</b> : la liste des circuits qui la traversent s'affiche.</p>
@@ -459,7 +569,7 @@
 
   <div id="gpxLoading" role="dialog" aria-label="Chargement des tracés">
     <div class="spin" aria-hidden="true"></div>
-    <div class="gmsg" id="gpxMsg">Téléchargement des tracés…</div>
+    <div class="gmsg" id="gpxMsg" role="status" aria-live="polite">Téléchargement des tracés…</div>
     <button class="btn" id="gpxRetry" style="display:none" title="Nouvel essai de connexion">🔄 Réessayer</button>
   </div>
   <div class="stats" id="stats"></div>
@@ -587,6 +697,7 @@ function ligneJour(iso){                        // une ligne = une journée
       eff.type = "number"; eff.min = "0"; eff.className = "eff";
       eff.value = EFFETIFS[key] || "";
       eff.title = "Nombre de cyclistes présents à cette sortie";
+      eff.setAttribute("aria-label", eff.title);
       eff.onchange = () => { const v = parseInt(eff.value || "0", 10); if (v >= 1) EFFETIFS[key] = v; else { delete EFFETIFS[key]; eff.value = ""; } try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {} };
       line.appendChild(eff);
       main.appendChild(line);
@@ -997,6 +1108,7 @@ function afficherListe(sansHisto){
   document.body.classList.add("printing");
   document.getElementById("searchHint").style.display = "none";
   document.querySelector("#topbar .toolbar").classList.add("mode-liste");   // masque recherche + Liste + Aujourd'hui
+  var lb = document.getElementById("listBtn"); if (lb) lb.setAttribute("aria-pressed", "true");
   calView.style.display = "none";
   resultsBox.style.display = "none";
   const lv = document.getElementById("listView"); lv.style.display = "block";
@@ -2075,9 +2187,10 @@ const rechMsg = document.getElementById("rechMsg");
 function ouvrirRech(){
   rechMsg.style.display = "none"; rechMsg.textContent = "";
   rechPanel.style.display = "flex";
+  ariaOuvre(document.getElementById("searchBtn"), true);
   setTimeout(() => { try { rechInput.focus(); rechInput.select(); } catch (e) {} }, 40);
 }
-function fermerRech(){ rechPanel.style.display = "none"; }
+function fermerRech(){ rechPanel.style.display = "none"; ariaOuvre(document.getElementById("searchBtn"), false); }
 function messageRech(t){ rechMsg.textContent = "⚠️ " + t; rechMsg.style.display = "block"; }
 function validerRech(){
   const q = rechInput.value.trim();
@@ -2218,6 +2331,7 @@ function buildList(){
       majTriListe();
       window.scrollTo({ top: 0 });
     });
+    var lb0 = document.getElementById("listBtn"); if (lb0) lb0.setAttribute("aria-pressed", "false");
     document.getElementById("calBtn").onclick = () => {
       if (history.state && history.state.vue === "liste") { history.back(); return; }   // ‹ historique → écran précédent
       document.body.classList.remove("printing");
@@ -2387,9 +2501,10 @@ ventBtn.onclick = () => {
     majVent();                                           // surbrillance sur la pale du vent du jour
   }
   ventPanel.style.display = ventPanel.style.display === "flex" ? "none" : "flex";
+  ariaOuvre(ventBtn, ventPanel.style.display === "flex");
 };
-document.getElementById("ventClose").onclick = () => { ventPanel.style.display = "none"; };
-document.getElementById("listBtn").addEventListener("click", () => { ventPanel.style.display = "none"; });
+document.getElementById("ventClose").onclick = () => { ventPanel.style.display = "none"; ariaOuvre(ventBtn, false); };
+document.getElementById("listBtn").addEventListener("click", () => { ventPanel.style.display = "none"; ariaOuvre(ventBtn, false); });
 majVent();
 
 // ---- Mes parcours roulés : liste + sauvegarde / chargement JSON des imports ----
@@ -2492,8 +2607,9 @@ function chargeParcoursJson(texte){         // ⬆ : fusionne un fichier JSON de
 document.getElementById("parcBtn").onclick = () => {
   majParcListe();
   parcPanel.style.display = parcPanel.style.display === "flex" ? "none" : "flex";
+  ariaOuvre(document.getElementById("parcBtn"), parcPanel.style.display === "flex");
 };
-document.getElementById("parcClose").onclick = () => { parcPanel.style.display = "none"; };
+document.getElementById("parcClose").onclick = () => { parcPanel.style.display = "none"; ariaOuvre(document.getElementById("parcBtn"), false); };
 document.getElementById("parcExport").onclick = sauvegardeParcours;
 document.getElementById("parcCharger").onclick = () => document.getElementById("jsonImport").click();
 document.getElementById("jsonImport").addEventListener("change", e => {
@@ -2514,7 +2630,7 @@ function majEffListe(){                    // reconstruit la liste des effectifs
   ul.innerHTML = keys.map(key => {
     const [iso, label] = key.split("#");
     const n = EFFETIFS[key];
-    return `<div class="effRow"><div><b>${frDate(iso)}</b> — ${label === "R" ? "parcours roulé" : "circuit " + esc(label)}<br><span class="note">${n} cycliste${n>1?"s":""}</span></div><input type="number" class="eff" min="0" value="${n}" data-key="${esc(key)}" title="Modifier le nombre de cyclistes"></div>`;
+    return `<div class="effRow"><div><b>${frDate(iso)}</b> — ${label === "R" ? "parcours roulé" : "circuit " + esc(label)}<br><span class="note">${n} cycliste${n>1?"s":""}</span></div><input type="number" class="eff" min="0" value="${n}" data-key="${esc(key)}" title="Modifier le nombre de cyclistes" aria-label="Nombre de cyclistes"></div>`;
   }).join("");
   ul.querySelectorAll("input.eff").forEach(input => input.onchange = function(){
     const key = this.dataset.key, v = parseInt(this.value || "0", 10);
@@ -2548,8 +2664,9 @@ function chargeEffectifsJson(texte){       // ⬆ : fusionne un fichier JSON d'e
 document.getElementById("effBtn").onclick = () => {
   majEffListe();
   effPanel.style.display = effPanel.style.display === "flex" ? "none" : "flex";
+  ariaOuvre(document.getElementById("effBtn"), effPanel.style.display === "flex");
 };
-document.getElementById("effClose").onclick = () => { effPanel.style.display = "none"; };
+document.getElementById("effClose").onclick = () => { effPanel.style.display = "none"; ariaOuvre(document.getElementById("effBtn"), false); };
 document.getElementById("effExport").onclick = exportEffectifs;
 document.getElementById("effCharger").onclick = () => document.getElementById("jsonEffImport").click();
 document.getElementById("jsonEffImport").addEventListener("change", e => {
@@ -2564,6 +2681,7 @@ document.getElementById("jsonEffImport").addEventListener("change", e => {
 const helpPanel = document.getElementById("helpPanel");
 const helpItems = [
   { t: "🧭 Barre de boutons", d: "Elle reste collée sous l'en-tête et occupe toute la largeur de l'écran. Sur ordinateur, les boutons passent à la ligne si nécessaire : ils sont tous visibles. Sur téléphone, ils tiennent sur une seule ligne que l'on fait glisser du doigt (une fine barre bleue apparaît quand il en reste à droite)." },
+  { t: "🌓 Mode sombre", d: "Le bouton 🌓 en fin de barre bascule entre fond clair et fond sombre (il devient ☀️ pour revenir au clair). La palette sombre reprend les couleurs du club et reste lisible : textes clairs, orange éclairci, boutons bleus. Le choix est mémorisé sur l'appareil ; sans choix explicite, le programme suit le réglage du système. L'impression reste toujours en clair." },
   { t: "Calendrier", d: "Une ligne par journée, les unes sous les autres : faites défiler de haut en bas (et inversement). En arrivant en bas, le mois suivant s'ajoute automatiquement ; en remontant, le mois précédent. Chaque sortie affiche les mêmes informations que la vue Liste : numéro de circuit, kilométrage, dénivelé, orientation et communes traversées (puce orangée = tracé roulé importé), avec un petit champ pour l'effectif. Les autres jours restent cliquables pour y importer un GPX." },
   { t: "📃 Liste / Imprimer", d: "Affiche toute la saison en liste compacte, avec des boutons de tri : 📅 Date, 📏 km, ⛰️ D+, 🧭 Orientation (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier ou un fichier PDF ; 📅 Retour au calendrier referme la liste." },
   { t: "👁️ Vue", d: "Chaque circuit s'affiche sous forme de carte : le tracé à gauche, sur un fond de carte identique pour tous et embarqué dans la page (donc disponible hors connexion), et à droite le numéro, les km, le D+, l'orientation, le nombre de participants, la météo puis les communes traversées. Le champ 👥 permet de saisir l'effectif directement dans la vue. Un clic sur une carte ouvre la fiche détaillée du circuit ; ↩ Retour ramène à la vue. La vue ne montre que les journées qui ont un circuit et respecte les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et le calendrier se réaffiche." },
@@ -2587,8 +2705,38 @@ function majHelpListe(){                    // remplit le panneau d'aide
 document.getElementById("helpBtn").onclick = () => {
   majHelpListe();
   helpPanel.style.display = helpPanel.style.display === "flex" ? "none" : "flex";
+  ariaOuvre(document.getElementById("helpBtn"), helpPanel.style.display === "flex");
 };
-document.getElementById("helpFermer").onclick = () => { helpPanel.style.display = "none"; };
+document.getElementById("helpFermer").onclick = () => { helpPanel.style.display = "none"; ariaOuvre(document.getElementById("helpBtn"), false); };
+
+// ---- Mode sombre / clair (choix mémorisé, sinon réglage du système) ----
+function ariaOuvre(btn, ouvert){ if (btn) btn.setAttribute("aria-expanded", ouvert ? "true" : "false"); }
+(function(){
+  const btn = document.getElementById("themeBtn");
+  function majTheme(){
+    const sombre = document.documentElement.classList.contains("sombre");
+    if (!btn) return;
+    btn.textContent = sombre ? "☀️" : "🌓";
+    btn.title = sombre ? "Passer en mode clair" : "Passer en mode sombre";
+    btn.setAttribute("aria-label", btn.title);
+    btn.setAttribute("aria-pressed", sombre ? "true" : "false");
+  }
+  if (btn) btn.onclick = () => {
+    const sombre = document.documentElement.classList.toggle("sombre");
+    try { localStorage.setItem("vscb_theme", sombre ? "sombre" : "clair"); } catch (e) {}
+    majTheme();
+  };
+  majTheme();
+  try {
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", e => {
+      let choisi = null; try { choisi = localStorage.getItem("vscb_theme"); } catch (err) {}
+      if (choisi) return;                        // l'utilisateur a tranché : on ne change rien
+      document.documentElement.classList.toggle("sombre", e.matches);
+      majTheme();
+    });
+  } catch (e) {}
+})();
 
 const statsText = ""; document.getElementById("stats").textContent = "";
 // hauteur de l'en-tête pour la barre fixe (recalculée au redimensionnement et après chargement des polices)
@@ -2832,10 +2980,12 @@ joursBtn.onclick = () => {
   });
   majJoursTout();
   joursModal.style.display = "flex";
+  ariaOuvre(joursBtn, true);
 };
 
 joursAnnuler.onclick = () => {
   joursModal.style.display = "none";
+  ariaOuvre(joursBtn, false);
 };
 
 joursOk.onclick = () => {
@@ -2845,6 +2995,7 @@ joursOk.onclick = () => {
     if (cb.checked) joursSelectionnes.add(Number(cb.dataset.dow));
   });
   joursModal.style.display = "none";
+  ariaOuvre(joursBtn, false);
   renderMonth();                              // recharger le calendrier avec le filtre
   if(viewModeVue) renderVue();                // et la vue Carte si elle est affichée
 };
@@ -2930,7 +3081,7 @@ function vueMercY(lat){ var s = Math.sin(lat * Math.PI / 180); return Math.log((
 var VUE_JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 function vueToast(msg){
   var t = document.getElementById("vueToast");
-  if(!t){ t = document.createElement("div"); t.id = "vueToast"; document.body.appendChild(t); }
+  if(!t){ t = document.createElement("div"); t.id = "vueToast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); document.body.appendChild(t); }
   t.textContent = msg;
   t.className = "on";
   clearTimeout(t._t);
@@ -2966,7 +3117,7 @@ function ouvrirVue(){
   var btn = document.getElementById("vueBtn");
   if(cv) cv.style.display = "none";
   if(vv) vv.style.display = "block";
-  if(btn) btn.classList.add("actif");
+  if(btn){ btn.classList.add("actif"); btn.setAttribute("aria-pressed", "true"); }
   try { if (!history.state || history.state.vue !== "vue") history.pushState({ vue: "vue" }, ""); } catch (e) {}
   renderVue();
 }
@@ -2977,7 +3128,7 @@ function fermerVue(){
   var btn = document.getElementById("vueBtn");
   if(vv) vv.style.display = "none";
   if(cv) cv.style.display = "";
-  if(btn) btn.classList.remove("actif");
+  if(btn){ btn.classList.remove("actif"); btn.setAttribute("aria-pressed", "false"); }
   try { if(history.state && history.state.vue === "vue") history.replaceState({ vue: "cal" }, ""); } catch (e) {}
 }
 function toggleVue(){
@@ -2993,7 +3144,7 @@ function ouvrirCircuitVue(iso, i){
   var btn = document.getElementById("vueBtn");
   if(vv) vv.style.display = "none";
   if(cv) cv.style.display = "none";
-  if(btn) btn.classList.remove("actif");
+  if(btn){ btn.classList.remove("actif"); btn.setAttribute("aria-pressed", "false"); }
   openDay(iso);
   circRetour = "vue";                       // ↩ Retour ramènera au mode Vue
   if(i > 0){ circIdx = i; majCircBar(); }
@@ -3046,7 +3197,7 @@ function renderVue(){
       html += '<span class="vue-km">' + c.km + ' km</span>';
       html += '<span class="vue-d">D+ ' + (t.asc || 0) + ' m</span>';
       html += '<span class="vue-ori">' + (t.ori || "—") + '</span>';
-      html += '<label class="vue-eff-box" title="Nombre de cyclistes présents à cette sortie">👥 <input type="number" min="0" class="eff" data-key="' + escX(key) + '" value="' + nb + '"></label>';
+      html += '<label class="vue-eff-box" title="Nombre de cyclistes présents à cette sortie">👥 <input type="number" min="0" class="eff" data-key="' + escX(key) + '" value="' + nb + '" aria-label="Nombre de cyclistes présents à cette sortie"></label>';
       html += '</div>';
       html += '<div class="vue-sep"></div>';
       html += '<div class="vue-meteo">' + (METEO[day.date] ? '🌡️ ' + METEO[day.date].t + '° · ' + METEO[day.date].w + ' km/h' : 'Météo : —') + '</div>';
