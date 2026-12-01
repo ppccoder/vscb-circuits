@@ -549,6 +549,13 @@ secours)                                 (propriétés du script)       (Content
    • Vérifié : liste 2027-02-21 → vue 2027-02-21, liste masquée ; fermeture → liste à la même
      position ; calendrier 2027-01-19 → vue 2027-01-19 ; Aujourd'hui dans la vue → 01/12/2026 ;
      vue vide (lundi seul) → message + calendrier ; aucune erreur console ; zip 2 778 Ko.
+   → v111 (01/12) : flèche de vent allégée.
+   • Le cercle autour de la flèche garde son contour orange (rgba(234,88,12,.45)) et sa forme,
+     mais son fond passe de l'orange clair (#fdba74) au blanc : dessin plus léger, flèche orange
+     toujours lisible. En mode sombre, le fond devient celui de la page (#0f172a) pour éviter
+     un rond blanc trop lumineux, le contour et la flèche restant orange clair.
+   • Concerne les lignes météo du calendrier (et donc la même puce partout où la météo s'affiche).
+   • Vérifié : fond rgb(255,255,255) en clair, cercle 50 %, flèche #c2410c, bordure orange ; zip 2 778 Ko.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
