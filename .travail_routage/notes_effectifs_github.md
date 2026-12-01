@@ -527,6 +527,28 @@ secours)                                 (propriétés du script)       (Content
    • Vérifié : node --check OK sur les 2 scripts, bascule clair/sombre (fond #f8fafc ↔ #0b1220),
      aria-expanded Aide true→false, 10 boutons visibles en 1261 px, 15 rubriques d'aide,
      zip 2 777 Ko (md5 identique).
+   → v110 (01/12) : passage Liste → Vue aligné sur la même sortie.
+   • Cause du décalage signalé : en quittant la liste, #listView restait affichée sous la vue
+     (display:block) et la page gardait l'ancienne position de défilement ; la vue, elle,
+     commence toujours au 4 octobre. Le haut de l'écran ne correspondait donc pas.
+   • Correction : la liste est refermée proprement (impression, barre, bouton Liste) et la vue
+     s'ouvre sur la même sortie que celle qui était en haut de l'écran précédent :
+       - depuis la liste : même ligne (data-key, donc même circuit si deux le même jour) ;
+       - depuis le calendrier : même journée ;
+       - si la sortie est masquée par les filtres 📅 Jours / 🧭 Vent, on se cale sur la
+         première sortie suivante réellement affichée.
+   • Quitter la vue (bouton 👁️) ramène à l'écran d'origine (liste ou calendrier) à la même
+     position ; ↩ Retour depuis une fiche ramène dans la vue à la même place, y compris avec
+     le bouton ‹ du navigateur.
+   • 📅 Aujourd'hui fonctionne aussi dans la vue : place la prochaine sortie en haut.
+   • Correction annexe : les recalages automatiques (mois courant au démarrage, Aujourd'hui)
+     pouvaient continuer à faire défiler la page après un changement d'écran (saut de ~6 000 px
+     observé en passant très vite de la liste à la fiche). Ils s'arrêtent maintenant dès que
+     leur cible est masquée ou qu'un autre recalage démarre.
+   • Aide : rubrique 👁️ Vue complétée (alignement et retour à la même place).
+   • Vérifié : liste 2027-02-21 → vue 2027-02-21, liste masquée ; fermeture → liste à la même
+     position ; calendrier 2027-01-19 → vue 2027-01-19 ; Aujourd'hui dans la vue → 01/12/2026 ;
+     vue vide (lundi seul) → message + calendrier ; aucune erreur console ; zip 2 778 Ko.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

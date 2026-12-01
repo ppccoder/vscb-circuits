@@ -774,15 +774,19 @@ function basBarres(){                           // bas réel, à l'écran, de la
   const hdr = document.querySelector("header");
   return hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0;
 }
+let demScrollSeq = 0;                           // une seule séquence de recalage à la fois
 function demanderScroll(el, marge){             // place le haut d'un bloc juste sous les barres fixes
   marge = marge == null ? 6 : marge;
+  const seq = ++demScrollSeq;
   requestAnimationFrame(() => {
+    if (seq !== demScrollSeq) return;           // une autre demande a pris la main
     const cible = Math.max(0, el.getBoundingClientRect().top + window.scrollY - basBarres() - marge);
     window.scrollTo({ top: cible, behavior: "smooth" });
     // Sur mobile, le défilement doux et le repli de l'en-tête durent bien plus longtemps :
     // on attend que la position se stabilise, puis on recale sur les barres réelles.
     const recaler = () => {
-      if (annule) return;
+      if (annule || seq !== demScrollSeq) return;
+      if (!el.isConnected || !el.getClientRects().length) return;   // écran quitté : ne pas bouger la page
       const d = el.getBoundingClientRect().top - basBarres() - marge;
       if (Math.abs(d) > 2) window.scrollBy(0, d);
     };
@@ -797,6 +801,7 @@ function demanderScroll(el, marge){             // place le haut d'un bloc juste
     let dernier = window.scrollY, stable = 0, essais = 0;
     const veille = () => {
       if (annule) { fin(); return; }
+      if (seq !== demScrollSeq || !el.isConnected || !el.getClientRects().length) { fin(); return; }
       const y = window.scrollY;
       if (Math.abs(y - dernier) < 1) stable++; else stable = 0;
       dernier = y;
@@ -1071,6 +1076,8 @@ function restaurerVue(s){
   resultsBox.style.display = "none";
   document.getElementById("searchHint").style.display = "none";
   const lv = document.getElementById("listView"); lv.style.display = "none";
+  const vv0 = document.getElementById("vueView"); if (vv0) vv0.style.display = "none";
+  viewModeVue = false;
   const la = document.getElementById("listActions"); if (la) la.style.display = "none";
   const rb = document.getElementById("rbView"); rb.style.display = "none"; rb.innerHTML = "";
   document.getElementById("rbActions").style.display = "none";   // bande Imprimer/Retour du roadbook
@@ -1092,6 +1099,7 @@ function restaurerVue(s){
     buildRoadbook(s.iso, s.i, true);
   } else if (s && s.vue === "liste") {
     afficherListe(true);
+    window.scrollTo({ top: vueScroll });       // même position qu'avant le passage en vue
   } else if (s && s.vue === "rech" && document.getElementById("results").children.length) {
     resultsBox.style.display = "block";
     document.getElementById("searchHint").style.display = "flex";
@@ -1104,6 +1112,11 @@ function restaurerVue(s){
   }
 }
 function afficherListe(sansHisto){
+  if (viewModeVue){                                        // on quitte la vue : elle ne doit pas rester affichée
+    viewModeVue = false;
+    var vv0 = document.getElementById("vueView"); if (vv0) vv0.style.display = "none";
+    var vb0 = document.getElementById("vueBtn"); if (vb0){ vb0.classList.remove("actif"); vb0.setAttribute("aria-pressed", "false"); }
+  }
   if (!document.getElementById("listView").innerHTML) buildList();
   document.body.classList.add("printing");
   document.getElementById("searchHint").style.display = "none";
@@ -2154,21 +2167,16 @@ document.getElementById("todayBtn").onclick = () => {
     let target = null;
     for (const s of lv.querySelectorAll(".lsess")) { if (s.dataset.iso > todayISO) { target = s; break; } }
     if (!target) target = lv.querySelector(".lmonth");   // saison terminée : retour au début
-    const hdr = document.querySelector("header");
-    const bar = document.querySelector(".topbar");   // barre recherche + boutons, collée sous l'en-tête
-    const decal = () => hdr.offsetHeight + bar.offsetHeight + 6;
-    window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - decal()) });
-    // l'en-tête se replie pendant le défilement et décale le contenu : on ajuste
-    // finement une fois le repli terminé, jusqu'à stabilisation
-    (function ajuste(prevH, n){
-      requestAnimationFrame(() => {
-        const d = target.getBoundingClientRect().top - decal();
-        if (Math.abs(d) > 1 || hdr.offsetHeight !== prevH) {
-          window.scrollBy(0, d);
-          if (n < 90) ajuste(hdr.offsetHeight, n + 1);
-        }
-      });
-    })(-1, 0);
+    if (target) defileSousBarre(target);
+    return;
+  }
+  if (viewModeVue) {                           // mode Vue : même principe sur les cartes
+    let cible = null;
+    for (const c of document.querySelectorAll("#vueView .vue-container")) {
+      if (c.dataset.iso >= todayISO) { cible = c; break; }
+    }
+    if (!cible) cible = document.querySelector("#vueView .vue-container");   // saison terminée : début
+    if (cible) defileSousBarre(cible);
     return;
   }
   const t = new Date();
@@ -2272,7 +2280,7 @@ function contenuListe(){
       if (!evs.length) return "";
       const yr = evs[0].year;
       const lines = evs.map(ev => `
-      <div class="lsess" data-iso="${ev.date}">
+      <div class="lsess" data-iso="${ev.date}" data-key="${tk(ev.date, ev.circuits[0])}">
         <div class="ld">
           <div class="dd">${["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"][new Date(ev.date + "T00:00:00").getDay()]} ${ev.day}</div>
           <span class="dn ${(ev.weekday === "Dimanche") ? "sun" : "tue"}">${ev.weekday}</span>
@@ -2295,7 +2303,7 @@ function contenuListe(){
   });
   const titre = (triListe === "km" ? "Tri par distance" : triListe === "asc" ? "Tri par dénivelé" : "Tri par orientation") + (triSens === 1 ? " ↑" : " ↓");
   return `<div class="lmonth"><h3>${titre}</h3>${tout.map(({ ev, c }) => `
-      <div class="lsess" data-iso="${ev.date}">
+      <div class="lsess" data-iso="${ev.date}" data-key="${tk(ev.date, c)}">
         <div class="ld">
           <div class="dd">${["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"][new Date(ev.date + "T00:00:00").getDay()]} ${ev.day}</div>
           <span class="dn ${(ev.weekday === "Dimanche") ? "sun" : "tue"}">${ev.weekday}</span>
@@ -2684,7 +2692,7 @@ const helpItems = [
   { t: "🌓 Mode sombre", d: "Le bouton 🌓 en fin de barre bascule entre fond clair et fond sombre (il devient ☀️ pour revenir au clair). La palette sombre reprend les couleurs du club et reste lisible : textes clairs, orange éclairci, boutons bleus. Le choix est mémorisé sur l'appareil ; sans choix explicite, le programme suit le réglage du système. L'impression reste toujours en clair." },
   { t: "Calendrier", d: "Une ligne par journée, les unes sous les autres : faites défiler de haut en bas (et inversement). En arrivant en bas, le mois suivant s'ajoute automatiquement ; en remontant, le mois précédent. Chaque sortie affiche les mêmes informations que la vue Liste : numéro de circuit, kilométrage, dénivelé, orientation et communes traversées (puce orangée = tracé roulé importé), avec un petit champ pour l'effectif. Les autres jours restent cliquables pour y importer un GPX." },
   { t: "📃 Liste / Imprimer", d: "Affiche toute la saison en liste compacte, avec des boutons de tri : 📅 Date, 📏 km, ⛰️ D+, 🧭 Orientation (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier ou un fichier PDF ; 📅 Retour au calendrier referme la liste." },
-  { t: "👁️ Vue", d: "Chaque circuit s'affiche sous forme de carte : le tracé à gauche, sur un fond de carte identique pour tous et embarqué dans la page (donc disponible hors connexion), et à droite le numéro, les km, le D+, l'orientation, le nombre de participants, la météo puis les communes traversées. Le champ 👥 permet de saisir l'effectif directement dans la vue. Un clic sur une carte ouvre la fiche détaillée du circuit ; ↩ Retour ramène à la vue. La vue ne montre que les journées qui ont un circuit et respecte les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et le calendrier se réaffiche." },
+  { t: "👁️ Vue", d: "Chaque circuit s'affiche sous forme de carte : le tracé à gauche, sur un fond de carte identique pour tous et embarqué dans la page (donc disponible hors connexion), et à droite le numéro, les km, le D+, l'orientation, le nombre de participants, la météo puis les communes traversées. Le champ 👥 permet de saisir l'effectif directement dans la vue. Un clic sur une carte ouvre la fiche détaillée du circuit ; ↩ Retour ramène à la vue, à la même place. En passant de la liste ou du calendrier à la vue, celle-ci s’ouvre sur la sortie qui était en haut de l’écran précédent, et le bouton 📅 Aujourd’hui place la vue sur la prochaine sortie. La vue ne montre que les journées qui ont un circuit et respecte les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et le calendrier se réaffiche." },
   { t: "Fiche circuit", d: "Cliquez sur une puce km (ou sur une carte de la vue) pour ouvrir la fiche : nom, communes traversées, et dans la barre du haut les boutons 🗺️ Tracé GPX (carte), 📍 Position, 🧭 Roadbook (tableau km/cap/altitude, imprimable), ⬇ Télécharger GPX, 📥 Importer un GPX et ↩ Retour. Le profil altimétrique est interactif : survolez, cliquez ou glissez (au doigt sur téléphone) pour lire la distance et l'altitude, le point bleu se place en même temps sur la carte. Quand plusieurs circuits sont affichés (sélection par le vent), un bouton par circuit permet de passer de l'un à l'autre." },
   { t: "📅 Jours", d: "Filtre l'affichage sur les jours de la semaine cochés : le calendrier et la vue 👁️ ne gardent alors que ces journées. Le bouton ☑ Tout cocher / ☐ Tout décocher sélectionne ou désélectionne les 7 jours d'un seul clic ; ✅ OK applique le filtre, Annuler ferme la fenêtre sans rien changer. À la réouverture, les cases reflètent toujours le filtre réellement actif." },
   { t: "🧭 Filtre « vent »", d: "Sélectionnez une direction de vent sur la rose : le programme retient les circuits dont la première moitié se fait face au vent et la deuxième sous le vent. Le bouton central active ou désactive le filtre. Le résultat s'applique au calendrier et à la vue 👁️." },
@@ -3110,26 +3118,113 @@ function vueMiniCarte(t){
     + '</svg>';
 }
 
+// écran d'où l'on vient et position à restituer en quittant la vue
+var vueOrigine = "cal", vueScroll = 0, vueCarteCourante = null;   // dernière carte ouverte (retour depuis la fiche)
+
+// premier élément encore visible sous l'en-tête et la barre collante
+function elementEnHaut(sel){
+  var hdr = document.querySelector("header");
+  var bar = document.querySelector(".topbar");
+  var lim = (hdr ? hdr.offsetHeight : 0) + (bar ? bar.offsetHeight : 0) + 2;
+  var best = null, bestTop = Infinity;
+  document.querySelectorAll(sel).forEach(function(el){
+    var r = el.getBoundingClientRect();
+    if (r.height === 0 || r.bottom <= lim) return;      // ligne entièrement au-dessus de la zone visible
+    if (r.top < bestTop) { bestTop = r.top; best = el; }  // la plus haute encore visible
+  });
+  return best;
+}
+
+// défilement qui place un élément juste sous l'en-tête (l'en-tête se replie : on ajuste)
+var defileRaf = 0, defileCible = null;
+function defileSousBarre(el){
+  if (defileRaf) { cancelAnimationFrame(defileRaf); defileRaf = 0; }
+  defileCible = el;
+  var hdr = document.querySelector("header");
+  var bar = document.querySelector(".topbar");
+  var decal = function(){ return (hdr ? hdr.offsetHeight : 0) + (bar ? bar.offsetHeight : 0) + 6; };
+  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - decal()) });
+  (function ajuste(n){
+    defileRaf = requestAnimationFrame(function(){
+      defileRaf = 0;
+      // la cible a disparu (autre écran ouvert, vue refermée) : on arrête tout de suite
+      if (defileCible !== el || !el.isConnected || !el.getClientRects().length) return;
+      var d = el.getBoundingClientRect().top - decal();
+      if (Math.abs(d) > 1 && n < 40) { window.scrollBy(0, d); ajuste(n + 1); }
+    });
+  })(0);
+}
+
+// cale la vue sur la même sortie que celle qui était en haut de l'écran précédent
+function defileVue(iso, cle){
+  var cartes = document.querySelectorAll("#vueView .vue-container");
+  if (!cartes.length) return;
+  var cible = null, suivante = null;
+  for (var k = 0; k < cartes.length; k++){
+    var el = cartes[k];
+    if (cle && el.dataset.key === cle) { cible = el; break; }
+    if (!suivante && el.dataset.iso > iso) suivante = el;
+    if (!cible && el.dataset.iso === iso) cible = el;
+  }
+  if (!cible) cible = suivante || cartes[0];
+  defileSousBarre(cible);
+}
+
 function ouvrirVue(){
   viewModeVue = true;
   var vv = document.getElementById("vueView");
   var cv = document.getElementById("calView");
+  var lv = document.getElementById("listView");
   var btn = document.getElementById("vueBtn");
+  var iso = null, cle = null;
+  if (lv && lv.style.display === "block"){                 // on vient de la liste : la refermer
+    var r0 = elementEnHaut("#listView .lsess");
+    if (r0) { iso = r0.dataset.iso; cle = r0.dataset.key || null; }
+    vueOrigine = "liste"; vueScroll = window.scrollY;
+    document.body.classList.remove("printing");            // l'impression suivra la vue, pas la liste
+    lv.style.display = "none";
+    var la = document.getElementById("listActions"); if (la) la.style.display = "none";
+    document.querySelector("#topbar .toolbar").classList.remove("mode-liste");
+    var lb = document.getElementById("listBtn"); if (lb) lb.setAttribute("aria-pressed", "false");
+  } else if (cv && cv.style.display !== "none"){           // on vient du calendrier
+    var r1 = elementEnHaut("#calView .drow");
+    if (r1) iso = r1.dataset.iso;
+    vueOrigine = "cal"; vueScroll = window.scrollY;
+  }
   if(cv) cv.style.display = "none";
   if(vv) vv.style.display = "block";
   if(btn){ btn.classList.add("actif"); btn.setAttribute("aria-pressed", "true"); }
   try { if (!history.state || history.state.vue !== "vue") history.pushState({ vue: "vue" }, ""); } catch (e) {}
   renderVue();
+  if (!viewModeVue) return;                                // la vue s'est refermée (aucun circuit)
+  if (iso) defileVue(iso, cle);
+  else if (vueCarteCourante) window.scrollTo({ top: vueCarteCourante.y });   // retour d'une fiche : même position
+  else window.scrollTo({ top: 0 });
 }
 function fermerVue(){
   viewModeVue = false;
+  vueCarteCourante = null;
   var vv = document.getElementById("vueView");
   var cv = document.getElementById("calView");
   var btn = document.getElementById("vueBtn");
   if(vv) vv.style.display = "none";
-  if(cv) cv.style.display = "";
   if(btn){ btn.classList.remove("actif"); btn.setAttribute("aria-pressed", "false"); }
-  try { if(history.state && history.state.vue === "vue") history.replaceState({ vue: "cal" }, ""); } catch (e) {}
+  if (vueOrigine === "liste" && document.getElementById("listView").innerHTML){
+    var lv = document.getElementById("listView");
+    document.body.classList.add("printing");
+    lv.style.display = "block";
+    var la = document.getElementById("listActions"); if (la) la.style.display = "flex";
+    document.querySelector("#topbar .toolbar").classList.add("mode-liste");
+    var lb = document.getElementById("listBtn"); if (lb) lb.setAttribute("aria-pressed", "true");
+    if(cv) cv.style.display = "none";
+    window.scrollTo({ top: vueScroll });
+  } else if(cv) {
+    cv.style.display = "";
+  }
+  try {
+    if(history.state && history.state.vue === "vue")
+      history.replaceState({ vue: vueOrigine === "liste" ? "liste" : "cal" }, "");
+  } catch (e) {}
 }
 function toggleVue(){
   if(viewModeVue) fermerVue(); else ouvrirVue();
@@ -3138,6 +3233,8 @@ function toggleVue(){
 // Ouvre la fiche détaillée d'un circuit depuis le mode Vue
 function ouvrirCircuitVue(iso, i){
   if(!iso) return;
+  vueCarteCourante = { y: window.scrollY };   // ↩ Retour / ‹ ramènera à cette position dans la vue
+  if (defileRaf) { cancelAnimationFrame(defileRaf); defileRaf = 0; defileCible = null; }
   viewModeVue = false;
   var vv = document.getElementById("vueView");
   var cv = document.getElementById("calView");
@@ -3187,7 +3284,7 @@ function renderVue(){
       var isImported = !!IMPORTS[key];
       var nb = EFFETIFS[key] || "";
 
-      html += '<div class="vue-container" data-iso="' + day.date + '" data-i="' + idx + '" title="Ouvrir la fiche détaillée du circuit">';
+      html += '<div class="vue-container" data-iso="' + day.date + '" data-i="' + idx + '" data-key="' + escX(key) + '" title="Ouvrir la fiche détaillée du circuit">';
       html += '<div class="vue-carte">' + vueMiniCarte(t) + '<span class="vue-cred">© OpenStreetMap</span></div>';
       html += '<div class="vue-infos">';
       html += '<div class="vue-titre">🚴 ' + (c.roule ? "Parcours roulé " : "Circuit ") + escX(c.label)
@@ -3224,6 +3321,7 @@ function renderVue(){
     }
     if(ventSet) motifs.push("vent " + ventDir);
     vv.innerHTML = "";
+    vueOrigine = "cal";                                    // le message annonce un retour au calendrier
     fermerVue();
     vueToast("Aucun circuit à afficher en mode Vue" + (motifs.length ? " — " + motifs.join(" · ") : "") + ". Retour au calendrier.");
     return;
