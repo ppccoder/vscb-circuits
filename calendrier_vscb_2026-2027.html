@@ -123,14 +123,15 @@
   .km{font-size:.75rem;background:var(--accent-soft);color:var(--accent-ink);border-radius:99px;padding:2px 9px;font-weight:700}
   .km.aschip{background:#fdba74;color:#c2410c;margin-left:5px}
   .km.orchip{background:#e9eff7;color:#2c5d8f;margin-left:5px}
-  /* puces de tri de la vue liste */
+  /* puces de tri de la vue cartes */
   .btn.chiptri{padding:4px 10px;font-size:.82rem}
   .btn.chiptri.seltri{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
   .btn.chiptri .fl{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;margin-left:4px;background:#c0392b;color:#fff;border-radius:99px;text-align:center;vertical-align:-4px}
   .btn.chiptri .fl svg{display:block}
-  #listActions{gap:6px;flex-wrap:wrap}
-  #listActions .chiptri[data-k="date"]{margin-left:8px}
-  #listActions #printBtn{margin-left:16px}
+  #vueActions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;
+    max-width:1400px;margin:6px auto 0;padding:0 2px}
+  #vueActions .chiptri{margin:0}
+  #vueActions #printBtn{margin-left:auto}
   .route{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
   .stop{background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:.82rem;cursor:pointer}
   .stop:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
@@ -153,12 +154,8 @@
   .posblink{background:#e53935;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 3px rgba(229,57,53,.35);animation:pospulse 1s ease-in-out infinite}
   @keyframes pospulse{0%,100%{opacity:1}50%{opacity:.3}}
   .plabel{font-size:.7rem;color:var(--muted)}
-  /* Vue liste */
-  #listView{display:none}  .lmonth{margin:18px 0 6px}
-  /* en mode liste : la ligne recherche + Liste/Imprimer + Aujourd'hui disparaît (seuls restent Imprimer/PDF et Retour) */
-  .toolbar.mode-liste #searchBtn, .toolbar.mode-liste #listBtn, .toolbar.mode-liste #todayBtn, .toolbar.mode-liste #ventBtn, .toolbar.mode-liste #parcBtn, .toolbar.mode-liste #helpBtn, .toolbar.mode-liste #effBtn, .toolbar.mode-liste #vueBtn{display:none}
-  /* Vue circuit plein écran (façon vue liste) : barre dédiée + fiche intégrée à la page */
-  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #listBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn{display:none}
+  /* Vue circuit plein écran (façon vue cartes) : barre dédiée + fiche intégrée à la page */
+  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn{display:none}
   #circHead{display:none;max-width:960px;margin:2px auto 10px}
   #circHead h2{margin:0 0 2px;font-size:1.15rem}
   #circHead .date-sub{color:var(--muted);font-size:.85rem}
@@ -169,13 +166,10 @@
   #circActions{display:none;gap:6px;flex-wrap:wrap;align-items:center}
   #circActions .csel:first-child{margin-left:8px}
   /* Vue roadbook intégrée (façon vue circuit) : barre dédiée + contenu imprimable dans la page */
-  .toolbar.mode-rb #searchBtn, .toolbar.mode-rb #listBtn, .toolbar.mode-rb #todayBtn, .toolbar.mode-rb #ventBtn, .toolbar.mode-rb #circActions, .toolbar.mode-rb #parcBtn, .toolbar.mode-rb #helpBtn, .toolbar.mode-rb #effBtn{display:none}
+  .toolbar.mode-rb #searchBtn, .toolbar.mode-rb #todayBtn, .toolbar.mode-rb #ventBtn, .toolbar.mode-rb #circActions, .toolbar.mode-rb #parcBtn, .toolbar.mode-rb #helpBtn, .toolbar.mode-rb #effBtn{display:none}
   #rbActions{display:none;gap:10px}
   #rbView{display:none;max-width:210mm;margin:6px auto 24px;background:#fff;border:1px solid #e3e8ee;border-radius:10px;padding:16px 18px;box-shadow:0 4px 16px rgba(20,30,45,.10)}
   @media print{#rbView{display:block !important;max-width:none;border:none;box-shadow:none;margin:0;padding:0}}
-  /* Lignes de la vue liste cliquables → ouverture de la fiche circuit */
-  .lsess{cursor:pointer;transition:background .15s}
-  .lsess:hover{background:rgba(234,88,12,.10)}
   /* Rose des vents — filtre circuits selon le vent */
   #ventBtn.actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
   #ventPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,430px);height:min(92vh,940px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
@@ -225,44 +219,34 @@
   #ventRes{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
   #ventPanel h3, #ventPanel .note, .rose, #ventEtat{flex-shrink:0}
   #ventRes .rvh{font-size:.78rem;color:var(--muted);margin-top:2px}
-  .lmonth h3{margin:0 0 8px;text-transform:capitalize;font-size:1.05rem;border-bottom:2px solid var(--accent);padding-bottom:4px}
-  .lsess{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.75);border-radius:10px;padding:10px 14px;margin-bottom:8px;display:flex;gap:14px;box-shadow:0 1px 3px rgba(20,30,45,.05)}
-  .lsess .ld{min-width:120px}
-  .lsess .ld .dd{font-weight:700;font-size:.95rem}
-  .lsess .ld .dn{font-size:.72rem;border-radius:99px;padding:1px 8px;display:inline-block;margin-top:2px;font-weight:600}
-  .dn.sun{background:var(--sunday-soft);color:var(--sunday-ink)} .dn.tue{background:var(--tuesday-soft);color:var(--tuesday-ink)}
-  .ln{min-width:0}
-  .ln .lc{font-size:.92rem;line-height:1.55;border-bottom:1px dashed var(--line);padding:4px 0;margin-top:4px}
-  .ln .lc:last-child{border-bottom:none}
-  .ln .lt{font-weight:650;margin-right:6px;white-space:nowrap}
-  .ln .km{font-size:.72rem}
-  .ln .path{color:#333d49}
+  /* Impression : la vue cartes devient une liste compacte, sans les mini-cartes */
+  #vueView .vue-print{display:none}
   @media print{
-    body{background:#fff;font-size:11.5pt}
-    header, #topbar, #listActions, #calView, #results, .overlay, #stats, #ventPanel, #parcPanel, #effPanel, #helpPanel, #rechPanel{display:none !important}
-    .lmonth{page-break-inside:avoid;page-break-after:always}
-    .lsess{break-inside:avoid;box-shadow:none;border:1px solid #999;background:#fff;backdrop-filter:none}
-    body.printing #listView{display:block !important}
-  }
-  .lmonth h3{margin:0 0 8px;text-transform:capitalize;font-size:1.05rem;border-bottom:2px solid var(--accent);padding-bottom:4px}
-  .lsess{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.75);border-radius:10px;padding:10px 14px;margin-bottom:8px;display:flex;gap:14px;box-shadow:0 1px 3px rgba(20,30,45,.05)}
-  .lsess .ld{min-width:120px}
-  .lsess .ld .dd{font-weight:700;font-size:.95rem}
-  .lsess .ld .dn{font-size:.72rem;border-radius:99px;padding:1px 8px;display:inline-block;margin-top:2px;font-weight:600}
-  .dn.sun{background:var(--sunday-soft);color:var(--sunday-ink)} .dn.tue{background:var(--tuesday-soft);color:var(--tuesday-ink)}
-  .ln{min-width:0}
-  .ln .lc{font-size:.92rem;line-height:1.55;border-bottom:1px dashed var(--line);padding:4px 0;margin-top:4px}
-  .ln .lc:last-child{border-bottom:none}
-  .ln .lt{font-weight:650;margin-right:6px;white-space:nowrap}
-  .ln .km{font-size:.72rem}
-  .ln .path{color:#333d49}
-  @media print{
-    body{background:#fff;font-size:11.5pt}
-    header, #topbar, #listActions, #calView, #results, .overlay{display:none !important}
-    #stats{display:none}
-    .lmonth{page-break-inside:avoid;page-break-after:always}
-    .lsess{break-inside:avoid;box-shadow:none;border:1px solid #999;background:#fff;backdrop-filter:none}
-    body.printing #listView{display:block !important}
+    body{background:#fff;font-size:11pt}
+    header, #topbar, #vueActions, #calView, #results, #circView, #circHead, #stats, .overlay,
+    #ventPanel, #parcPanel, #effPanel, #helpPanel, #rechPanel{display:none !important}
+    body.vue-active #vueView{display:block !important;max-width:none;margin:0;padding:0}
+    body.vue-active #vueView .vue-print{display:block;margin:0 0 8px;font-size:13pt;font-weight:700;
+      color:#1c2430;border-bottom:2px solid #ea580c;padding-bottom:4px}
+    body.vue-active #vueView .vue-container{display:block;background:#fff;border:1px solid #999;border-radius:0;
+      box-shadow:none;margin:0 0 4px;padding:4px 7px;break-inside:avoid;page-break-inside:avoid}
+    body.vue-active #vueView .vue-carte,body.vue-active #vueView .vue-eff-box,
+    body.vue-active #vueView .vue-sep{display:none !important}
+    body.vue-active #vueView .vue-infos{padding:0;gap:2px}
+    body.vue-active #vueView .vue-titre{display:block;font-size:10.5pt;color:#111}
+    body.vue-active #vueView .vue-date{float:right;font-size:9pt;color:#333}
+    body.vue-active #vueView .vue-meta{gap:8px;font-size:9.5pt;color:#111}
+    body.vue-active #vueView .vue-km,body.vue-active #vueView .vue-d,
+    body.vue-active #vueView .vue-ori{color:#111}
+    body.vue-active #vueView .vue-meteo{font-size:9pt;color:#333}
+    body.vue-active #vueView .vue-communes{gap:0}
+    body.vue-active #vueView .vue-commune{background:none;border:none;padding:0;font-size:9pt;color:#222}
+    body.vue-active #vueView .vue-commune:not(:last-child)::after{content:" – "}
+    html.sombre body.vue-active #vueView .vue-container,html.sombre body.vue-active #vueView .vue-titre,
+    html.sombre body.vue-active #vueView .vue-km,html.sombre body.vue-active #vueView .vue-d,
+    html.sombre body.vue-active #vueView .vue-ori,html.sombre body.vue-active #vueView .vue-meteo,
+    html.sombre body.vue-active #vueView .vue-commune,html.sombre body.vue-active #vueView .vue-print{
+      background:#fff !important;color:#111 !important;border-color:#999 !important}
   }
   /* Résultats de recherche */
   #results{display:none;padding-top:8px}
@@ -326,6 +310,10 @@
   #vueView .vue-meteo{display:flex;align-items:center;gap:8px;font-size:.9rem;color:#475569}
   #vueView .vue-communes{display:flex;flex-wrap:wrap;gap:6px}
   #vueView .vue-commune{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:3px 10px;font-size:.8rem;color:#334155}
+  #vueView .vue-triinfo{margin:0 0 10px;padding:7px 12px;border-radius:9px;background:rgba(14,165,233,.12);
+    border:1px solid rgba(14,165,233,.35);color:#0c4a6e;font-size:.84rem}
+  html.sombre #vueView .vue-triinfo{background:rgba(14,165,233,.18);color:#bae6fd;border-color:rgba(56,189,248,.4)}
+  @media print{ #vueView .vue-triinfo{display:none} }
   /* Vue circuit ouvert (non-roulé) */
   #vueView .vue-vide{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#eef7ee;color:#4b5563;font-size:.9rem}
   @media (max-width:760px){
@@ -334,8 +322,6 @@
   }
   /* Boutons de vue dans toolbar */
   #vueBtn.actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
-  /* Masquer certains boutons en mode vue */
-  #vueView.mode-vue #ventBtn,#vueView.mode-vue #effBtn,#vueView.mode-vue #parcBtn{display:none}
 
 
   /* ================= Accessibilité & finitions ================= */
@@ -372,7 +358,7 @@
   html.sombre .btn,html.sombre .mapbtn{background:#172238;border-color:#3b82f6;color:#dbeafe}
   html.sombre .btn:hover,html.sombre .mapbtn:hover{background:#1e3a8a;border-color:#60a5fa;color:#fff}
   html.sombre .btn.chiptri.seltri,html.sombre #vueBtn.actif,html.sombre #ventBtn.actif{background:#2563eb;border-color:#60a5fa;color:#fff}
-  html.sombre .drow,html.sombre .cell,html.sombre .lsess,html.sombre .res,html.sombre .cir,
+  html.sombre .drow,html.sombre .cell,html.sombre .res,html.sombre .cir,
   html.sombre .trackinfo,html.sombre .profilbox,html.sombre .modal,html.sombre .modal-content,
   html.sombre #rbView,html.sombre .stop,html.sombre .effRow,html.sombre .parcRow{
     background:rgba(20,29,47,.88);border-color:rgba(148,163,184,.18)}
@@ -421,10 +407,8 @@
   html.sombre #vueView .vue-meteo{color:#cbd5e1}
   html.sombre #vueView .vue-commune{background:#1e293b;border-color:#334155;color:#cbd5e1}
   html.sombre #vueView .vue-cred{background:rgba(15,23,42,.75);color:#cbd5e1}
-  html.sombre .lmonth h3{border-bottom-color:#fb923c}
-  html.sombre .ln .path,html.sombre .ln .lc{color:#dbe4f0}
   html.sombre .drow.today,html.sombre .cell.today{outline-color:#fb923c}
-  html.sombre .drow:hover,html.sombre .cell.has:hover,html.sombre .res:hover,html.sombre .lsess:hover{
+  html.sombre .drow:hover,html.sombre .cell.has:hover,html.sombre .res:hover{
     border-color:#fb923c}
   html.sombre .jour-case{color:#e2e8f0}
   html.sombre .jour-case input{accent-color:#fb923c}
@@ -433,9 +417,8 @@
   /* impression : toujours en clair, même en mode sombre */
   @media print{
     html.sombre body{background:#fff!important;color:#111!important}
-    html.sombre .lsess,html.sombre .lmonth h3,html.sombre #rbView{
+    html.sombre #rbView{
       background:#fff!important;color:#111!important;border-color:#999!important;box-shadow:none!important}
-    html.sombre .lsess *{color:#111!important;background:transparent!important;border-color:#ccc!important}
   }
 </style>
 <script>
@@ -485,7 +468,6 @@
 <div id="topbar" class="topbar">
   <div class="toolbar">
     <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)" aria-haspopup="dialog" aria-expanded="false">🔍 Commune</button>
-    <button class="btn" id="listBtn" title="Liste complète de la saison" aria-pressed="false">📃 Liste / Imprimer</button>
     <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)" aria-haspopup="dialog" aria-expanded="false">🧭 Vent</button>
     <button class="btn" id="todayBtn" title="Aller au mois courant">📅 Aujourd'hui</button>
     <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">💾 Mes parcours</button>
@@ -496,6 +478,13 @@
     <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
     <div id="circActions" style="display:none"></div>
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
+  </div>
+  <div id="vueActions" style="display:none">
+    <button class="btn chiptri" data-k="date" title="Ordre chronologique, jour par jour">📅 Date</button>
+    <button class="btn chiptri" data-k="km" title="Trier par distance (re-clic : inverse l'ordre)">📏 km</button>
+    <button class="btn chiptri" data-k="asc" title="Trier par dénivelé (re-clic : inverse l'ordre)">⛰️ D+</button>
+    <button class="btn chiptri" data-k="ori" title="Trier par orientation (re-clic : inverse l'ordre)">🧭 Orientation</button>
+    <button class="btn" id="printBtn" title="Imprimer la saison au format compact, dans l'ordre de tri choisi">🖨️ Imprimer / PDF</button>
   </div>
   <div class="hint" id="searchHint" style="display:none;margin:2px 0 0;align-items:center;gap:10px;flex-wrap:wrap">
     <span id="searchHintTxt" aria-live="polite"></span>
@@ -510,7 +499,6 @@
   </div>
 
   <div id="results"></div>
-  <div id="listView"></div>
   <div id="circHead"></div>
   <div id="circView"></div>
   <div id="vueView"></div>
@@ -947,17 +935,15 @@ function openDay(iso, sansHisto){
       ? "Départ " + (hiverSortie ? "9 h" : "8 h 30") + " de Beauvoir-sur-Niort"
       : "Départ " + (hiverSortie ? "13 h 30" : "14 h") + " de Beauvoir-sur-Niort")
     + (ev.perpetuel ? " — programme reconduit de la saison 2026-2027 (indicatif, à confirmer par le club)" : "");
-  // vue plein écran façon « Liste / Imprimer » : barre dédiée + fiche intégrée à la page ;
+  // vue plein écran façon « fiche circuit » : barre dédiée + fiche intégrée à la page ;
   // le bouton Retour de la barre ramène à l'écran d'où on venait
   circIdx = 0;
-  circRetour = document.getElementById("listView").style.display === "block" ? "liste"
-    : resultsBox.style.display === "block" ? "rech" : "cal";
+  circRetour = resultsBox.style.display === "block" ? "rech" : "cal";
   circScroll = window.scrollY;
-  document.body.classList.remove("printing");               // on quitte le mode liste : l'impression ciblera la vue courante
+  document.body.classList.remove("vue-active");              // l'impression ciblera la fiche, pas la vue cartes
   calView.style.display = "none"; resultsBox.style.display = "none";
   document.getElementById("searchHint").style.display = "none";
-  document.getElementById("listView").style.display = "none";
-  const la = document.getElementById("listActions"); if (la) la.style.display = "none";
+  var va0 = document.getElementById("vueActions"); if (va0) va0.style.display = "none";
   const tete = document.getElementById("circHead");
   tete.innerHTML = `<h2>${ev.weekday} ${frDate(iso)}</h2><div class="date-sub">${sous}</div>`;
   tete.style.display = "block";
@@ -966,7 +952,7 @@ function openDay(iso, sansHisto){
   cv.innerHTML = ev.circuits.map((c, i) => carteCircuit(ev, c, i, iso, "")).join("");
   cv.style.display = "block";
   const tb = document.querySelector("#topbar .toolbar");
-  tb.classList.remove("mode-liste");
+  tb.classList.remove("mode-vue");
   tb.classList.add("mode-circ");
   initCircBar();
   // ouvrir automatiquement le tracé GPX du premier circuit si des données géographiques existent
@@ -1047,12 +1033,7 @@ function fermerCirc(){
   document.querySelector("#topbar .toolbar").classList.remove("mode-circ");
   const acts = document.getElementById("circActions");
   if (acts) { acts.style.display = "none"; acts.innerHTML = ""; }
-  if (circRetour === "liste") {
-    document.body.classList.add("printing");                // retour en vue liste : réactive son mode d'impression
-    document.getElementById("listView").style.display = "block";
-    const la = document.getElementById("listActions"); if (la) la.style.display = "flex";
-    document.querySelector("#topbar .toolbar").classList.add("mode-liste");
-  } else if (circRetour === "rech") {
+  if (circRetour === "rech") {
     resultsBox.style.display = "block";
     document.getElementById("searchHint").style.display = "flex";
   } else if (circRetour === "vue") {
@@ -1069,22 +1050,21 @@ function fermerCirc(){
 function pousserVue(s){ history.pushState(s, ""); }
 function restaurerVue(s){
   // fermer proprement tout ce qui est ouvert, puis rouvrir la vue cible
-  document.body.classList.remove("printing");
+  document.body.classList.remove("vue-active");
   ventPanel.style.display = "none";
   if (rechPanel) rechPanel.style.display = "none";      // fenêtre de recherche de commune
   calView.style.display = "none";
   resultsBox.style.display = "none";
   document.getElementById("searchHint").style.display = "none";
-  const lv = document.getElementById("listView"); lv.style.display = "none";
   const vv0 = document.getElementById("vueView"); if (vv0) vv0.style.display = "none";
   viewModeVue = false;
-  const la = document.getElementById("listActions"); if (la) la.style.display = "none";
+  var va1 = document.getElementById("vueActions"); if (va1) va1.style.display = "none";
   const rb = document.getElementById("rbView"); rb.style.display = "none"; rb.innerHTML = "";
   document.getElementById("rbActions").style.display = "none";   // bande Imprimer/Retour du roadbook
   const cvv = document.getElementById("circView"); cvv.style.display = "none";
   const tete = document.getElementById("circHead"); tete.style.display = "none"; tete.innerHTML = "";
   const acts = document.getElementById("circActions"); if (acts) { acts.style.display = "none"; acts.innerHTML = ""; }
-  document.querySelector("#topbar .toolbar").classList.remove("mode-liste", "mode-circ", "mode-rb");
+  document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb");
   if (s && s.vue === "circ" && byISO[s.iso]) {
     openDay(s.iso, true);
     if (s.depuis === "vue") {
@@ -1097,9 +1077,6 @@ function restaurerVue(s){
     ouvrirSelVent(true);
   } else if (s && s.vue === "rb" && byISO[s.iso]) {
     buildRoadbook(s.iso, s.i, true);
-  } else if (s && s.vue === "liste") {
-    afficherListe(true);
-    window.scrollTo({ top: vueScroll });       // même position qu'avant le passage en vue
   } else if (s && s.vue === "rech" && document.getElementById("results").children.length) {
     resultsBox.style.display = "block";
     document.getElementById("searchHint").style.display = "flex";
@@ -1110,24 +1087,6 @@ function restaurerVue(s){
     document.getElementById("stats").textContent = statsText;
     window.scrollTo({ top: circScroll });
   }
-}
-function afficherListe(sansHisto){
-  if (viewModeVue){                                        // on quitte la vue : elle ne doit pas rester affichée
-    viewModeVue = false;
-    var vv0 = document.getElementById("vueView"); if (vv0) vv0.style.display = "none";
-    var vb0 = document.getElementById("vueBtn"); if (vb0){ vb0.classList.remove("actif"); vb0.setAttribute("aria-pressed", "false"); }
-  }
-  if (!document.getElementById("listView").innerHTML) buildList();
-  document.body.classList.add("printing");
-  document.getElementById("searchHint").style.display = "none";
-  document.querySelector("#topbar .toolbar").classList.add("mode-liste");   // masque recherche + Liste + Aujourd'hui
-  var lb = document.getElementById("listBtn"); if (lb) lb.setAttribute("aria-pressed", "true");
-  calView.style.display = "none";
-  resultsBox.style.display = "none";
-  const lv = document.getElementById("listView"); lv.style.display = "block";
-  const acts = document.getElementById("listActions"); if (acts) acts.style.display = "flex";
-  if (!sansHisto) pousserVue({ vue: "liste" });
-  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 const TRACKS = {"2026-10-04#1.1":{"f":"circuit_01.1_2026-10-04_dim.gpx","km":57.1,"kmc":53,"asc":430,"ori":"ESE → ONO","ns":"est-ouest","min":30,"max":96},"2026-10-04#1.2":{"f":"circuit_01.2_2026-10-04_dim.gpx","km":82.5,"kmc":77,"asc":752,"ori":"N → S","ns":"nord-sud","min":19,"max":101},"2026-10-06#1.2":{"f":"circuit_01.2_2026-10-06_mar_inverse.gpx","km":82.4,"kmc":77,"asc":748,"ori":"N → S","ns":"nord-sud","min":19,"max":98},"2026-10-11#2.1":{"f":"circuit_02.1_2026-10-11_dim.gpx","km":60.4,"kmc":54,"asc":472,"ori":"SO → NE","ns":"est-ouest","min":36,"max":125},"2026-10-11#2.2":{"f":"circuit_02.2_2026-10-11_dim.gpx","km":77.2,"kmc":72,"asc":682,"ori":"NE → SO","ns":"est-ouest","min":36,"max":161},"2026-10-13#2.2":{"f":"circuit_02.2_2026-10-13_mar_inverse.gpx","km":79.5,"kmc":72,"asc":699,"ori":"SO → NE","ns":"est-ouest","min":36,"max":161},"2026-10-18#3.1":{"f":"circuit_03.1_2026-10-18_dim.gpx","km":54.8,"kmc":54,"asc":325,"ori":"ESE → ONO","ns":"est-ouest","min":6,"max":78},"2026-10-18#3.2":{"f":"circuit_03.2_2026-10-18_dim.gpx","km":77.7,"kmc":77,"asc":441,"ori":"SSE → NNO","ns":"nord-sud","min":2,"max":78},"2026-10-20#3.2":{"f":"circuit_03.2_2026-10-20_mar_inverse.gpx","km":77.5,"kmc":77,"asc":440,"ori":"NNO → SSE","ns":"nord-sud","min":2,"max":78},"2026-10-25#4.1":{"f":"circuit_04.1_2026-10-25_dim.gpx","km":55.5,"kmc":51,"asc":396,"ori":"NNO → SSE","ns":"nord-sud","min":24,"max":87},"2026-10-25#4.2":{"f":"circuit_04.2_2026-10-25_dim.gpx","km":83.5,"kmc":68,"asc":674,"ori":"S → N","ns":"nord-sud","min":19,"max":99},"2026-10-27#4.2":{"f":"circuit_04.2_2026-10-27_mar_inverse.gpx","km":82.8,"kmc":68,"asc":658,"ori":"N → S","ns":"nord-sud","min":19,"max":101},"2026-11-01#5.1":{"f":"circuit_05.1_2026-11-01_dim.gpx","km":56.5,"kmc":54,"asc":498,"ori":"NO → SE","ns":"est-ouest","min":40,"max":115},"2026-11-01#5.2":{"f":"circuit_05.2_2026-11-01_dim.gpx","km":70.0,"kmc":65,"asc":554,"ori":"ESE → ONO","ns":"est-ouest","min":40,"max":115},"2026-11-03#5.2":{"f":"circuit_05.2_2026-11-03_mar_inverse.gpx","km":70.0,"kmc":65,"asc":554,"ori":"ESE → ONO","ns":"est-ouest","min":40,"max":115},"2026-11-08#6.1":{"f":"circuit_06.1_2026-11-08_dim.gpx","km":55.7,"kmc":52,"asc":475,"ori":"S → N","ns":"nord-sud","min":30,"max":103},"2026-11-08#6.2":{"f":"circuit_06.2_2026-11-08_dim.gpx","km":82.8,"kmc":70,"asc":643,"ori":"NO → SE","ns":"nord-sud","min":35,"max":141},"2026-11-10#6.2":{"f":"circuit_06.2_2026-11-10_mar_inverse.gpx","km":82.0,"kmc":70,"asc":629,"ori":"SE → NO","ns":"nord-sud","min":33,"max":141},"2026-11-15#7.1":{"f":"circuit_07.1_2026-11-15_dim.gpx","km":57.1,"kmc":52,"asc":348,"ori":"SE → NO","ns":"est-ouest","min":3,"max":78},"2026-11-15#7.2":{"f":"circuit_07.2_2026-11-15_dim.gpx","km":66.8,"kmc":67,"asc":389,"ori":"SE → NO","ns":"nord-sud","min":2,"max":78},"2026-11-17#7.2":{"f":"circuit_07.2_2026-11-17_mar_inverse.gpx","km":66.7,"kmc":67,"asc":387,"ori":"SE → NO","ns":"nord-sud","min":2,"max":78},"2026-11-22#8.1":{"f":"circuit_08.1_2026-11-22_dim.gpx","km":54.9,"kmc":51,"asc":422,"ori":"ENE → OSO","ns":"est-ouest","min":36,"max":102},"2026-11-22#8.2":{"f":"circuit_08.2_2026-11-22_dim.gpx","km":68.4,"kmc":65,"asc":557,"ori":"SO → NE","ns":"est-ouest","min":36,"max":136},"2026-11-24#8.2":{"f":"suuntoapp_cycling_2026_11_24t12_34_25z-25706183-1795643657-207.gpx","km":66.5,"kmc":67,"asc":495,"ori":"SO → NE","ns":"est-ouest","min":34,"max":150},"2026-11-29#9.1":{"f":"circuit_09.1_2026-11-29_dim.gpx","km":52.4,"kmc":51,"asc":334,"ori":"ENE → OSO","ns":"est-ouest","min":9,"max":78},"2026-11-29#9.2":{"f":"circuit_09.2_2026-11-29_dim.gpx","km":66.0,"kmc":63,"asc":428,"ori":"SE → NO","ns":"est-ouest","min":3,"max":78},"2026-12-01#9.2":{"f":"circuit_09.2_2026-12-01_mar_inverse.gpx","km":66.1,"kmc":63,"asc":435,"ori":"SE → NO","ns":"est-ouest","min":3,"max":78},"2026-12-06#10.1":{"f":"circuit_10.1_2026-12-06_dim.gpx","km":56.4,"kmc":52,"asc":344,"ori":"ESE → ONO","ns":"est-ouest","min":40,"max":96},"2026-12-06#10.2":{"f":"circuit_10.2_2026-12-06_dim.gpx","km":72.2,"kmc":65,"asc":526,"ori":"ESE → ONO","ns":"est-ouest","min":40,"max":141},"2026-12-08#10.2":{"f":"circuit_10.2_2026-12-08_mar_inverse.gpx","km":72.4,"kmc":65,"asc":530,"ori":"ONO → ESE","ns":"est-ouest","min":40,"max":141},"2026-12-13#11.1":{"f":"circuit_11.1_2026-12-13_dim.gpx","km":52.4,"kmc":50,"asc":401,"ori":"OSO → ENE","ns":"est-ouest","min":43,"max":102},"2026-12-13#11.2":{"f":"circuit_11.2_2026-12-13_dim.gpx","km":70.3,"kmc":67,"asc":536,"ori":"ENE → OSO","ns":"est-ouest","min":46,"max":136},"2026-12-15#11.2":{"f":"circuit_11.2_2026-12-15_mar_inverse.gpx","km":70.2,"kmc":67,"asc":536,"ori":"OSO → ENE","ns":"est-ouest","min":46,"max":136},"2026-12-20#12.1":{"f":"circuit_12.1_2026-12-20_dim.gpx","km":59.2,"kmc":54,"asc":567,"ori":"NNO → SSE","ns":"nord-sud","min":35,"max":103},"2026-12-20#12.2":{"f":"circuit_12.2_2026-12-20_dim.gpx","km":67.3,"kmc":63,"asc":638,"ori":"SSE → NNO","ns":"nord-sud","min":35,"max":103},"2026-12-22#12.2":{"f":"circuit_12.2_2026-12-22_mar_inverse.gpx","km":67.0,"kmc":63,"asc":628,"ori":"NNO → SSE","ns":"nord-sud","min":33,"max":103},"2026-12-27#13.1":{"f":"circuit_13.1_2026-12-27_dim.gpx","km":52.1,"kmc":50,"asc":331,"ori":"O → E","ns":"est-ouest","min":10,"max":78},"2026-12-27#13.2":{"f":"circuit_13.2_2026-12-27_dim.gpx","km":66.4,"kmc":67,"asc":415,"ori":"O → E","ns":"est-ouest","min":10,"max":78},"2026-12-29#13.2":{"f":"circuit_13.2_2026-12-29_mar_inverse.gpx","km":66.6,"kmc":67,"asc":415,"ori":"E → O","ns":"est-ouest","min":10,"max":78},"2027-01-03#14.1":{"f":"circuit_14.1_2027-01-03_dim.gpx","km":51.8,"kmc":50,"asc":293,"ori":"ENE → OSO","ns":"est-ouest","min":9,"max":86},"2027-01-03#14.2":{"f":"circuit_14.2_2027-01-03_dim.gpx","km":66.0,"kmc":68,"asc":415,"ori":"SO → NE","ns":"est-ouest","min":9,"max":106},"2027-01-05#14.2":{"f":"circuit_14.2_2027-01-05_mar_inverse.gpx","km":66.1,"kmc":68,"asc":414,"ori":"SO → NE","ns":"est-ouest","min":9,"max":106},"2027-01-10#15.1":{"f":"circuit_15.1_2027-01-10_dim.gpx","km":50.0,"kmc":50,"asc":294,"ori":"O → E","ns":"est-ouest","min":46,"max":92},"2027-01-10#15.2":{"f":"circuit_15.2_2027-01-10_dim.gpx","km":72.8,"kmc":68,"asc":380,"ori":"O → E","ns":"est-ouest","min":41,"max":92},"2027-01-12#15.2":{"f":"circuit_15.2_2027-01-12_mar_inverse.gpx","km":72.8,"kmc":68,"asc":380,"ori":"O → E","ns":"est-ouest","min":41,"max":92},"2027-01-17#16.1":{"f":"circuit_16.1_2027-01-17_dim.gpx","km":59.9,"kmc":55,"asc":382,"ori":"NNO → SSE","ns":"nord-sud","min":2,"max":78},"2027-01-17#16.2":{"f":"circuit_16.2_2027-01-17_dim.gpx","km":68.2,"kmc":70,"asc":476,"ori":"SSE → NNO","ns":"nord-sud","min":3,"max":86},"2027-01-19#16.2":{"f":"circuit_16.2_2027-01-19_mar_inverse.gpx","km":68.3,"kmc":70,"asc":480,"ori":"SSE → NNO","ns":"nord-sud","min":3,"max":81},"2027-01-24#17.1":{"f":"circuit_17.1_2027-01-24_dim.gpx","km":55.9,"kmc":54,"asc":330,"ori":"ONO → ESE","ns":"est-ouest","min":40,"max":96},"2027-01-24#17.2":{"f":"circuit_17.2_2027-01-24_dim.gpx","km":84.4,"kmc":68,"asc":510,"ori":"O → E","ns":"est-ouest","min":40,"max":108},"2027-01-26#17.2":{"f":"circuit_17.2_2027-01-26_mar_inverse.gpx","km":84.4,"kmc":68,"asc":510,"ori":"E → O","ns":"est-ouest","min":40,"max":108},"2027-01-31#18.1":{"f":"circuit_18.1_2027-01-31_dim.gpx","km":59.8,"kmc":55,"asc":354,"ori":"SE → NO","ns":"nord-sud","min":2,"max":78},"2027-01-31#18.2":{"f":"circuit_18.2_2027-01-31_dim.gpx","km":76.6,"kmc":73,"asc":464,"ori":"SE → NO","ns":"est-ouest","min":2,"max":78},"2027-02-02#18.2":{"f":"circuit_18.2_2027-02-02_mar_inverse.gpx","km":76.9,"kmc":73,"asc":466,"ori":"NO → SE","ns":"est-ouest","min":2,"max":78},"2027-02-07#19.1":{"f":"circuit_19.1_2027-02-07_dim.gpx","km":57.4,"kmc":54,"asc":468,"ori":"E → O","ns":"est-ouest","min":35,"max":98},"2027-02-07#19.2":{"f":"circuit_19.2_2027-02-07_dim.gpx","km":79.4,"kmc":68,"asc":620,"ori":"O → E","ns":"est-ouest","min":30,"max":98},"2027-02-09#19.2":{"f":"circuit_19.2_2027-02-09_mar_inverse.gpx","km":78.9,"kmc":68,"asc":613,"ori":"O → E","ns":"est-ouest","min":30,"max":98},"2027-02-14#20.1":{"f":"circuit_20.1_2027-02-14_dim.gpx","km":66.1,"kmc":54,"asc":482,"ori":"SO → NE","ns":"est-ouest","min":31,"max":125},"2027-02-14#20.2":{"f":"circuit_20.2_2027-02-14_dim.gpx","km":78.5,"kmc":74,"asc":642,"ori":"NE → SO","ns":"est-ouest","min":31,"max":161},"2027-02-16#20.2":{"f":"circuit_20.2_2027-02-16_mar_inverse.gpx","km":80.6,"kmc":74,"asc":671,"ori":"NE → SO","ns":"est-ouest","min":36,"max":161},"2027-02-21#21.1":{"f":"circuit_21.1_2027-02-21_dim.gpx","km":62.5,"kmc":55,"asc":560,"ori":"ESE → ONO","ns":"est-ouest","min":35,"max":115},"2027-02-21#21.2":{"f":"circuit_21.2_2027-02-21_dim.gpx","km":79.7,"kmc":74,"asc":636,"ori":"ONO → ESE","ns":"est-ouest","min":35,"max":149},"2027-02-23#21.2":{"f":"circuit_21.2_2027-02-23_mar_inverse.gpx","km":78.6,"kmc":74,"asc":618,"ori":"ESE → ONO","ns":"est-ouest","min":33,"max":149},"2027-02-28#22.1":{"f":"circuit_22.1_2027-02-28_dim.gpx","km":60.0,"kmc":56,"asc":322,"ori":"SE → NO","ns":"est-ouest","min":3,"max":78},"2027-02-28#22.2":{"f":"circuit_22.2_2027-02-28_dim.gpx","km":82.2,"kmc":76,"asc":432,"ori":"ESE → ONO","ns":"est-ouest","min":3,"max":78},"2027-03-02#22.2":{"f":"circuit_22.2_2027-03-02_mar_inverse.gpx","km":82.5,"kmc":76,"asc":433,"ori":"ONO → ESE","ns":"est-ouest","min":3,"max":78},"2027-03-07#23.1":{"f":"circuit_23.1_2027-03-07_dim.gpx","km":54.6,"kmc":54,"asc":420,"ori":"OSO → ENE","ns":"est-ouest","min":42,"max":102},"2027-03-07#23.2":{"f":"circuit_23.2_2027-03-07_dim.gpx","km":86.3,"kmc":76,"asc":814,"ori":"SO → NE","ns":"nord-sud","min":42,"max":161},"2027-03-09#23.2":{"f":"circuit_23.2_2027-03-09_mar_inverse.gpx","km":85.7,"kmc":76,"asc":800,"ori":"NE → SO","ns":"nord-sud","min":42,"max":161},"2027-03-14#24.1":{"f":"circuit_24.1_2027-03-14_dim.gpx","km":65.2,"kmc":57,"asc":455,"ori":"NNO → SSE","ns":"nord-sud","min":3,"max":86},"2027-03-14#24.2":{"f":"circuit_24.2_2027-03-14_dim.gpx","km":87.9,"kmc":78,"asc":624,"ori":"S → N","ns":"nord-sud","min":3,"max":86},"2027-03-16#24.2":{"f":"circuit_24.2_2027-03-16_mar_inverse.gpx","km":85.3,"kmc":78,"asc":630,"ori":"N → S","ns":"nord-sud","min":3,"max":86},"2027-03-21#25.1":{"f":"circuit_25.1_2027-03-21_dim.gpx","km":58.9,"kmc":58,"asc":530,"ori":"NNO → SSE","ns":"nord-sud","min":30,"max":107},"2027-03-21#25.2":{"f":"circuit_25.2_2027-03-21_dim.gpx","km":75.5,"kmc":78,"asc":691,"ori":"SSE → NNO","ns":"nord-sud","min":21,"max":107},"2027-03-23#25.2":{"f":"circuit_25.2_2027-03-23_mar_inverse.gpx","km":75.4,"kmc":78,"asc":686,"ori":"NNO → SSE","ns":"nord-sud","min":21,"max":107},"2027-03-28#26.1":{"f":"circuit_26.1_2027-03-28_dim.gpx","km":56.0,"kmc":55,"asc":355,"ori":"NO → SE","ns":"nord-sud","min":9,"max":92},"2027-03-28#26.2":{"f":"circuit_26.2_2027-03-28_dim.gpx","km":79.2,"kmc":74,"asc":538,"ori":"SO → NE","ns":"est-ouest","min":9,"max":106},"2027-03-30#26.2":{"f":"circuit_26.2_2027-03-30_mar_inverse.gpx","km":79.1,"kmc":74,"asc":538,"ori":"NE → SO","ns":"est-ouest","min":9,"max":106},"2027-04-04#27.1":{"f":"circuit_27.1_2027-04-04_dim.gpx","km":67.0,"kmc":61,"asc":537,"ori":"ONO → ESE","ns":"est-ouest","min":24,"max":103},"2027-04-04#27.2":{"f":"circuit_27.2_2027-04-04_dim.gpx","km":86.1,"kmc":81,"asc":791,"ori":"NNO → SSE","ns":"nord-sud","min":21,"max":103},"2027-04-06#27.2":{"f":"circuit_27.2_2027-04-06_mar_inverse.gpx","km":86.4,"kmc":81,"asc":790,"ori":"NNO → SSE","ns":"nord-sud","min":21,"max":103},"2027-04-11#28.1":{"f":"circuit_28.1_2027-04-11_dim.gpx","km":70.1,"kmc":68,"asc":427,"ori":"NO → SE","ns":"est-ouest","min":2,"max":78},"2027-04-11#28.2":{"f":"circuit_28.2_2027-04-11_dim.gpx","km":87.4,"kmc":90,"asc":466,"ori":"ESE → ONO","ns":"est-ouest","min":1,"max":78},"2027-04-13#28.2":{"f":"circuit_28.2_2027-04-13_mar_inverse.gpx","km":87.5,"kmc":90,"asc":476,"ori":"ONO → ESE","ns":"est-ouest","min":1,"max":78},"2027-04-18#29.1":{"f":"circuit_29.1_2027-04-18_dim.gpx","km":72.8,"kmc":67,"asc":573,"ori":"S → N","ns":"nord-sud","min":22,"max":106},"2027-04-18#29.2":{"f":"circuit_29.2_2027-04-18_dim.gpx","km":88.9,"kmc":86,"asc":781,"ori":"NE → SO","ns":"nord-sud","min":22,"max":185},"2027-04-20#29.2":{"f":"circuit_29.2_2027-04-20_mar_inverse.gpx","km":88.5,"kmc":86,"asc":781,"ori":"NE → SO","ns":"nord-sud","min":22,"max":185},"2027-04-25#30.1":{"f":"circuit_30.1_2027-04-25_dim.gpx","km":70.6,"kmc":62,"asc":516,"ori":"SSE → NNO","ns":"nord-sud","min":3,"max":86},"2027-04-25#30.2":{"f":"circuit_30.2_2027-04-25_dim.gpx","km":91.7,"kmc":88,"asc":670,"ori":"N → S","ns":"nord-sud","min":3,"max":86},"2027-04-27#30.2":{"f":"circuit_30.2_2027-04-27_mar_inverse.gpx","km":92.1,"kmc":88,"asc":681,"ori":"N → S","ns":"nord-sud","min":3,"max":78},"2027-05-02#31.1":{"f":"circuit_31.1_2027-05-02_dim.gpx","km":65.9,"kmc":62,"asc":529,"ori":"SE → NO","ns":"est-ouest","min":35,"max":107},"2027-05-02#31.2":{"f":"circuit_31.2_2027-05-02_dim.gpx","km":92.7,"kmc":83,"asc":718,"ori":"SE → NO","ns":"est-ouest","min":35,"max":151},"2027-05-04#31.2":{"f":"circuit_31.2_2027-05-04_mar_inverse.gpx","km":91.7,"kmc":83,"asc":710,"ori":"NO → SE","ns":"est-ouest","min":33,"max":151},"2027-05-09#32.1":{"f":"circuit_32.1_2027-05-09_dim.gpx","km":66.1,"kmc":61,"asc":501,"ori":"OSO → ENE","ns":"est-ouest","min":37,"max":120},"2027-05-09#32.2":{"f":"circuit_32.2_2027-05-09_dim.gpx","km":89.5,"kmc":86,"asc":808,"ori":"SO → NE","ns":"nord-sud","min":37,"max":161},"2027-05-11#32.2":{"f":"circuit_32.2_2027-05-11_mar_inverse.gpx","km":92.2,"kmc":86,"asc":832,"ori":"SO → NE","ns":"nord-sud","min":37,"max":161},"2027-05-16#33.1":{"f":"circuit_33.1_2027-05-16_dim.gpx","km":70.5,"kmc":67,"asc":508,"ori":"SSE → NNO","ns":"nord-sud","min":3,"max":86},"2027-05-16#33.2":{"f":"circuit_33.2_2027-05-16_dim.gpx","km":89.6,"kmc":88,"asc":594,"ori":"NNO → SSE","ns":"nord-sud","min":3,"max":68},"2027-05-18#33.2":{"f":"circuit_33.2_2027-05-18_mar_inverse.gpx","km":89.9,"kmc":88,"asc":592,"ori":"SSE → NNO","ns":"nord-sud","min":3,"max":78},"2027-05-23#34.1":{"f":"circuit_34.1_2027-05-23_dim.gpx","km":64.1,"kmc":62,"asc":426,"ori":"O → E","ns":"est-ouest","min":10,"max":82},"2027-05-23#34.2":{"f":"circuit_34.2_2027-05-23_dim.gpx","km":81.3,"kmc":84,"asc":530,"ori":"O → E","ns":"est-ouest","min":6,"max":82},"2027-05-25#34.2":{"f":"circuit_34.2_2027-05-25_mar_inverse.gpx","km":81.6,"kmc":84,"asc":533,"ori":"O → E","ns":"est-ouest","min":6,"max":82},"2027-05-30#35.1":{"f":"circuit_35.1_2027-05-30_dim.gpx","km":69.5,"kmc":66,"asc":594,"ori":"ONO → ESE","ns":"est-ouest","min":35,"max":115},"2027-05-30#35.2":{"f":"circuit_35.2_2027-05-30_dim.gpx","km":87.0,"kmc":81,"asc":642,"ori":"ONO → ESE","ns":"est-ouest","min":35,"max":140},"2027-06-01#35.2":{"f":"circuit_35.2_2027-06-01_mar_inverse.gpx","km":86.6,"kmc":81,"asc":634,"ori":"ESE → ONO","ns":"est-ouest","min":33,"max":149},"2027-06-06#36.1":{"f":"circuit_36.1_2027-06-06_dim.gpx","km":77.3,"kmc":66,"asc":594,"ori":"SO → NE","ns":"est-ouest","min":31,"max":162},"2027-06-06#36.2":{"f":"circuit_36.2_2027-06-06_dim.gpx","km":90.9,"kmc":83,"asc":827,"ori":"SO → NE","ns":"nord-sud","min":31,"max":161},"2027-06-08#36.2":{"f":"circuit_36.2_2027-06-08_mar_inverse.gpx","km":93.0,"kmc":83,"asc":855,"ori":"SO → NE","ns":"nord-sud","min":36,"max":161},"2027-06-13#37.1":{"f":"circuit_37.1_2027-06-13_dim.gpx","km":76.0,"kmc":69,"asc":637,"ori":"N → S","ns":"nord-sud","min":4,"max":82},"2027-06-13#37.2":{"f":"circuit_37.2_2027-06-13_dim.gpx","km":88.4,"kmc":87,"asc":778,"ori":"SSO → NNE","ns":"nord-sud","min":4,"max":104},"2027-06-15#37.2":{"f":"circuit_37.2_2027-06-15_mar_inverse.gpx","km":88.8,"kmc":87,"asc":784,"ori":"SSO → NNE","ns":"nord-sud","min":4,"max":104},"2027-06-20#38.1":{"f":"circuit_38.1_2027-06-20_dim.gpx","km":63.5,"kmc":62,"asc":517,"ori":"OSO → ENE","ns":"est-ouest","min":43,"max":144},"2027-06-20#38.2":{"f":"circuit_38.2_2027-06-20_dim.gpx","km":84.8,"kmc":85,"asc":774,"ori":"SO → NE","ns":"est-ouest","min":43,"max":185},"2027-06-22#38.2":{"f":"circuit_38.2_2027-06-22_mar_inverse.gpx","km":84.8,"kmc":85,"asc":773,"ori":"NE → SO","ns":"est-ouest","min":43,"max":185},"2027-06-27#39.1":{"f":"circuit_39.1_2027-06-27_dim.gpx","km":81.6,"kmc":62,"asc":667,"ori":"ONO → ESE","ns":"est-ouest","min":24,"max":98},"2027-06-27#39.2":{"f":"circuit_39.2_2027-06-27_dim.gpx","km":97.7,"kmc":80,"asc":845,"ori":"E → O","ns":"est-ouest","min":21,"max":99},"2027-06-29#39.2":{"f":"circuit_39.2_2027-06-29_mar_inverse.gpx","km":96.8,"kmc":80,"asc":832,"ori":"O → E","ns":"est-ouest","min":21,"max":101},"2027-07-04#40.1":{"f":"circuit_40.1_2027-07-04_dim.gpx","km":70.3,"kmc":66,"asc":469,"ori":"SE → NO","ns":"est-ouest","min":3,"max":81},"2027-07-04#40.2":{"f":"circuit_40.2_2027-07-04_dim.gpx","km":91.5,"kmc":84,"asc":724,"ori":"SSO → NNE","ns":"nord-sud","min":2,"max":86},"2027-07-06#40.2":{"f":"circuit_40.2_2027-07-06_mar_inverse.gpx","km":91.2,"kmc":84,"asc":745,"ori":"NNE → SSO","ns":"nord-sud","min":2,"max":86},"2027-07-11#41.1":{"f":"circuit_41.1_2027-07-11_dim.gpx","km":73.4,"kmc":68,"asc":594,"ori":"O → E","ns":"est-ouest","min":40,"max":115},"2027-07-11#41.2":{"f":"circuit_41.2_2027-07-11_dim.gpx","km":94.6,"kmc":86,"asc":840,"ori":"O → E","ns":"est-ouest","min":40,"max":149},"2027-07-13#41.2":{"f":"circuit_41.2_2027-07-13_mar_inverse.gpx","km":94.7,"kmc":86,"asc":840,"ori":"O → E","ns":"est-ouest","min":40,"max":149},"2027-07-18#42.1":{"f":"circuit_42.1_2027-07-18_dim.gpx","km":69.1,"kmc":63,"asc":432,"ori":"SE → NO","ns":"nord-sud","min":2,"max":78},"2027-07-18#42.2":{"f":"circuit_42.2_2027-07-18_dim.gpx","km":91.0,"kmc":80,"asc":577,"ori":"SE → NO","ns":"est-ouest","min":2,"max":78},"2027-07-20#42.2":{"f":"circuit_42.2_2027-07-20_mar_inverse.gpx","km":90.8,"kmc":80,"asc":572,"ori":"SE → NO","ns":"est-ouest","min":2,"max":78},"2027-07-25#43.1":{"f":"circuit_43.1_2027-07-25_dim.gpx","km":64.6,"kmc":61,"asc":506,"ori":"OSO → ENE","ns":"est-ouest","min":36,"max":136},"2027-07-25#43.2":{"f":"circuit_43.2_2027-07-25_dim.gpx","km":93.4,"kmc":90,"asc":713,"ori":"ENE → OSO","ns":"est-ouest","min":36,"max":193},"2027-07-27#43.2":{"f":"circuit_43.2_2027-07-27_mar_inverse.gpx","km":93.4,"kmc":90,"asc":712,"ori":"ENE → OSO","ns":"est-ouest","min":36,"max":193},"2027-08-01#44.1":{"f":"circuit_44.1_2027-08-01_dim.gpx","km":71.7,"kmc":65,"asc":546,"ori":"ONO → ESE","ns":"est-ouest","min":24,"max":103},"2027-08-01#44.2":{"f":"circuit_44.2_2027-08-01_dim.gpx","km":81.8,"kmc":82,"asc":634,"ori":"NO → SE","ns":"est-ouest","min":24,"max":107},"2027-08-03#44.2":{"f":"circuit_44.2_2027-08-03_mar_inverse.gpx","km":81.7,"kmc":82,"asc":630,"ori":"SE → NO","ns":"est-ouest","min":24,"max":107},"2027-08-08#45.1":{"f":"circuit_45.1_2027-08-08_dim.gpx","km":70.7,"kmc":70,"asc":504,"ori":"SSE → NNO","ns":"nord-sud","min":3,"max":86},"2027-08-08#45.2":{"f":"circuit_45.2_2027-08-08_dim.gpx","km":94.7,"kmc":87,"asc":644,"ori":"SSE → NNO","ns":"nord-sud","min":2,"max":86},"2027-08-10#45.2":{"f":"circuit_45.2_2027-08-10_mar_inverse.gpx","km":94.3,"kmc":87,"asc":656,"ori":"SSE → NNO","ns":"nord-sud","min":2,"max":86},"2027-08-15#46.1":{"f":"circuit_46.1_2027-08-15_dim.gpx","km":74.2,"kmc":71,"asc":433,"ori":"SE → NO","ns":"est-ouest","min":2,"max":78},"2027-08-15#46.2":{"f":"circuit_46.2_2027-08-15_dim.gpx","km":95.7,"kmc":90,"asc":545,"ori":"ESE → ONO","ns":"est-ouest","min":2,"max":81},"2027-08-17#46.2":{"f":"circuit_46.2_2027-08-17_mar_inverse.gpx","km":95.6,"kmc":90,"asc":541,"ori":"ESE → ONO","ns":"est-ouest","min":2,"max":81},"2027-08-22#47.1":{"f":"circuit_47.1_2027-08-22_dim.gpx","km":79.3,"kmc":62,"asc":694,"ori":"OSO → ENE","ns":"est-ouest","min":21,"max":98},"2027-08-22#47.2":{"f":"circuit_47.2_2027-08-22_dim.gpx","km":108.5,"kmc":86,"asc":1005,"ori":"SO → NE","ns":"nord-sud","min":19,"max":98},"2027-08-24#47.2":{"f":"circuit_47.2_2027-08-24_mar_inverse.gpx","km":108.8,"kmc":86,"asc":998,"ori":"SO → NE","ns":"nord-sud","min":19,"max":101},"2027-08-29#48.1":{"f":"circuit_48.1_2027-08-29_dim.gpx","km":63.9,"kmc":66,"asc":509,"ori":"OSO → ENE","ns":"est-ouest","min":43,"max":120},"2027-08-29#48.2":{"f":"circuit_48.2_2027-08-29_dim.gpx","km":79.3,"kmc":76,"asc":796,"ori":"NE → SO","ns":"nord-sud","min":36,"max":161},"2027-08-31#48.2":{"f":"circuit_48.2_2027-08-31_mar_inverse.gpx","km":79.2,"kmc":76,"asc":784,"ori":"SO → NE","ns":"nord-sud","min":36,"max":161},"2027-09-05#49.1":{"f":"circuit_49.1_2027-09-05_dim.gpx","km":72.9,"kmc":67,"asc":458,"ori":"OSO → ENE","ns":"est-ouest","min":9,"max":82},"2027-09-05#49.2":{"f":"circuit_49.2_2027-09-05_dim.gpx","km":89.3,"kmc":84,"asc":525,"ori":"O → E","ns":"est-ouest","min":2,"max":76},"2027-09-07#49.2":{"f":"circuit_49.2_2027-09-07_mar_inverse.gpx","km":89.3,"kmc":84,"asc":534,"ori":"E → O","ns":"est-ouest","min":2,"max":76},"2027-09-12#50.1":{"f":"circuit_50.1_2027-09-12_dim.gpx","km":72.5,"kmc":62,"asc":425,"ori":"ESE → ONO","ns":"est-ouest","min":32,"max":96},"2027-09-12#50.2":{"f":"circuit_50.2_2027-09-12_dim.gpx","km":81.6,"kmc":80,"asc":554,"ori":"NO → SE","ns":"est-ouest","min":32,"max":141},"2027-09-14#50.2":{"f":"circuit_50.2_2027-09-14_mar_inverse.gpx","km":81.7,"kmc":80,"asc":555,"ori":"SE → NO","ns":"est-ouest","min":32,"max":141},"2027-09-19#51.1":{"f":"circuit_51.1_2027-09-19_dim.gpx","km":77.5,"kmc":63,"asc":498,"ori":"O → E","ns":"est-ouest","min":7,"max":78},"2027-09-19#51.2":{"f":"circuit_51.2_2027-09-19_dim.gpx","km":80.6,"kmc":80,"asc":463,"ori":"E → O","ns":"est-ouest","min":3,"max":78},"2027-09-21#51.2":{"f":"circuit_51.2_2027-09-21_mar_inverse.gpx","km":80.8,"kmc":80,"asc":467,"ori":"O → E","ns":"est-ouest","min":3,"max":78},"2027-09-26#52.1":{"f":"circuit_52.1_2027-09-26_dim.gpx","km":84.0,"kmc":63,"asc":726,"ori":"NNO → SSE","ns":"nord-sud","min":30,"max":103},"2027-09-26#52.2":{"f":"circuit_52.2_2027-09-26_dim.gpx","km":96.4,"kmc":75,"asc":817,"ori":"NNO → SSE","ns":"nord-sud","min":30,"max":107},"2027-09-28#52.2":{"f":"circuit_52.2_2027-09-28_mar_inverse.gpx","km":96.4,"kmc":75,"asc":806,"ori":"NNO → SSE","ns":"nord-sud","min":30,"max":107}};
@@ -1632,7 +1591,6 @@ function majApresImport(iso, i){         // km affiché + referme la carte ouver
       if (tb && tb.textContent.indexOf("Masquer") >= 0) tb.textContent = "🗺️ Tracé GPX";
     }
   }
-  const lv = document.getElementById("listView"); if (lv) lv.innerHTML = "";   // reconstruite à la prochaine ouverture
   if (typeof majCircBar === "function") majCircBar();   // ♻️ Tracé officiel apparaît/disparaît dans la barre du haut
   renderMonth();                                        // les pastilles km du calendrier se mettent à jour (import / ♻️)
 }
@@ -2031,7 +1989,7 @@ function buildRoadbook(iso, i, sansHisto){
   // contenu imprimable dans la page ; le bouton Retour ramène à la fiche du circuit
   document.querySelector("#topbar .toolbar").classList.remove("mode-circ");
   document.querySelector("#topbar .toolbar").classList.add("mode-rb");
-  document.body.classList.remove("printing");               // impression du roadbook seul, jamais de la liste
+  document.body.classList.remove("vue-active");              // impression du roadbook seul, jamais la vue cartes
   const acts = document.getElementById("circActions"); if (acts) acts.style.display = "none";
   document.getElementById("rbActions").style.display = "flex";
   document.getElementById("circHead").style.display = "none";
@@ -2161,19 +2119,12 @@ document.getElementById("circView").addEventListener("click", e => {
 });
 
 document.getElementById("todayBtn").onclick = () => {
-  const lv = document.getElementById("listView");
-  if (lv.style.display === "block") {          // mode Liste / Imprimer
-    // positionne le haut de la liste sur la première date juste après aujourd'hui
-    let target = null;
-    for (const s of lv.querySelectorAll(".lsess")) { if (s.dataset.iso > todayISO) { target = s; break; } }
-    if (!target) target = lv.querySelector(".lmonth");   // saison terminée : retour au début
-    if (target) defileSousBarre(target);
-    return;
-  }
   if (viewModeVue) {                           // mode Vue : même principe sur les cartes
-    let cible = null;
+    let cible = null, cibleIso = null;
     for (const c of document.querySelectorAll("#vueView .vue-container")) {
-      if (c.dataset.iso >= todayISO) { cible = c; break; }
+      if (c.dataset.iso >= todayISO && (cibleIso === null || c.dataset.iso < cibleIso)) {
+        cible = c; cibleIso = c.dataset.iso;
+      }
     }
     if (!cible) cible = document.querySelector("#vueView .vue-container");   // saison terminée : début
     if (cible) defileSousBarre(cible);
@@ -2256,104 +2207,29 @@ function runSearch(q){
 }
 
 
-// ---- Vue liste / impression ----
-let triListe = "date", triSens = 1;   // tri courant de la vue liste
-function ligneCircuit(ev, c){
-  const t = TRACKS[tk(ev.date, c)];
-  return `<div class="lc"><span class="lt">${nomCircuit(c)}</span><span class="km kmchip">${c.km} km${c.reversed ? " ↺" : ""}</span>${(t && t.asc ? `<span class="km kmchip aschip">D+ ${t.asc} m</span>` : "") + (t && t.ori ? `<span class="km kmchip orchip">🧭 ${escX(t.ori)}</span>` : "")}<br><span class="path">${c.route}</span></div>`;
-}
+// ---- Vue cartes : tri et impression (remplacent l'ancienne vue Liste) ----
+let triListe = "date", triSens = 1;   // tri courant de la vue cartes
 const oriDeg = s => { const d = (s || "").split(" → ")[0]; return COMPASS.indexOf(d) < 0 ? 9999 : COMPASS.indexOf(d) * 22.5; };
 const TRI_LBL = { date: "📅 Date", km: "📏 km", asc: "⛰️ D+", ori: "🧭 Orientation" };
+const TRI_NOM = { date: "l’ordre chronologique", km: "la distance", asc: "le dénivelé", ori: "l’orientation" };
+const TRI_MOT = { km: "la distance", asc: "le dénivelé", ori: "l’orientation" };
 function majTriListe(){
-  document.querySelectorAll("#listActions .chiptri").forEach(b => {
+  document.querySelectorAll("#vueActions .chiptri").forEach(b => {
     const sel = b.dataset.k === triListe;
     b.classList.toggle("seltri", sel);
+    b.setAttribute("aria-pressed", sel ? "true" : "false");
     b.innerHTML = TRI_LBL[b.dataset.k] + (sel && triListe !== "date" ? `<span class="fl"><svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="${triSens === 1 ? "M5 9 V1 M1.5 4.5 L5 1 L8.5 4.5" : "M5 1 V9 M1.5 5.5 L5 9 L8.5 5.5"}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : "");
   });
 }
-function contenuListe(){
-  // saison 2026-2027 : de octobre 2026 à septembre 2027
-  const SAISON = [[10,2026],[11,2026],[12,2026],[1,2027],[2,2027],[3,2027],[4,2027],[5,2027],[6,2027],[7,2027],[8,2027],[9,2027]];
-  if (triListe === "date") {   // présentation chronologique, par mois
-    return SAISON.map(([mm, yy]) => {
-      const evs = DATA.filter(e => e.month === mm && e.year === yy && e.circuits.length);
-      if (!evs.length) return "";
-      const yr = evs[0].year;
-      const lines = evs.map(ev => `
-      <div class="lsess" data-iso="${ev.date}" data-key="${tk(ev.date, ev.circuits[0])}">
-        <div class="ld">
-          <div class="dd">${["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"][new Date(ev.date + "T00:00:00").getDay()]} ${ev.day}</div>
-          <span class="dn ${(ev.weekday === "Dimanche") ? "sun" : "tue"}">${ev.weekday}</span>
-        </div>
-        <div class="ln">${ev.circuits.map(c => ligneCircuit(ev, c)).join("")}</div>
-      </div>`).join("");
-      return `<div class="lmonth" data-my="${yy}-${String(mm).padStart(2,"0")}"><h3>${MOIS[mm-1]} ${yr}</h3>${lines}</div>`;
-    }).join("");
-  }
-  // tris à plat : distance, dénivelé ou orientation (une session par circuit)
-  const tout = [];
-  DATA.forEach(ev => ev.circuits.forEach(c => tout.push({ ev, c })));
-  tout.sort((p, q) => {
-    const t1 = TRACKS[tk(p.ev.date, p.c)], t2 = TRACKS[tk(q.ev.date, q.c)];
-    let a, b;
-    if (triListe === "km") { a = t1 ? t1.km : 1e9; b = t2 ? t2.km : 1e9; }
-    else if (triListe === "asc") { a = t1 ? t1.asc : 1e9; b = t2 ? t2.asc : 1e9; }
-    else { a = oriDeg(t1 && t1.ori); b = oriDeg(t2 && t2.ori); }
-    return ((a < b ? -1 : a > b ? 1 : 0) * triSens) || (p.ev.date < q.ev.date ? -1 : 1);
-  });
-  const titre = (triListe === "km" ? "Tri par distance" : triListe === "asc" ? "Tri par dénivelé" : "Tri par orientation") + (triSens === 1 ? " ↑" : " ↓");
-  return `<div class="lmonth"><h3>${titre}</h3>${tout.map(({ ev, c }) => `
-      <div class="lsess" data-iso="${ev.date}" data-key="${tk(ev.date, c)}">
-        <div class="ld">
-          <div class="dd">${["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"][new Date(ev.date + "T00:00:00").getDay()]} ${ev.day}</div>
-          <span class="dn ${(ev.weekday === "Dimanche") ? "sun" : "tue"}">${ev.weekday}</span>
-        </div>
-        <div class="ln">${ligneCircuit(ev, c)}</div>
-      </div>`).join("")}</div>`;
-}
-function lierListe(){
-  // chaque ligne (session) de la liste ouvre la fiche du circuit, comme depuis le calendrier
-  document.querySelectorAll("#listView .lsess").forEach(r => r.onclick = () => openDay(r.dataset.iso));
-}
-function buildList(){
-  document.getElementById("listView").innerHTML = contenuListe();
-  lierListe();
-  // boutons de la vue liste : dans la barre collante du haut (fixes au défilement,
-  // absents du PDF car #topbar est masqué à l'impression)
-  if (!document.getElementById("listActions")) {
-    const actions = document.createElement("div");
-    actions.id = "listActions";
-    actions.style.display = "none";
-    actions.innerHTML = `<button class="btn chiptri" data-k="date" title="Ordre chronologique, classé par mois">📅 Date</button>`
-      + `<button class="btn chiptri" data-k="km" title="Trier par distance (re-clic : inverse l'ordre)">📏 km</button>`
-      + `<button class="btn chiptri" data-k="asc" title="Trier par dénivelé (re-clic : inverse l'ordre)">⛰️ D+</button>`
-      + `<button class="btn chiptri" data-k="ori" title="Trier par orientation (N → O, re-clic : inverse l'ordre)">🧭 Orientation</button>`
-      + `<button class="btn" id="printBtn">🖨️ Imprimer / PDF</button><button class="btn" id="calBtn">📅 Retour au calendrier</button>`;
-    document.querySelector("#topbar .toolbar").appendChild(actions);
-    document.getElementById("printBtn").onclick = () => window.print();
-    document.querySelectorAll("#listActions .chiptri").forEach(b => b.onclick = () => {
-      if (triListe === b.dataset.k && triListe !== "date") triSens = -triSens;   // re-clic sur le tri actif : inverse l'ordre
-      else { triListe = b.dataset.k; triSens = 1; }
-      document.getElementById("listView").innerHTML = contenuListe();
-      lierListe();
-      majTriListe();
-      window.scrollTo({ top: 0 });
-    });
-    var lb0 = document.getElementById("listBtn"); if (lb0) lb0.setAttribute("aria-pressed", "false");
-    document.getElementById("calBtn").onclick = () => {
-      if (history.state && history.state.vue === "liste") { history.back(); return; }   // ‹ historique → écran précédent
-      document.body.classList.remove("printing");
-      document.getElementById("listView").style.display = "none";
-      actions.style.display = "none";
-      document.getElementById("searchHint").style.display = "none";
-      document.querySelector("#topbar .toolbar").classList.remove("mode-liste");   // réaffiche recherche + Liste + Aujourd'hui
-      calView.style.display = "";
-    };
-  }
+document.querySelectorAll("#vueActions .chiptri").forEach(b => b.onclick = () => {
+  if (triListe === b.dataset.k && triListe !== "date") triSens = -triSens;   // re-clic sur le tri actif : inverse l'ordre
+  else { triListe = b.dataset.k; triSens = 1; }
   majTriListe();
-}
-document.getElementById("listBtn").onclick = () => afficherListe(false);
-
+  if (viewModeVue) renderVue();
+  window.scrollTo({ top: 0 });
+});
+document.getElementById("printBtn").onclick = () => window.print();
+majTriListe();
 // ---- Filtre « vent » : circuits 1re moitié face au vent, 2e sous le vent ----
 const VENT_DIRS = ["N","NE","E","SE","S","SO","O","NO"];
 const VENT_FLECHE = { N:"↑", NE:"↗", E:"→", SE:"↘", S:"↓", SO:"↙", O:"←", NO:"↖" };
@@ -2456,11 +2332,10 @@ function ouvrirSelVent(sansHisto){
     return;
   }
   circIdx = 0; circRetour = "cal"; circScroll = window.scrollY;
-  document.body.classList.remove("printing");
+  document.body.classList.remove("vue-active");
   calView.style.display = "none"; resultsBox.style.display = "none";
   document.getElementById("searchHint").style.display = "none";
-  document.getElementById("listView").style.display = "none";
-  const la = document.getElementById("listActions"); if (la) la.style.display = "none";
+  var va2 = document.getElementById("vueActions"); if (va2) va2.style.display = "none";
   const tete = document.getElementById("circHead");
   tete.innerHTML = `<h2>🧭 Sélection « Vent » — ${ventSel.length} sortie${ventSel.length > 1 ? "s" : ""} (max 5)</h2>`
     + `<div class="date-sub">Vent du ${ventDir} · les fiches s'ajoutent ou s'ôteront selon vos clics dans le panneau Vent.</div>`;
@@ -2472,7 +2347,7 @@ function ouvrirSelVent(sansHisto){
   }).join("");
   cvv.style.display = "block";
   const tb = document.querySelector("#topbar .toolbar");
-  tb.classList.remove("mode-liste");
+  tb.classList.remove("mode-vue");
   tb.classList.add("mode-circ");
   initCircBar();
   if (!sansHisto) pousserVue({ vue: "pile" });
@@ -2512,7 +2387,7 @@ ventBtn.onclick = () => {
   ariaOuvre(ventBtn, ventPanel.style.display === "flex");
 };
 document.getElementById("ventClose").onclick = () => { ventPanel.style.display = "none"; ariaOuvre(ventBtn, false); };
-document.getElementById("listBtn").addEventListener("click", () => { ventPanel.style.display = "none"; ariaOuvre(ventBtn, false); });
+document.getElementById("vueBtn").addEventListener("click", () => { ventPanel.style.display = "none"; ariaOuvre(ventBtn, false); });
 majVent();
 
 // ---- Mes parcours roulés : liste + sauvegarde / chargement JSON des imports ----
@@ -2690,14 +2565,14 @@ const helpPanel = document.getElementById("helpPanel");
 const helpItems = [
   { t: "🧭 Barre de boutons", d: "Elle reste collée sous l'en-tête et occupe toute la largeur de l'écran. Sur ordinateur, les boutons passent à la ligne si nécessaire : ils sont tous visibles. Sur téléphone, ils tiennent sur une seule ligne que l'on fait glisser du doigt (une fine barre bleue apparaît quand il en reste à droite)." },
   { t: "🌓 Mode sombre", d: "Le bouton 🌓 en fin de barre bascule entre fond clair et fond sombre (il devient ☀️ pour revenir au clair). La palette sombre reprend les couleurs du club et reste lisible : textes clairs, orange éclairci, boutons bleus. Le choix est mémorisé sur l'appareil ; sans choix explicite, le programme suit le réglage du système. L'impression reste toujours en clair." },
-  { t: "Calendrier", d: "Une ligne par journée, les unes sous les autres : faites défiler de haut en bas (et inversement). En arrivant en bas, le mois suivant s'ajoute automatiquement ; en remontant, le mois précédent. Chaque sortie affiche les mêmes informations que la vue Liste : numéro de circuit, kilométrage, dénivelé, orientation et communes traversées (puce orangée = tracé roulé importé), avec un petit champ pour l'effectif. Les autres jours restent cliquables pour y importer un GPX." },
-  { t: "📃 Liste / Imprimer", d: "Affiche toute la saison en liste compacte, avec des boutons de tri : 📅 Date, 📏 km, ⛰️ D+, 🧭 Orientation (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier ou un fichier PDF ; 📅 Retour au calendrier referme la liste." },
-  { t: "👁️ Vue", d: "Chaque circuit s'affiche sous forme de carte : le tracé à gauche, sur un fond de carte identique pour tous et embarqué dans la page (donc disponible hors connexion), et à droite le numéro, les km, le D+, l'orientation, le nombre de participants, la météo puis les communes traversées. Le champ 👥 permet de saisir l'effectif directement dans la vue. Un clic sur une carte ouvre la fiche détaillée du circuit ; ↩ Retour ramène à la vue, à la même place. En passant de la liste ou du calendrier à la vue, celle-ci s’ouvre sur la sortie qui était en haut de l’écran précédent, et le bouton 📅 Aujourd’hui place la vue sur la prochaine sortie. La vue ne montre que les journées qui ont un circuit et respecte les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et le calendrier se réaffiche." },
+  { t: "Calendrier", d: "Une ligne par journée, les unes sous les autres : faites défiler de haut en bas (et inversement). En arrivant en bas, le mois suivant s'ajoute automatiquement ; en remontant, le mois précédent. Chaque sortie affiche les mêmes informations que la fiche d'un circuit : numéro de circuit, kilométrage, dénivelé, orientation et communes traversées (puce orangée = tracé roulé importé), avec un petit champ pour l'effectif. Les autres jours restent cliquables pour y importer un GPX." },
+  { t: "🖨️ Tri et impression", d: "Dans la vue 👁️ Vue, les boutons 📅 Date, 📏 km, ⛰️ D+ et 🧭 Orientation classent toutes les sorties de la saison (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier compacte : les mini-cartes disparaissent, chaque sortie tient sur une ligne (date, circuit, km, D+, orientation, météo, communes), dans l'ordre de tri choisi." },
+  { t: "👁️ Vue", d: "Chaque circuit s'affiche sous forme de carte : le tracé à gauche, sur un fond de carte identique pour tous et embarqué dans la page (donc disponible hors connexion), et à droite le numéro, les km, le D+, l'orientation, le nombre de participants, la météo puis les communes traversées. Le champ 👥 permet de saisir l'effectif directement dans la vue. Un clic sur une carte ouvre la fiche détaillée du circuit ; ↩ Retour ramène à la vue, à la même place. En passant du calendrier à la vue, celle-ci s’ouvre sur la sortie qui était en haut de l’écran, et le bouton 📅 Aujourd’hui place la vue sur la prochaine sortie. Les boutons de tri et d’impression se trouvent juste sous la barre des boutons. La vue ne montre que les journées qui ont un circuit et respecte les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et le calendrier se réaffiche." },
   { t: "Fiche circuit", d: "Cliquez sur une puce km (ou sur une carte de la vue) pour ouvrir la fiche : nom, communes traversées, et dans la barre du haut les boutons 🗺️ Tracé GPX (carte), 📍 Position, 🧭 Roadbook (tableau km/cap/altitude, imprimable), ⬇ Télécharger GPX, 📥 Importer un GPX et ↩ Retour. Le profil altimétrique est interactif : survolez, cliquez ou glissez (au doigt sur téléphone) pour lire la distance et l'altitude, le point bleu se place en même temps sur la carte. Quand plusieurs circuits sont affichés (sélection par le vent), un bouton par circuit permet de passer de l'un à l'autre." },
   { t: "📅 Jours", d: "Filtre l'affichage sur les jours de la semaine cochés : le calendrier et la vue 👁️ ne gardent alors que ces journées. Le bouton ☑ Tout cocher / ☐ Tout décocher sélectionne ou désélectionne les 7 jours d'un seul clic ; ✅ OK applique le filtre, Annuler ferme la fenêtre sans rien changer. À la réouverture, les cases reflètent toujours le filtre réellement actif." },
   { t: "🧭 Filtre « vent »", d: "Sélectionnez une direction de vent sur la rose : le programme retient les circuits dont la première moitié se fait face au vent et la deuxième sous le vent. Le bouton central active ou désactive le filtre. Le résultat s'applique au calendrier et à la vue 👁️." },
   { t: "🔍 Recherche commune", d: "Cliquez sur le bouton 🔍 Commune : une fenêtre s'ouvre. Tapez le nom d'une commune (ex. Coulon, Chizé…) puis ✅ OK (ou la touche Entrée) pour afficher tous les circuits qui la traversent ; ✖ Annuler ferme la fenêtre. Si le nom n'est pas trouvé, un message d'anomalie le signale et la fenêtre reste ouverte pour corriger la saisie. La liste s'affiche sous la barre de boutons ; le bouton ↩ Calendrier complet (toujours visible) referme les résultats et revient au calendrier. Chaque résultat est cliquable pour ouvrir la fiche correspondante." },
-  { t: "📅 Aujourd'hui", d: "Dans le calendrier, amène au mois courant et se cale sur la ligne du jour. Dans la vue 📃 Liste, place le haut de la liste sur la première sortie à venir (ou au début si la saison est terminée)." },
+  { t: "📅 Aujourd'hui", d: "Dans le calendrier, amène au mois courant et se cale sur la ligne du jour. Dans la vue 👁️ Vue, place la prochaine sortie en haut de l'écran (ou la première de la saison si elle est terminée)." },
   { t: "📥 Importer un GPX", d: "Sur la fiche d'un circuit (ou d'un jour sans circuit), importez un fichier GPX exporté de votre appli (Strava, Suunto, etc.) ou au format TCX/KML. Le tracé, les km, le profil, les communes traversées et le GPX téléchargeable sont remplacés par votre parcours réel. Les communes sont déduites des limites communales : dans l'ordre du parcours, et une même commune réapparaît si vous y repassez (aller-retour). L'orientation 🧭 est recalculée selon l'axe de la plus grande diagonale du parcours (du premier au second point le plus éloigné, dans le sens du tracé). ♻️ Tracé officiel restaure le GPX et l'orientation du club." },
   { t: "💾 Mes parcours", d: "Liste tous les parcours GPX importés de cet appareil. Ceux publiés dans parcours_roules_vscb.json sur GitHub sont rechargés automatiquement à chaque démarrage (un import fait sur l'appareil reste prioritaire s'il est plus récent, un parcours retiré ne revient pas). Permet aussi de sauvegarder tous les imports dans ce fichier JSON et d'en recharger un (fusion). Chaque parcours peut être retiré individuellement." },
   { t: "👥 Effectifs", d: "Saisissez le nombre de cyclistes présents à chaque sortie dans le petit champ placé à droite de chaque circuit (calendrier) ou dans la vue 👁️. Une valeur à 0 ou vide fait disparaître la sortie partout : calendrier, vue, panneau, export et fusion. Le panneau 👥 Effectifs ne liste que les sorties avec au moins 1 cycliste. Les données sont mémorisées sur l'appareil et peuvent être exportées dans effectifs_vscb.json, ou chargées depuis effectifs.json sur GitHub (mise à jour automatique au démarrage)." },
@@ -2819,7 +2694,7 @@ async function chargerGpx(){
   if (ecran) ecran.style.display = "none";
   if (!gpxInit) { 
     if (parcoursPret) { try { await parcoursPret; } catch (e) {} }   // parcours publiés sur GitHub, fusionnés avant restauration
-    restaurerImports(); buildList(); 
+    restaurerImports();
     // pointer sur le mois courant au démarrage
     const t = new Date();
     if (t >= new Date(2026,9,4)) { cur = new Date(t.getFullYear(), t.getMonth(), 1); }
@@ -2942,7 +2817,7 @@ async function chargerMeteo(){
 chargerMeteo();
 
 // 👥 Effectifs : bouton réservé à l'écran du calendrier (masqué sur les autres pages :
-// recherche de commune, liste/imprimer, tracé d'un circuit, roadbook)
+// recherche de commune, vue cartes, tracé d'un circuit, roadbook)
 const effBtn = document.getElementById("effBtn");
 function majVueEff(){
   const cal = document.getElementById("calView");
@@ -3073,7 +2948,7 @@ var VUE_FOND_IMG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEB
 
   tb.addEventListener("scroll", majBords, { passive: true });
   window.addEventListener("resize", function(){ requestAnimationFrame(majBords); });
-  // la largeur change quand des boutons apparaissent (mode Liste, fiche circuit…)
+  // la largeur change quand des boutons apparaissent (vue cartes, fiche circuit…)
   new MutationObserver(function(){ requestAnimationFrame(majBords); })
     .observe(tb, { childList: true, subtree: true });
   // changement de mode : on repart du début de la barre
@@ -3159,12 +3034,12 @@ function defileSousBarre(el){
 function defileVue(iso, cle){
   var cartes = document.querySelectorAll("#vueView .vue-container");
   if (!cartes.length) return;
-  var cible = null, suivante = null;
+  var cible = null, suivante = null, suivanteIso = null;
   for (var k = 0; k < cartes.length; k++){
-    var el = cartes[k];
+    var el = cartes[k], eiso = el.dataset.iso;
     if (cle && el.dataset.key === cle) { cible = el; break; }
-    if (!suivante && el.dataset.iso > iso) suivante = el;
-    if (!cible && el.dataset.iso === iso) cible = el;
+    if (!cible && eiso === iso) cible = el;
+    if (eiso > iso && (suivanteIso === null || eiso < suivanteIso)) { suivante = el; suivanteIso = eiso; }
   }
   if (!cible) cible = suivante || cartes[0];
   defileSousBarre(cible);
@@ -3174,26 +3049,23 @@ function ouvrirVue(){
   viewModeVue = true;
   var vv = document.getElementById("vueView");
   var cv = document.getElementById("calView");
-  var lv = document.getElementById("listView");
   var btn = document.getElementById("vueBtn");
+  var va = document.getElementById("vueActions");
   var iso = null, cle = null;
-  if (lv && lv.style.display === "block"){                 // on vient de la liste : la refermer
-    var r0 = elementEnHaut("#listView .lsess");
-    if (r0) { iso = r0.dataset.iso; cle = r0.dataset.key || null; }
-    vueOrigine = "liste"; vueScroll = window.scrollY;
-    document.body.classList.remove("printing");            // l'impression suivra la vue, pas la liste
-    lv.style.display = "none";
-    var la = document.getElementById("listActions"); if (la) la.style.display = "none";
-    document.querySelector("#topbar .toolbar").classList.remove("mode-liste");
-    var lb = document.getElementById("listBtn"); if (lb) lb.setAttribute("aria-pressed", "false");
-  } else if (cv && cv.style.display !== "none"){           // on vient du calendrier
+  if (resultsBox.style.display === "block"){                // on vient des résultats de recherche
+    vueOrigine = "rech"; vueScroll = window.scrollY;
+  } else if (cv && cv.style.display !== "none"){            // on vient du calendrier
     var r1 = elementEnHaut("#calView .drow");
     if (r1) iso = r1.dataset.iso;
     vueOrigine = "cal"; vueScroll = window.scrollY;
   }
+  resultsBox.style.display = "none";
+  document.getElementById("searchHint").style.display = "none";
   if(cv) cv.style.display = "none";
   if(vv) vv.style.display = "block";
   if(btn){ btn.classList.add("actif"); btn.setAttribute("aria-pressed", "true"); }
+  if(va) va.style.display = "flex";
+  document.body.classList.add("vue-active");
   try { if (!history.state || history.state.vue !== "vue") history.pushState({ vue: "vue" }, ""); } catch (e) {}
   renderVue();
   if (!viewModeVue) return;                                // la vue s'est refermée (aucun circuit)
@@ -3207,23 +3079,22 @@ function fermerVue(){
   var vv = document.getElementById("vueView");
   var cv = document.getElementById("calView");
   var btn = document.getElementById("vueBtn");
+  var va = document.getElementById("vueActions");
   if(vv) vv.style.display = "none";
   if(btn){ btn.classList.remove("actif"); btn.setAttribute("aria-pressed", "false"); }
-  if (vueOrigine === "liste" && document.getElementById("listView").innerHTML){
-    var lv = document.getElementById("listView");
-    document.body.classList.add("printing");
-    lv.style.display = "block";
-    var la = document.getElementById("listActions"); if (la) la.style.display = "flex";
-    document.querySelector("#topbar .toolbar").classList.add("mode-liste");
-    var lb = document.getElementById("listBtn"); if (lb) lb.setAttribute("aria-pressed", "true");
-    if(cv) cv.style.display = "none";
-    window.scrollTo({ top: vueScroll });
+  if(va) va.style.display = "none";
+  document.body.classList.remove("vue-active");
+  if (vueOrigine === "rech"){
+    resultsBox.style.display = "block";
+    document.getElementById("searchHint").style.display = "flex";
+    document.getElementById("stats").textContent = "";
   } else if(cv) {
     cv.style.display = "";
   }
+  window.scrollTo({ top: vueScroll });                     // même position qu'avant le passage en vue
   try {
     if(history.state && history.state.vue === "vue")
-      history.replaceState({ vue: vueOrigine === "liste" ? "liste" : "cal" }, "");
+      history.replaceState({ vue: vueOrigine === "rech" ? "rech" : "cal" }, "");
   } catch (e) {}
 }
 function toggleVue(){
@@ -3242,6 +3113,8 @@ function ouvrirCircuitVue(iso, i){
   if(vv) vv.style.display = "none";
   if(cv) cv.style.display = "none";
   if(btn){ btn.classList.remove("actif"); btn.setAttribute("aria-pressed", "false"); }
+  var vaC = document.getElementById("vueActions"); if(vaC) vaC.style.display = "none";
+  document.body.classList.remove("vue-active");
   openDay(iso);
   circRetour = "vue";                       // ↩ Retour ramènera au mode Vue
   if(i > 0){ circIdx = i; majCircBar(); }
@@ -3261,7 +3134,6 @@ function renderVue(){
     circuitsVent().forEach(function(x){ ventSet[tk(x.ev.date, x.c)] = 1; });
   }
 
-  var html = '';
   // journées à afficher : le planning officiel + les parcours roulés importés sur d'autres dates
   // (jamais les dates extrapolées par reconduction, qui n'ont pas de sortie réelle)
   var dejaVu = {}, jours = [];
@@ -3273,40 +3145,57 @@ function renderVue(){
   });
   jours.sort(function(a, b){ return a.date < b.date ? -1 : 1; });
 
+  // une entrée par circuit à afficher, dans l'ordre des jours puis des circuits
+  var items = [], html = '';
   jours.forEach(function(day){
     if(!day || !day.circuits || !day.circuits.length) return;  // journées sans circuit : rien à afficher
     if(nbJours < 7 && !joursSelectionnes.has(new Date(day.date + "T12:00:00").getDay())) return;
     day.circuits.forEach(function(c, idx){
       var key = tk(day.date, c);
       if(ventSet && !ventSet[key]) return;
-      var t = TRACKS[key] || {};
-
-      var isImported = !!IMPORTS[key];
-      var nb = EFFETIFS[key] || "";
-
-      html += '<div class="vue-container" data-iso="' + day.date + '" data-i="' + idx + '" data-key="' + escX(key) + '" title="Ouvrir la fiche détaillée du circuit">';
-      html += '<div class="vue-carte">' + vueMiniCarte(t) + '<span class="vue-cred">© OpenStreetMap</span></div>';
-      html += '<div class="vue-infos">';
-      html += '<div class="vue-titre">🚴 ' + (c.roule ? "Parcours roulé " : "Circuit ") + escX(c.label)
-            + (isImported ? ' <span class="vue-imp">importé</span>' : "")
-            + ' <span class="vue-date">' + (day.weekday || "") + " " + frDate(day.date) + '</span></div>';
-      html += '<div class="vue-meta">';
-      html += '<span class="vue-km">' + c.km + ' km</span>';
-      html += '<span class="vue-d">D+ ' + (t.asc || 0) + ' m</span>';
-      html += '<span class="vue-ori">' + (t.ori || "—") + '</span>';
-      html += '<label class="vue-eff-box" title="Nombre de cyclistes présents à cette sortie">👥 <input type="number" min="0" class="eff" data-key="' + escX(key) + '" value="' + nb + '" aria-label="Nombre de cyclistes présents à cette sortie"></label>';
-      html += '</div>';
-      html += '<div class="vue-sep"></div>';
-      html += '<div class="vue-meteo">' + (METEO[day.date] ? '🌡️ ' + METEO[day.date].t + '° · ' + METEO[day.date].w + ' km/h' : 'Météo : —') + '</div>';
-      html += '<div class="vue-communes">';
-      var stops = c.stops || c.route.split(" – ");
-      stops.forEach(function(s){
-        html += '<span class="vue-commune">' + escX(s) + '</span>';
-      });
-      html += '</div>';
-      html += '</div>';
-      html += '</div>';
+      items.push({ day: day, c: c, idx: idx, key: key, t: TRACKS[key] || {} });
     });
+  });
+  if (triListe !== "date"){
+    var valTri = function(it){
+      if (triListe === "km") return it.t.km == null ? 1e9 : it.t.km;
+      if (triListe === "asc") return it.t.asc == null ? 1e9 : it.t.asc;
+      return oriDeg(it.t.ori);
+    };
+    items.sort(function(p, q){
+      var a = valTri(p), b = valTri(q);
+      return ((a < b ? -1 : a > b ? 1 : 0) * triSens)
+        || (p.day.date < q.day.date ? -1 : p.day.date > q.day.date ? 1 : 0);
+    });
+  }
+
+  items.forEach(function(it){
+    var day = it.day, c = it.c, idx = it.idx, key = it.key, t = it.t;
+    var isImported = !!IMPORTS[key];
+    var nb = EFFETIFS[key] || "";
+
+    html += '<div class="vue-container" data-iso="' + day.date + '" data-i="' + idx + '" data-key="' + escX(key) + '" title="Ouvrir la fiche détaillée du circuit">';
+    html += '<div class="vue-carte">' + vueMiniCarte(t) + '<span class="vue-cred">© OpenStreetMap</span></div>';
+    html += '<div class="vue-infos">';
+    html += '<div class="vue-titre">🚴 ' + (c.roule ? "Parcours roulé " : "Circuit ") + escX(c.label)
+          + (isImported ? ' <span class="vue-imp">importé</span>' : "")
+          + ' <span class="vue-date">' + (day.weekday || "") + " " + frDate(day.date) + '</span></div>';
+    html += '<div class="vue-meta">';
+    html += '<span class="vue-km">' + c.km + ' km</span>';
+    html += '<span class="vue-d">D+ ' + (t.asc || 0) + ' m</span>';
+    html += '<span class="vue-ori">' + (t.ori || "—") + '</span>';
+    html += '<label class="vue-eff-box" title="Nombre de cyclistes présents à cette sortie">👥 <input type="number" min="0" class="eff" data-key="' + escX(key) + '" value="' + nb + '" aria-label="Nombre de cyclistes présents à cette sortie"></label>';
+    html += '</div>';
+    html += '<div class="vue-sep"></div>';
+    html += '<div class="vue-meteo">' + (METEO[day.date] ? '🌡️ ' + METEO[day.date].t + '° · ' + METEO[day.date].w + ' km/h' : 'Météo : —') + '</div>';
+    html += '<div class="vue-communes">';
+    var stops = c.stops || c.route.split(" – ");
+    stops.forEach(function(s){
+      html += '<span class="vue-commune">' + escX(s) + '</span>';
+    });
+    html += '</div>';
+    html += '</div>';
+    html += '</div>';
   });
 
   if(!html && !gpxInit){                                     // données encore en cours de chargement
@@ -3326,7 +3215,16 @@ function renderVue(){
     vueToast("Aucun circuit à afficher en mode Vue" + (motifs.length ? " — " + motifs.join(" · ") : "") + ". Retour au calendrier.");
     return;
   }
-  vv.innerHTML = html;
+  var triNote = triListe === "date" ? "" : (triSens === 1 ? "" : " décroissant");
+  var entete = '<div class="vue-print">VSCB 2026-2027 — '
+    + (triListe === "date" ? "calendrier des sorties" : "sorties triées par " + TRI_NOM[triListe] + triNote)
+    + '</div>';
+  if (triListe !== "date"){
+    entete += '<div class="vue-triinfo">Sorties classées selon ' + TRI_MOT[triListe] + ', ordre '
+      + (triSens === 1 ? "croissant" : "décroissant")
+      + ' — re-cliquez le bouton pour inverser l’ordre.</div>';
+  }
+  vv.innerHTML = entete + html;
 
   // Saisie des effectifs directement dans la vue
   vv.querySelectorAll("input.eff[data-key]").forEach(function(inp){

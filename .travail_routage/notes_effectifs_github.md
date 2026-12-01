@@ -556,6 +556,26 @@ secours)                                 (propriétés du script)       (Content
      un rond blanc trop lumineux, le contour et la flèche restant orange clair.
    • Concerne les lignes météo du calendrier (et donc la même puce partout où la météo s'affiche).
    • Vérifié : fond rgb(255,255,255) en clair, cercle 50 %, flèche #c2410c, bordure orange ; zip 2 778 Ko.
+   → v112 (01/12) : suppression de la vue Liste, tri et impression reportés dans la vue cartes.
+   • Demande : ne garder qu'une seule vue, celle où les circuits sont affichés en miniature.
+   • Retirés : bouton 📃 Liste / Imprimer, conteneur #listView, barre #listActions, styles et
+     code (contenuListe, buildList, afficherListe…), entrées d'historique « liste », classe
+     body.printing. Le « ↺ retour liste » de la fiche circuit disparaît aussi.
+   • Ajoutés à la vue 👁️ : une barre dédiée sous les boutons avec 📅 Date, 📏 km, ⛰️ D+,
+     🧭 Orientation et 🖨️ Imprimer / PDF. Re-clic sur km / D+ / Orientation : ordre inverse.
+     Le tri est mémorisé pendant la session ; une note explique l'ordre en cours.
+   • Impression : les mini-cartes, les champs d'effectif et la barre sont masqués ; en-tête
+     « VSCB 2026-2027 — … » puis une sortie compacte par ligne (date, circuit, km, D+, orientation,
+     météo, communes), dans l'ordre de tri choisi. Toujours en clair, même en mode sombre.
+   • Conservé de la v110 : ouverture de la vue sur la sortie en haut du calendrier, retour à la
+     même place, retour d'une fiche à la même position. 📅 Aujourd'hui choisit désormais la
+     prochaine sortie quel que soit le tri en cours.
+   • Aide : « 📃 Liste / Imprimer » remplacée par « 🖨️ Tri et impression » ; rubriques Calendrier,
+     Vue et Aujourd'hui mises à jour (toujours 15 rubriques).
+   • Vérifié : 158 cartes, tri km 48,3 km → 86 km puis ordre inverse, retour au 04/10 en tri date,
+     Aujourd'hui → mardi 1er décembre 2026 en haut, impression simulée (en-tête visible, cartes et
+     barre masquées), vue vide → message + calendrier, recherche → vue → retour aux résultats,
+     aucune erreur console ; zip 2 778 Ko.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
