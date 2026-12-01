@@ -1,0 +1,9 @@
+{
+ "appli": "Calendrier VSCB",
+ "type": "sorties_ajoutees",
+ "version": 1,
+ "date": "2026-12-01",
+ "note": "Sorties ajoutées à la main (hors programme Dimanche/Mardi). Ce fichier est produit par le bouton « ⬇ Sauvegarder JSON » de la fenêtre ➕ Insérer, puis déposé sur GitHub. Les sorties du programme officiel ne sont jamais supprimées ici.",
+ "ajouts": {},
+ "suppressions": {}
+}

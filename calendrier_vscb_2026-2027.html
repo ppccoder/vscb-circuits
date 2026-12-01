@@ -231,7 +231,7 @@
     body.vue-active #vueView .vue-container{display:block;background:#fff;border:1px solid #999;border-radius:0;
       box-shadow:none;margin:0 0 4px;padding:4px 7px;break-inside:avoid;page-break-inside:avoid}
     body.vue-active #vueView .vue-carte,body.vue-active #vueView .vue-eff-box,
-    body.vue-active #vueView .vue-sep{display:none !important}
+    body.vue-active #vueView .vue-sep,body.vue-active #vueView .vue-del{display:none !important}
     body.vue-active #vueView .vue-infos{padding:0;gap:2px}
     body.vue-active #vueView .vue-titre{display:block;font-size:10.5pt;color:#111}
     body.vue-active #vueView .vue-date{float:right;font-size:9pt;color:#333}
@@ -269,6 +269,38 @@
   #joursModal .jours-liste{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
   #joursModal .jour-case{display:flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer}
   #joursModal .jours-boutons{display:flex;justify-content:flex-end;gap:10px}
+  /* Ajout / retrait d'un circuit sur une date */
+  #ajoutModal{display:none;position:fixed;z-index:1300;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center}
+  #ajoutModal .modal-content{background:#fff;border-radius:12px;padding:20px;width:min(600px,92vw);max-height:88vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+  #ajoutModal h3{margin-top:0;margin-bottom:4px;font-size:1.1rem}
+  #ajoutModal .ajout-sub{font-size:.8rem;color:#64748b;margin:0 0 14px;line-height:1.35}
+  .ajout-form{display:grid;grid-template-columns:110px 1fr;gap:9px 12px;align-items:center}
+  .ajout-form label{font-size:.85rem;font-weight:600;color:#334155}
+  .ajout-form input[type=text],.ajout-form input[type=number],.ajout-form input[type=file]{
+    width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:7px 9px;font:inherit;font-size:.88rem;background:#fff}
+  .ajout-form input[type=file]{padding:4px 6px}
+  .ajout-form .ligne-large{grid-column:1/-1}
+  .ajout-form .aide-champ{grid-column:1/-1;font-size:.74rem;color:#64748b;margin:-5px 0 3px;line-height:1.3}
+  #ajoutMsg{display:none;margin:10px 0 0;font-size:.82rem;line-height:1.35;background:#fdecea;
+    border:1px solid rgba(192,57,43,.4);color:#8f2418;border-radius:9px;padding:8px 10px}
+  #ajoutModal .jours-boutons{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+  #ajoutModal .btn-vert{background:#16a34a;border-color:#15803d;color:#fff}
+  #ajoutModal .btn-vert:hover{background:#15803d;color:#fff}
+  .dadd{flex:0 0 auto;width:26px;height:26px;padding:0;border-radius:50%;border:1px dashed rgba(30,58,138,.45);
+    background:rgba(255,255,255,.72);color:#1e3a8a;font-size:.82rem;line-height:1;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+  .dadd:hover{background:#ea580c;border-color:#ea580c;color:#fff}
+  html.sombre .dadd{background:rgba(20,29,47,.8);border-color:rgba(148,163,184,.5);color:#cbd5e1}
+  html.sombre .dadd:hover{background:#ea580c;border-color:#ea580c;color:#fff}
+  html.sombre .ajout-form label{color:#cbd5e1}
+  html.sombre .ajout-form input{background:#0b1220;color:#e8eef7;border-color:#334155}
+  html.sombre #ajoutModal .ajout-sub{color:#a9b6c8}
+  /* corbeille des circuits ajoutés, dans la vue cartes */
+  #vueView .vue-del{margin-left:auto;background:none;border:0;color:#c0392b;font-size:1rem;cursor:pointer;
+    padding:0 5px;border-radius:6px;line-height:1.2}
+  #vueView .vue-del:hover{background:#fdecea}
+  html.sombre #vueView .vue-del{color:#fca5a5}
+  html.sombre #vueView .vue-del:hover{background:rgba(192,57,43,.25)}
   @media (max-width:640px){
     .cell{min-height:58px;padding:4px 5px}
     .chip{font-size:.6rem;padding:1px 4px}
@@ -465,6 +497,41 @@
   </div>
 </div>
 
+<div id="ajoutModal" role="dialog" aria-modal="true" aria-label="Ajouter un circuit sur une date">
+  <div class="modal-content">
+    <h3 id="ajoutTitre">➕ Ajouter un circuit</h3>
+    <p class="ajout-sub">La sortie est mémorisée sur cet appareil. « ⬇ Sauvegarder JSON » produit le fichier <b>sorties_ajoutees_vscb.json</b> à déposer sur GitHub pour la retrouver partout.</p>
+    <div class="ajout-form">
+      <label for="ajoutDate">Date</label>
+      <input type="date" id="ajoutDate" min="2020-01-01" max="2099-12-31">
+      <label for="ajoutLabel">Libellé</label>
+      <input type="text" id="ajoutLabel" maxlength="12" placeholder="A, 1.3…" autocomplete="off">
+      <div class="aide-champ">Un libellé court, unique pour la date (ex. « A » ou « 1.3 »).</div>
+      <label for="ajoutKm">Distance (km)</label>
+      <input type="number" id="ajoutKm" min="0.5" step="0.1" placeholder="62">
+      <label for="ajoutRoute" class="ligne-large">Communes</label>
+      <input type="text" id="ajoutRoute" class="ligne-large" placeholder="Beauvoir – Chizé – … – Beauvoir" autocomplete="off">
+      <div class="aide-champ">Séparez les communes par « – » (tiret entouré d'espaces) ou par des virgules.</div>
+      <label for="ajoutAsc">D+ (m)</label>
+      <input type="number" id="ajoutAsc" min="0" step="1" placeholder="calculé avec le GPX">
+      <label for="ajoutOri">Orientation</label>
+      <input type="text" id="ajoutOri" maxlength="24" placeholder="SO → NE" autocomplete="off">
+      <label for="ajoutGpx">Tracé GPX</label>
+      <input type="file" id="ajoutGpx" accept=".gpx,.kml,.tcx,application/gpx+xml,text/xml,application/xml">
+      <div class="aide-champ">Facultatif : un GPX, KML ou TCX remplit la distance, le D+ et l'orientation, et affiche la carte.</div>
+    </div>
+    <div id="ajoutMsg" role="alert"></div>
+    <div class="jours-boutons">
+      <button class="btn" id="ajoutExport" title="Enregistre toutes les sorties ajoutées dans sorties_ajoutees_vscb.json">⬇ Sauvegarder JSON</button>
+      <button class="btn" id="ajoutImportBtn" title="Charge un fichier de sorties ajoutées (fusion)">⬆ Charger JSON</button>
+      <span style="flex:1 1 20px"></span>
+      <button class="btn" id="ajoutAnnuler">Annuler</button>
+      <button class="btn btn-vert" id="ajoutOk">Ajouter</button>
+    </div>
+    <input type="file" id="ajoutImport" accept=".json,application/json" style="display:none">
+  </div>
+</div>
+
 <div id="topbar" class="topbar">
   <div class="toolbar">
     <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)" aria-haspopup="dialog" aria-expanded="false">🔍 Commune</button>
@@ -484,6 +551,7 @@
     <button class="btn chiptri" data-k="km" title="Trier par distance (re-clic : inverse l'ordre)">📏 km</button>
     <button class="btn chiptri" data-k="asc" title="Trier par dénivelé (re-clic : inverse l'ordre)">⛰️ D+</button>
     <button class="btn chiptri" data-k="ori" title="Trier par orientation (re-clic : inverse l'ordre)">🧭 Orientation</button>
+    <button class="btn" id="vueAdd" title="Ajouter un circuit sur une date">➕ Insérer</button>
     <button class="btn" id="printBtn" title="Imprimer la saison au format compact, dans l'ordre de tri choisi">🖨️ Imprimer / PDF</button>
   </div>
   <div class="hint" id="searchHint" style="display:none;margin:2px 0 0;align-items:center;gap:10px;flex-wrap:wrap">
@@ -700,6 +768,12 @@ function ligneJour(iso){                        // une ligne = une journée
   // météo du jour : icône, température et vent à l'heure de départ (ou 9 h les autres jours)
   if (METEO[iso]) main.appendChild(ligneMeteo(iso));
   row.appendChild(main);
+  const add = document.createElement("button");       // ajouter un circuit à cette date
+  add.type = "button"; add.className = "dadd"; add.textContent = "➕";
+  add.title = "Ajouter un circuit à cette date";
+  add.setAttribute("aria-label", "Ajouter un circuit le " + frDate(iso));
+  add.onclick = e => { e.stopPropagation(); ouvrirAjout(iso); };
+  row.appendChild(add);
   const chv = document.createElement("div");
   chv.className = "dchev";
   chv.textContent = "›";
@@ -983,10 +1057,12 @@ function majCircBar(){
   if (bts[0] && m) m.textContent = bts[0].textContent;   // « 🗺️ Tracé GPX » / « ✖ Masquer le tracé »
   if (bts[1] && p) p.textContent = bts[1].textContent;   // « 📍 Position » / « ✖ Position »
   const off = document.getElementById("cbOff");          // ♻️ visible seulement si un GPX roulé est actif ici
-  if (off) {
+  const sup = document.getElementById("cbSuppr");        // 🗑 visible seulement pour une sortie ajoutée
+  if (off || sup) {
     const d = carte.querySelector(".mapholder").dataset;
     const c = byISO[d.iso] && byISO[d.iso].circuits[Number(d.i)];
-    off.style.display = c && IMPORTS[tk(d.iso, c)] ? "" : "none";
+    if (off) off.style.display = c && IMPORTS[tk(d.iso, c)] ? "" : "none";
+    if (sup) sup.style.display = c && c.ajoute ? "" : "none";
   }
 }
 function initCircBar(){
@@ -1000,6 +1076,8 @@ function initCircBar(){
     + `<button class="btn" id="cbDl" title="Enregistrer le fichier GPX du circuit dans le dossier de votre choix">⬇ Télécharger GPX</button>`
     + `<button class="btn" id="cbImp" title="Remplacer ce tracé par un parcours roulé (GPX exporté d'une appli type Strava)">📥 Importer un GPX</button>`
     + `<button class="btn" id="cbOff" style="display:none" title="Retrouver le GPX officiel du club">♻️ Tracé officiel</button>`
+    + `<button class="btn" id="cbAdd" title="Ajouter un autre circuit à cette date">➕ Circuit</button>`
+    + `<button class="btn" id="cbSuppr" style="display:none;border-color:#c0392b;color:#8f2418" title="Retirer ce circuit ajouté">🗑 Retirer</button>`
     + `<button class="btn" id="cbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button>`;
   acts.innerHTML = h;
   acts.style.display = "flex";
@@ -1020,6 +1098,19 @@ function initCircBar(){
   document.getElementById("cbDl").onclick = () => { const t = cible(); downloadGpx(t.iso, t.i); };
   document.getElementById("cbImp").onclick = () => { const t = cible(); importerGpx(t.iso, t.i); };
   document.getElementById("cbOff").onclick = () => { const t = cible(); annuleImport(t.iso, t.i); };
+  document.getElementById("cbAdd").onclick = () => { const t = cible(); ouvrirAjout(t.iso); };
+  document.getElementById("cbSuppr").onclick = () => {
+    const t = cible(), c = byISO[t.iso] && byISO[t.iso].circuits[t.i];
+    if (!c || !c.ajoute) return;
+    if (!confirm("Retirer le circuit « " + c.label + " » du " + frDate(t.iso) + " ?\n\n"
+      + "Cette sortie a été ajoutée à la main : elle sera retirée de cet appareil et le fichier JSON proposera cette suppression. Les sorties du programme (Dimanche/Mardi) ne sont pas concernées.")) return;
+    retirerAjout(cleAjout(t.iso, String(c.label)));
+    renderMonth();
+    if (viewModeVue) renderVue();
+    const ev = byISO[t.iso];
+    if (!ev || !ev.circuits.length) fermerCirc(); else openDay(t.iso, true);
+    vueToast("Circuit « " + c.label + " » retiré du " + frDate(t.iso) + ".");
+  };
   document.getElementById("cbBack").onclick = () => {
     if (history.state && history.state.vue) history.back(); else fermerCirc();   // ‹ historique → écran précédent
   };
@@ -1529,6 +1620,243 @@ function assureCircuitRoule(iso, lab){   // fiche « parcours roulé » pour un 
   if (!TRACKS[key]) TRACKS[key] = { f: "roule_" + iso + ".gpx", km: "", kmc: "", asc: "", min: "", max: "", pts: [], ori: "" };
   return c;
 }
+
+// ---- Sorties ajoutées à la main (hors programme Dimanche/Mardi) ----
+const AJOUTS = (function(){ try { return JSON.parse(localStorage.getItem("vscb_sorties") || "{}") || {}; } catch (e) { return {}; } })();
+const AJOUTS_SUPPR = (function(){ try { return JSON.parse(localStorage.getItem("vscb_sorties_suppr") || "{}") || {}; } catch (e) { return {}; } })();   // { "iso#libellé": date } : empêche une sortie retirée de revenir depuis le fichier publié
+function cleAjout(iso, label){ return iso + "#" + label; }
+function memoireSorties(){
+  try { localStorage.setItem("vscb_sorties", JSON.stringify(AJOUTS)); } catch (e) {}
+  try { localStorage.setItem("vscb_sorties_suppr", JSON.stringify(AJOUTS_SUPPR)); } catch (e) {}
+}
+function echantillon(pts, n){            // quelques points du tracé, pour les repères de la fiche
+  if (!pts || !pts.length) return [];
+  if (pts.length <= n) return pts.slice();
+  const out = [];
+  for (let k = 0; k < n; k++) out.push(pts[Math.round(k * (pts.length - 1) / (n - 1))]);
+  return out;
+}
+function appliquerAjout(a){              // intègre une sortie ajoutée au calendrier (idempotent)
+  if (!a || typeof a.iso !== "string" || !a.label) return false;
+  const key = cleAjout(a.iso, String(a.label));
+  if (AJOUTS_SUPPR[key]) return false;
+  const ev = evDe(a.iso);
+  if (ev.circuits.some(c => String(c.label) === String(a.label))) { AJOUTS[key] = a; return false; }
+  const c = { label: String(a.label), km: a.km, route: a.route || "", stops: a.stops || [],
+              geo: a.geo || [], reversed: !!a.reversed, ajoute: true, ajouteLe: Number(a.t) || Date.now() };
+  ev.circuits.push(c);
+  const d = DATA.find(x => x.date === a.iso);      // la recherche, le vent et la vue lisent DATA
+  if (!d) {                                        // date hors programme : on ajoute l'entrée à DATA
+    ev.ajoute = true; DATA.push(ev);
+  }
+  const tkey = tk(a.iso, c);
+  if (a.pts && a.pts.length > 1) {                 // tracé fourni avec la sortie
+    const pts = a.pts.map(p => [+p[0].toFixed(5), +p[1].toFixed(5), p[2] == null ? null : Math.round(p[2])]);
+    TRACKS[tkey] = { f: "ajout_" + a.iso + "_" + String(a.label).replace(/[^A-Za-z0-9._-]/g, "") + ".gpx",
+                     km: a.km, kmc: a.km, asc: a.asc || 0, ori: a.ori || "",
+                     min: a.min || 0, max: a.max || 0, pts: pts };
+    FULLPTS[tkey] = pts;
+    if (!c.geo.length) c.geo = echantillon(pts, 6);
+  } else if (!TRACKS[tkey]) {                      // pas de GPX : libellé, km et communes suffisent
+    TRACKS[tkey] = { f: "", km: a.km, kmc: a.km, asc: a.asc || 0, ori: a.ori || "", min: "", max: "", pts: [] };
+  }
+  AJOUTS[key] = a;
+  return true;
+}
+function retirerAjout(key){              // supprime une sortie ajoutée (jamais les sorties du club)
+  const a = AJOUTS[key]; if (!a) return false;
+  const iso = a.iso, label = String(a.label);
+  const ev = byISO[iso];
+  if (ev) ev.circuits = ev.circuits.filter(c => !(c.ajoute && String(c.label) === label));
+  const d = DATA.find(x => x.date === iso);
+  if (d) {
+    d.circuits = d.circuits.filter(c => !(c.ajoute && String(c.label) === label));
+    if (!d.circuits.length && d.ajoute) DATA.splice(DATA.indexOf(d), 1);
+  }
+  delete AJOUTS[key];
+  AJOUTS_SUPPR[key] = Date.now();
+  memoireSorties();
+  delete EFFETIFS[key];                            // l'effectif de cette sortie n'a plus de sens
+  try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
+  const p = document.getElementById("effPanel");
+  if (p && p.style.display === "flex" && typeof majEffListe === "function") majEffListe();
+  return true;
+}
+function fusionneSorties(obj){           // intègre un fichier de sorties ajoutées (sans écraser le local plus récent)
+  if (!obj) return 0;
+  if (obj.suppressions) for (const k in obj.suppressions) {
+    if (!AJOUTS_SUPPR[k]) AJOUTS_SUPPR[k] = Number(obj.suppressions[k]) || Date.now();
+  }
+  const list = obj.ajouts || obj.sorties || {};
+  let n = 0;
+  for (const k in list) {
+    const a = list[k];
+    if (!a || typeof a.iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(a.iso)) continue;
+    if (!a.label) a.label = String(k).split("#")[1];
+    if (!a.label) continue;
+    const t = Number(a.t) || 0;
+    if ((AJOUTS_SUPPR[k] || 0) > t) continue;        // retirée après la publication du fichier
+    const loc = AJOUTS[k];
+    if (loc && (Number(loc.t) || 0) > t) continue;   // version locale plus récente
+    if (appliquerAjout(a)) n++;
+  }
+  memoireSorties();
+  return n;
+}
+async function chargeSortiesDistantes(){ // sorties_ajoutees_vscb.json publié sur GitHub : rechargé à chaque démarrage
+  let data = null;
+  for (const u of ["sorties_ajoutees_vscb.json", "https://ppccoder.github.io/vscb-circuits/sorties_ajoutees_vscb.json"]) {
+    try { const r = await fetch(u, { cache: "no-cache" }); if (r.ok) { data = await r.json(); break; } } catch (e) {}
+  }
+  const n = fusionneSorties(data);
+  if (n && typeof renderMonth === "function") renderMonth();
+  if (n && typeof viewModeVue !== "undefined" && viewModeVue) renderVue();
+  return n;
+}
+function appliqueAjoutsLocaux(){
+  for (const k in AJOUTS) appliquerAjout(AJOUTS[k]);
+  memoireSorties();
+}
+// ---- Fenêtre « ➕ Ajouter un circuit » ----
+let ajoutISO = null;
+function ajoutMsg(txt){
+  const m = document.getElementById("ajoutMsg");
+  if (!m) return;
+  if (!txt) { m.style.display = "none"; m.textContent = ""; return; }
+  m.style.display = "block"; m.textContent = txt;
+}
+function ouvrirAjout(iso){
+  ajoutISO = iso || null;
+  const m = document.getElementById("ajoutModal");
+  if (!m) return;
+  document.getElementById("ajoutTitre").textContent = iso ? "➕ Ajouter un circuit le " + frDate(iso) : "➕ Ajouter un circuit";
+  document.getElementById("ajoutDate").value = iso || (new Date().toLocaleDateString("sv-SE"));
+  ["ajoutLabel","ajoutKm","ajoutRoute","ajoutAsc","ajoutOri"].forEach(id => { document.getElementById(id).value = ""; });
+  document.getElementById("ajoutGpx").value = "";
+  ajoutMsg("");
+  m.style.display = "flex";
+  setTimeout(() => { const l = document.getElementById("ajoutLabel"); if (l) l.focus(); }, 40);
+}
+function fermerAjout(){ const m = document.getElementById("ajoutModal"); if (m) m.style.display = "none"; ajoutISO = null; }
+
+function analyseGpx(pts){                 // mêmes calculs que l'import d'un parcours roulé
+  let prec = null, avecEle = false;
+  pts.forEach(p => { if (p[2] == null) p[2] = prec; else { prec = p[2]; avecEle = true; } });
+  if (!avecEle) pts.forEach(p => { p[2] = 0; });
+  let km = 0, asc = 0, min = 1e9, max = -1e9;
+  for (let j = 0; j < pts.length; j++) {
+    if (j) km += distH(pts[j-1], pts[j]) / 1000;
+    const e = pts[j][2];
+    if (e < min) min = e; if (e > max) max = e;
+    if (j && e > pts[j-1][2]) asc += e - pts[j-1][2];
+  }
+  const MAXPTS = 2500;
+  let garder = pts;
+  if (pts.length > MAXPTS) { const pas = Math.ceil(pts.length / MAXPTS); garder = pts.filter((p, j) => j % pas === 0 || j === pts.length - 1); }
+  return { pts: garder, km: Math.round(km * 10) / 10, asc: Math.round(asc), min: Math.round(min), max: Math.round(max) };
+}
+
+function decoupeRoute(txt){               // « A – B, C » → ["A","B","C"]
+  return String(txt || "").split(/\s[–-]\s|,/).map(s => s.trim()).filter(Boolean);
+}
+
+function ajouterDepuisModal(){
+  const iso = document.getElementById("ajoutDate").value;
+  const label = document.getElementById("ajoutLabel").value.trim();
+  let km = parseFloat(document.getElementById("ajoutKm").value.replace(",", "."));
+  let route = document.getElementById("ajoutRoute").value.trim();
+  let asc = parseInt(document.getElementById("ajoutAsc").value, 10);
+  let ori = document.getElementById("ajoutOri").value.trim();
+  const file = document.getElementById("ajoutGpx").files[0];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) { ajoutMsg("Choisissez une date valide."); return; }
+  if (!label) { ajoutMsg("Indiquez un libellé (ex. « A » ou « 1.3 »)."); return; }
+  const ev = byISO[iso];
+  if (ev && ev.circuits.some(c => String(c.label) === label)) { ajoutMsg("Un circuit porte déjà le libellé « " + label + " » le " + frDate(iso) + "."); return; }
+  if (!file && !(km > 0)) { ajoutMsg("Indiquez la distance en km, ou joignez un fichier GPX."); return; }
+
+  const suite = txt => {
+    let pts = [], stops = [], geo = [];
+    if (file) {
+      const ex = extraitPoints(txt);
+      if (!ex || !ex.pts || ex.pts.length < 2) { ajoutMsg("Aucun tracé lisible dans « " + file.name + " ». Formats acceptés : GPX, KML, TCX."); return; }
+      const an = analyseGpx(ex.pts);
+      pts = an.pts;
+      if (!(km > 0)) km = an.km;
+      if (!(asc >= 0)) asc = an.asc;
+      if (!ori) ori = orientationTrace(pts);
+      if (!route) {
+        try { stops = communesDeTrace(pts).map(c => c.s); } catch (e) { stops = []; }
+        route = stops.join(" – ");
+      }
+    }
+    if (stops.length) {
+      const refs = communesDeTrace(pts);
+      geo = refs.map(c => c.g);
+      stops = refs.map(c => c.s);
+      route = stops.join(" – ");
+    } else if (route) {
+      stops = decoupeRoute(route);
+      if (pts.length) geo = echantillon(pts, stops.length);
+    }
+    const a = { iso, label, km: Math.round(km * 10) / 10, route, stops, geo,
+                asc: asc >= 0 ? asc : 0, ori, min: 0, max: 0, t: Date.now() };
+    if (pts.length) { a.pts = pts; a.min = pts.reduce((m, p) => Math.min(m, p[2]), 1e9); a.max = pts.reduce((m, p) => Math.max(m, p[2]), -1e9); }
+    delete AJOUTS_SUPPR[cleAjout(iso, label)];   // ajout volontaire : l'ancien retrait ne s'applique plus
+    appliquerAjout(a);
+    memoireSorties();
+    fermerAjout();
+    try { renderMonth(); } catch (e) {}
+    if (viewModeVue) renderVue();
+    if (byISO[iso] && document.getElementById("circView").style.display !== "none") {
+      const r0 = circRetour;
+      openDay(iso, true);
+      circRetour = viewModeVue ? "vue" : r0;   // la fiche est rafraîchie sans perdre l'écran de retour
+    }
+    if (typeof majCircBar === "function") majCircBar();
+    vueToast("Circuit « " + label + " » ajouté le " + frDate(iso) + (pts.length ? " avec son tracé." : "."));
+  };
+
+  if (file) file.text().then(suite).catch(() => ajoutMsg("Lecture du fichier impossible."));
+  else suite("");
+}
+
+function exporterSorties(){
+  const obj = { appli: "Calendrier VSCB", type: "sorties_ajoutees", version: 1,
+                date: new Date().toLocaleDateString("sv-SE"), ajouts: AJOUTS, suppressions: AJOUTS_SUPPR };
+  exportTexte("sorties_ajoutees_vscb.json", JSON.stringify(obj, null, 1));
+}
+function importerSortiesFichier(f){
+  return f.text().then(txt => {
+    let obj = null;
+    try { obj = JSON.parse(txt); } catch (e) { ajoutMsg("Fichier JSON illisible."); return; }
+    const n = fusionneSorties(obj);
+    try { renderMonth(); } catch (e) {}
+    if (viewModeVue) renderVue();
+    ajoutMsg(n ? n + " sortie(s) ajoutée(s) chargée(s)." : "Aucune nouvelle sortie à charger.");
+    if (n) vueToast(n + " sortie(s) ajoutée(s) chargée(s).");
+  }).catch(() => ajoutMsg("Lecture du fichier impossible."));
+}
+document.getElementById("ajoutOk").onclick = ajouterDepuisModal;
+document.getElementById("ajoutAnnuler").onclick = fermerAjout;
+document.getElementById("ajoutExport").onclick = exporterSorties;
+document.getElementById("ajoutImportBtn").onclick = () => document.getElementById("ajoutImport").click();
+document.getElementById("ajoutImport").addEventListener("change", e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (f) importerSortiesFichier(f);
+});
+document.getElementById("ajoutModal").addEventListener("click", e => { if (e.target.id === "ajoutModal") fermerAjout(); });
+document.getElementById("ajoutDate").addEventListener("change", function(){
+  const t = document.getElementById("ajoutTitre");
+  if (t && /^\d{4}-\d{2}-\d{2}$/.test(this.value)) t.textContent = "➕ Ajouter un circuit le " + frDate(this.value);
+});
+document.addEventListener("keydown", e => {
+  const m = document.getElementById("ajoutModal");
+  if (e.key === "Escape" && m && m.style.display === "flex") fermerAjout();
+});
+const vueAddBtn = document.getElementById("vueAdd");
+if (vueAddBtn) vueAddBtn.onclick = () => ouvrirAjout(null);
+
+appliqueAjoutsLocaux();
 
 function restaurerImports(){             // au chargement de la page : ré-applique les imports mémorisés
   for (const key in IMPORTS) {
@@ -2565,7 +2893,8 @@ const helpPanel = document.getElementById("helpPanel");
 const helpItems = [
   { t: "🧭 Barre de boutons", d: "Elle reste collée sous l'en-tête et occupe toute la largeur de l'écran. Sur ordinateur, les boutons passent à la ligne si nécessaire : ils sont tous visibles. Sur téléphone, ils tiennent sur une seule ligne que l'on fait glisser du doigt (une fine barre bleue apparaît quand il en reste à droite)." },
   { t: "🌓 Mode sombre", d: "Le bouton 🌓 en fin de barre bascule entre fond clair et fond sombre (il devient ☀️ pour revenir au clair). La palette sombre reprend les couleurs du club et reste lisible : textes clairs, orange éclairci, boutons bleus. Le choix est mémorisé sur l'appareil ; sans choix explicite, le programme suit le réglage du système. L'impression reste toujours en clair." },
-  { t: "Calendrier", d: "Une ligne par journée, les unes sous les autres : faites défiler de haut en bas (et inversement). En arrivant en bas, le mois suivant s'ajoute automatiquement ; en remontant, le mois précédent. Chaque sortie affiche les mêmes informations que la fiche d'un circuit : numéro de circuit, kilométrage, dénivelé, orientation et communes traversées (puce orangée = tracé roulé importé), avec un petit champ pour l'effectif. Les autres jours restent cliquables pour y importer un GPX." },
+  { t: "Calendrier", d: "Une ligne par journée, les unes sous les autres : faites défiler de haut en bas (et inversement). En arrivant en bas, le mois suivant s'ajoute automatiquement ; en remontant, le mois précédent. Chaque sortie affiche les mêmes informations que la fiche d'un circuit : numéro de circuit, kilométrage, dénivelé, orientation et communes traversées (puce orangée = tracé roulé importé), avec un petit champ pour l'effectif. Le bouton ➕ à droite d'une journée permet d'y ajouter un circuit. Les autres jours restent cliquables pour y importer un GPX." },
+  { t: "➕ Insérer un circuit", d: "Le bouton ➕ à droite de chaque journée, le bouton ➕ Insérer de la vue 👁️ et le bouton ➕ Circuit d'une fiche ouvrent la même fenêtre : date, libellé, distance, communes, D+ et orientation, avec un fichier GPX / KML / TCX facultatif. Un tracé fourni remplit automatiquement la distance, le D+, l'orientation et les communes traversées. La sortie apparaît aussitôt dans le calendrier, la vue, la recherche, le filtre vent et l'impression. La corbeille 🗑 (dans la vue ou la fiche) retire uniquement les circuits ajoutés à la main : les sorties du programme Dimanche/Mardi restent protégées. Les ajouts sont mémorisés sur l'appareil ; ⬇ Sauvegarder JSON produit sorties_ajoutees_vscb.json à déposer sur GitHub, et ⬆ Charger JSON fusionne un fichier." },
   { t: "🖨️ Tri et impression", d: "Dans la vue 👁️ Vue, les boutons 📅 Date, 📏 km, ⛰️ D+ et 🧭 Orientation classent toutes les sorties de la saison (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier compacte : les mini-cartes disparaissent, chaque sortie tient sur une ligne (date, circuit, km, D+, orientation, météo, communes), dans l'ordre de tri choisi." },
   { t: "👁️ Vue", d: "Chaque circuit s'affiche sous forme de carte : le tracé à gauche, sur un fond de carte identique pour tous et embarqué dans la page (donc disponible hors connexion), et à droite le numéro, les km, le D+, l'orientation, le nombre de participants, la météo puis les communes traversées. Le champ 👥 permet de saisir l'effectif directement dans la vue. Un clic sur une carte ouvre la fiche détaillée du circuit ; ↩ Retour ramène à la vue, à la même place. En passant du calendrier à la vue, celle-ci s’ouvre sur la sortie qui était en haut de l’écran, et le bouton 📅 Aujourd’hui place la vue sur la prochaine sortie. Les boutons de tri et d’impression se trouvent juste sous la barre des boutons. La vue ne montre que les journées qui ont un circuit et respecte les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et le calendrier se réaffiche." },
   { t: "Fiche circuit", d: "Cliquez sur une puce km (ou sur une carte de la vue) pour ouvrir la fiche : nom, communes traversées, et dans la barre du haut les boutons 🗺️ Tracé GPX (carte), 📍 Position, 🧭 Roadbook (tableau km/cap/altitude, imprimable), ⬇ Télécharger GPX, 📥 Importer un GPX et ↩ Retour. Le profil altimétrique est interactif : survolez, cliquez ou glissez (au doigt sur téléphone) pour lire la distance et l'altitude, le point bleu se place en même temps sur la carte. Quand plusieurs circuits sont affichés (sélection par le vent), un bouton par circuit permet de passer de l'un à l'autre." },
@@ -2694,6 +3023,7 @@ async function chargerGpx(){
   if (ecran) ecran.style.display = "none";
   if (!gpxInit) { 
     if (parcoursPret) { try { await parcoursPret; } catch (e) {} }   // parcours publiés sur GitHub, fusionnés avant restauration
+    try { await chargeSortiesDistantes(); } catch (e) {}             // sorties ajoutées publiées
     restaurerImports();
     // pointer sur le mois courant au démarrage
     const t = new Date();
@@ -3179,7 +3509,9 @@ function renderVue(){
     html += '<div class="vue-infos">';
     html += '<div class="vue-titre">🚴 ' + (c.roule ? "Parcours roulé " : "Circuit ") + escX(c.label)
           + (isImported ? ' <span class="vue-imp">importé</span>' : "")
-          + ' <span class="vue-date">' + (day.weekday || "") + " " + frDate(day.date) + '</span></div>';
+          + ' <span class="vue-date">' + (day.weekday || "") + " " + frDate(day.date) + '</span>'
+          + (c.ajoute ? '<button type="button" class="vue-del" data-key="' + escX(key) + '" title="Retirer ce circuit ajouté" aria-label="Retirer le circuit ajouté ' + escX(c.label) + '">🗑</button>' : "")
+          + '</div>';
     html += '<div class="vue-meta">';
     html += '<span class="vue-km">' + c.km + ' km</span>';
     html += '<span class="vue-d">D+ ' + (t.asc || 0) + ' m</span>';
@@ -3236,6 +3568,23 @@ function renderVue(){
       try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
       var p = document.getElementById("effPanel");
       if(p && p.style.display === "flex") majEffListe();
+    });
+  });
+
+  // Retrait d'un circuit ajouté, directement depuis la vue
+  vv.querySelectorAll(".vue-del").forEach(function(btn){
+    btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      var k = this.dataset.key, a = AJOUTS[k];
+      if(!a) return;
+      if(!confirm("Retirer le circuit « " + a.label + " » du " + frDate(a.iso) + " ?\n\n"
+        + "Cette sortie a été ajoutée à la main : elle sera retirée de cet appareil et le fichier JSON proposera cette suppression. Les sorties du programme (Dimanche/Mardi) ne sont pas concernées.")) return;
+      var y = window.scrollY;
+      retirerAjout(k);
+      renderMonth();
+      renderVue();
+      window.scrollTo(0, y);
+      vueToast("Circuit « " + a.label + " » retiré du " + frDate(a.iso) + ".");
     });
   });
 

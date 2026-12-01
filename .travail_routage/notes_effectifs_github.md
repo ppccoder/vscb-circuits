@@ -576,6 +576,23 @@ secours)                                 (propriétés du script)       (Content
      Aujourd'hui → mardi 1er décembre 2026 en haut, impression simulée (en-tête visible, cartes et
      barre masquées), vue vide → message + calendrier, recherche → vue → retour aux résultats,
      aucune erreur console ; zip 2 778 Ko.
+   → v113 (01/12) : bouton ➕ Insérer — ajouter ou retirer un circuit sur une date.
+   • Demande : sur une date, pouvoir ajouter un circuit et le supprimer (hors Mardi/Dimanche).
+   • Solution retenue : un fichier séparé sorties_ajoutees_vscb.json, fusionné avec le calendrier
+     officiel ; DATA reste dans le HTML et les 104 sorties du programme restent intouchables.
+   • Trois entrées : ➕ à droite de chaque journée, ➕ Insérer dans la barre de la vue 👁️,
+     ➕ Circuit dans la fiche. Même fenêtre : date, libellé, distance, communes, D+ et orientation,
+     avec un GPX / KML / TCX facultatif qui remplit km, D+, orientation et communes traversées.
+   • La sortie ajoutée apparaît aussitôt partout : calendrier, vue, recherche, filtre vent,
+     effectifs et impression. La corbeille 🗑 (vue et fiche) ne s'affiche que sur ces circuits.
+   • Mémorisation sur l'appareil (vscb_sorties, vscb_sorties_suppr), ⬇ Sauvegarder JSON /
+     ⬆ Charger JSON ; un retrait est mémorisé pour ne pas revenir depuis le fichier publié.
+   • Nouveau fichier publié sorties_ajoutees_vscb.json (vide au départ), chargé au démarrage ;
+     .gitignore complété. Aide : rubrique « ➕ Insérer un circuit » ajoutée (16 rubriques).
+   • Vérifié : ajout sans GPX puis avec GPX (km/D+/orientation/communes calculés), date libre
+     (y compris hors Mardi/Dimanche), refus libellé vide ou en double, persistance après
+     rechargement, recherche, carte + 🗑 dans la vue, retour fiche → vue après ajout, circuit
+     officiel sans 🗑, export/import JSON, zéro erreur console ; zip 2 782 Ko.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
