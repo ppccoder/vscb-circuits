@@ -593,6 +593,21 @@ secours)                                 (propriétés du script)       (Content
      (y compris hors Mardi/Dimanche), refus libellé vide ou en double, persistance après
      rechargement, recherche, carte + 🗑 dans la vue, retour fiche → vue après ajout, circuit
      officiel sans 🗑, export/import JSON, zéro erreur console ; zip 2 782 Ko.
+   → v114 (02/12) : la vue cartes devient l'écran unique (suppression du calendrier).
+   • Demande : supprimer aussi la liste des journées (le calendrier) et ne garder que les cartes.
+   • Retirés : bouton 👁️ Vue, fonction toggleVue, affichage du calendrier au démarrage. Le bouton
+     ↩ Calendrier complet devient ↩ Toutes les sorties.
+   • La page s'ouvre directement sur les cartes, calées sur la prochaine sortie (ou le début de
+     saison) ; 📅 Aujourd'hui y ramène ; le retour d'une fiche revient aux cartes, à la même place.
+   • Recherche : les résultats remplacent les cartes ; ↩ Toutes les sorties (ou le retour du
+     navigateur) revient aux cartes. Les filtres 📅 Jours et 🧭 Vent s'appliquent aux cartes ;
+     si rien ne correspond, message + bouton « Afficher toutes les sorties ».
+   • Impression inchangée (body.vue-active) ; message hors-ligne adapté aux cartes ; aide
+     réécrite (13 rubriques, « 🖼️ Les cartes » remplace Calendrier et Vue).
+   • Vérifié : démarrage sur les cartes, vent N filtre de moitié puis OFF restaure, recherche
+     Chizé → 66 résultats → fiche → retour résultats → cartes, ajout ➕ Insérer visible dans les
+     cartes avec la barre conservée, impression (en-tête, mini-cartes masquées), zéro erreur
+     console ; zip 2 746 Ko.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

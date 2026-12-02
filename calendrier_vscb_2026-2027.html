@@ -348,6 +348,10 @@
   @media print{ #vueView .vue-triinfo{display:none} }
   /* Vue circuit ouvert (non-roulé) */
   #vueView .vue-vide{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#eef7ee;color:#4b5563;font-size:.9rem}
+  #vueView .vue-vide-msg{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;
+    padding:60px 20px;color:#475569;font-size:1rem}
+  #vueView .vue-vide-msg p{margin:0;max-width:540px;line-height:1.5}
+  html.sombre #vueView .vue-vide-msg{color:#cbd5e1}
   @media (max-width:760px){
     #vueView .vue-container{flex-direction:column}
     #vueView .vue-carte{flex:0 0 auto;width:100%;height:220px;border-right:0;border-bottom:1px solid #b7dcb7}
@@ -536,11 +540,10 @@
   <div class="toolbar">
     <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)" aria-haspopup="dialog" aria-expanded="false">🔍 Commune</button>
     <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)" aria-haspopup="dialog" aria-expanded="false">🧭 Vent</button>
-    <button class="btn" id="todayBtn" title="Aller au mois courant">📅 Aujourd'hui</button>
+    <button class="btn" id="todayBtn" title="Aller à la prochaine sortie">📅 Aujourd'hui</button>
     <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">💾 Mes parcours</button>
     <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">👥 Effectifs</button>
     <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-haspopup="dialog" aria-expanded="false">📖 Aide</button>
-    <button class="btn" id="vueBtn" title="Basculer entre vue Calendrier et vue Carte" aria-pressed="false" onclick="toggleVue()">👁️ Vue</button>
     <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">📅 Jours</button>
     <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
     <div id="circActions" style="display:none"></div>
@@ -556,7 +559,7 @@
   </div>
   <div class="hint" id="searchHint" style="display:none;margin:2px 0 0;align-items:center;gap:10px;flex-wrap:wrap">
     <span id="searchHintTxt" aria-live="polite"></span>
-    <button class="btn" id="resBack" title="Fermer les résultats et revenir au calendrier complet">↩ Calendrier complet</button>
+    <button class="btn" id="resBack" title="Fermer les résultats et revenir aux cartes">↩ Toutes les sorties</button>
   </div>
 </div>
 
@@ -697,6 +700,7 @@ const grid = document.getElementById("grid");
 const overlay = document.getElementById("overlay");
 const resultsBox = document.getElementById("results");
 let cur = new Date(2026, 9, 1); // octobre 2026
+const VUE_SEULE = true;          // la vue cartes est l'écran unique : plus de calendrier visible
 
 const todayISO = new Date().toLocaleDateString("sv-SE");
 let joursSelectionnes = new Set([0,1,2,3,4,5,6]);   // jours de la semaine affichés (0=dimanche, 6=samedi)
@@ -1127,7 +1131,8 @@ function fermerCirc(){
   if (circRetour === "rech") {
     resultsBox.style.display = "block";
     document.getElementById("searchHint").style.display = "flex";
-  } else if (circRetour === "vue") {
+  } else if (circRetour === "vue" || VUE_SEULE) {
+    viewModeVue = false;                    // ouvrirVue repart d'un état propre
     ouvrirVue();
   } else {
     calView.style.display = "";
@@ -1158,7 +1163,7 @@ function restaurerVue(s){
   document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb");
   if (s && s.vue === "circ" && byISO[s.iso]) {
     openDay(s.iso, true);
-    if (s.depuis === "vue") {
+    if (s.depuis === "vue" || VUE_SEULE) {
       circRetour = "vue";
       if (s.i) { circIdx = s.i; majCircBar(); }
     }
@@ -1169,10 +1174,16 @@ function restaurerVue(s){
   } else if (s && s.vue === "rb" && byISO[s.iso]) {
     buildRoadbook(s.iso, s.i, true);
   } else if (s && s.vue === "rech" && document.getElementById("results").children.length) {
+    viewModeVue = false;
+    const vvR = document.getElementById("vueView"); if (vvR) vvR.style.display = "none";
+    const vaR = document.getElementById("vueActions"); if (vaR) vaR.style.display = "none";
+    document.body.classList.remove("vue-active");
     resultsBox.style.display = "block";
     document.getElementById("searchHint").style.display = "flex";
     document.getElementById("stats").textContent = "";
     window.scrollTo({ top: 0 });
+  } else if (VUE_SEULE) {                           // écran d'accueil unique : les cartes
+    ouvrirVue();
   } else {                                          // calendrier (base)
     calView.style.display = "";
     document.getElementById("stats").textContent = statsText;
@@ -1807,7 +1818,8 @@ function ajouterDepuisModal(){
     fermerAjout();
     try { renderMonth(); } catch (e) {}
     if (viewModeVue) renderVue();
-    if (byISO[iso] && document.getElementById("circView").style.display !== "none") {
+    const cvA = document.getElementById("circView");
+    if (byISO[iso] && cvA && cvA.dataset.iso && getComputedStyle(cvA).display !== "none") {
       const r0 = circRetour;
       openDay(iso, true);
       circRetour = viewModeVue ? "vue" : r0;   // la fiche est rafraîchie sans perdre l'écran de retour
@@ -2447,24 +2459,28 @@ document.getElementById("circView").addEventListener("click", e => {
 });
 
 document.getElementById("todayBtn").onclick = () => {
-  if (viewModeVue) {                           // mode Vue : même principe sur les cartes
-    let cible = null, cibleIso = null;
-    for (const c of document.querySelectorAll("#vueView .vue-container")) {
-      if (c.dataset.iso >= todayISO && (cibleIso === null || c.dataset.iso < cibleIso)) {
-        cible = c; cibleIso = c.dataset.iso;
-      }
-    }
-    if (!cible) cible = document.querySelector("#vueView .vue-container");   // saison terminée : début
-    if (cible) defileSousBarre(cible);
+  if (!viewModeVue && VUE_SEULE) {             // depuis les résultats : retour aux cartes
+    resultsBox.style.display = "none"; resultsBox.innerHTML = "";
+    document.getElementById("searchHint").style.display = "none";
+    ouvrirVue();
+  } else if (!viewModeVue) {
+    const t = new Date();
+    if (t >= new Date(2026,9,4)) { cur = new Date(t.getFullYear(), t.getMonth(), 1); }
+    else cur = new Date(2026,9,1);
+    renderMonth();
+    const jour = grid.querySelector('.drow[data-iso="' + todayISO + '"]');
+    if (jour) demanderScroll(jour);
+    else window.scrollTo({top:0, behavior:"smooth"});
     return;
   }
-  const t = new Date();
-  if (t >= new Date(2026,9,4)) { cur = new Date(t.getFullYear(), t.getMonth(), 1); }   // au-delà : mois courant (programme reconduit)
-  else cur = new Date(2026,9,1);
-  renderMonth();
-  const jour = grid.querySelector('.drow[data-iso="' + todayISO + '"]');   // se cale sur la ligne du jour
-  if (jour) demanderScroll(jour);
-  else window.scrollTo({top:0, behavior:"smooth"});
+  let cible = null, cibleIso = null;
+  for (const c of document.querySelectorAll("#vueView .vue-container")) {
+    if (c.dataset.iso >= todayISO && (cibleIso === null || c.dataset.iso < cibleIso)) {
+      cible = c; cibleIso = c.dataset.iso;
+    }
+  }
+  if (!cible) cible = document.querySelector("#vueView .vue-container");   // saison terminée : début
+  if (cible) defileSousBarre(cible);
 };
 
 // ---- Recherche : bouton loupe → fenêtre de saisie → liste des circuits ----
@@ -2504,8 +2520,14 @@ rechInput.addEventListener("keydown", e => {
 function runSearch(q){
   q = (q || "").trim();
   const sh = document.getElementById("searchHint");
-  if (!q) { resultsBox.style.display = "none"; resultsBox.innerHTML = ""; sh.style.display = "none"; calView.style.display = ""; document.getElementById("stats").textContent = statsText;
-    if (history.state && history.state.vue === "rech") history.back();   // sort l'écran « recherche » de l'historique
+  if (!q) { resultsBox.style.display = "none"; resultsBox.innerHTML = ""; sh.style.display = "none";
+    if (VUE_SEULE) {
+      if (history.state && history.state.vue === "rech") history.back();   // restaurerVue ramène aux cartes
+      else ouvrirVue();
+    } else {
+      calView.style.display = ""; document.getElementById("stats").textContent = statsText;
+      if (history.state && history.state.vue === "rech") history.back();
+    }
     return 0; }
   const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "i");
   const etaitCache = resultsBox.style.display !== "block";   // pour une seule entrée d'historique par recherche
@@ -2521,7 +2543,13 @@ function runSearch(q){
       }).join("");
       return items;
     }).join("");
-  if (!n) return 0;                          // aucune commune : le calendrier reste affiché
+  if (!n) return 0;                          // aucune commune : les cartes restent affichées
+  if (viewModeVue) {                         // les résultats remplacent les cartes
+    viewModeVue = false;
+    var vvR0 = document.getElementById("vueView"); if (vvR0) vvR0.style.display = "none";
+    var vaR0 = document.getElementById("vueActions"); if (vaR0) vaR0.style.display = "none";
+    document.body.classList.remove("vue-active");
+  }
   calView.style.display = "none";
   resultsBox.style.display = "block";
   sh.style.display = "flex";
@@ -2659,7 +2687,7 @@ function ouvrirSelVent(sansHisto){
     if (cvv.style.display === "block" && !cvv.dataset.iso) fermerCirc();   // pile affichée et devenue vide
     return;
   }
-  circIdx = 0; circRetour = "cal"; circScroll = window.scrollY;
+  circIdx = 0; circRetour = VUE_SEULE ? "vue" : "cal"; circScroll = window.scrollY;
   document.body.classList.remove("vue-active");
   calView.style.display = "none"; resultsBox.style.display = "none";
   document.getElementById("searchHint").style.display = "none";
@@ -2698,8 +2726,11 @@ function ouvrirSelVent(sansHisto){
     ventDir = p.dataset.dir; ventOn = true;
     majVent();
     ouvrirSelVent();                                    // pile à jour (refermée si la sélection est vide)
+    if (viewModeVue) renderVue();                       // le filtre vent s'applique aux cartes
   });
-  document.getElementById("roseCentre").onclick = () => { ventOn = !ventOn; majVent(); if (!ventOn) ventPanel.style.display = "none"; };
+  document.getElementById("roseCentre").onclick = () => { ventOn = !ventOn; majVent(); if (!ventOn) ventPanel.style.display = "none";
+    if (viewModeVue) renderVue();           // le filtre vent s'applique aux cartes
+  };
 })();
 ventBtn.onclick = () => {
   if (ventPanel.style.display !== "flex") {              // ouverture du panneau : on repart d'une liste vierge
@@ -2715,7 +2746,6 @@ ventBtn.onclick = () => {
   ariaOuvre(ventBtn, ventPanel.style.display === "flex");
 };
 document.getElementById("ventClose").onclick = () => { ventPanel.style.display = "none"; ariaOuvre(ventBtn, false); };
-document.getElementById("vueBtn").addEventListener("click", () => { ventPanel.style.display = "none"; ariaOuvre(ventBtn, false); });
 majVent();
 
 // ---- Mes parcours roulés : liste + sauvegarde / chargement JSON des imports ----
@@ -2893,20 +2923,19 @@ const helpPanel = document.getElementById("helpPanel");
 const helpItems = [
   { t: "🧭 Barre de boutons", d: "Elle reste collée sous l'en-tête et occupe toute la largeur de l'écran. Sur ordinateur, les boutons passent à la ligne si nécessaire : ils sont tous visibles. Sur téléphone, ils tiennent sur une seule ligne que l'on fait glisser du doigt (une fine barre bleue apparaît quand il en reste à droite)." },
   { t: "🌓 Mode sombre", d: "Le bouton 🌓 en fin de barre bascule entre fond clair et fond sombre (il devient ☀️ pour revenir au clair). La palette sombre reprend les couleurs du club et reste lisible : textes clairs, orange éclairci, boutons bleus. Le choix est mémorisé sur l'appareil ; sans choix explicite, le programme suit le réglage du système. L'impression reste toujours en clair." },
-  { t: "Calendrier", d: "Une ligne par journée, les unes sous les autres : faites défiler de haut en bas (et inversement). En arrivant en bas, le mois suivant s'ajoute automatiquement ; en remontant, le mois précédent. Chaque sortie affiche les mêmes informations que la fiche d'un circuit : numéro de circuit, kilométrage, dénivelé, orientation et communes traversées (puce orangée = tracé roulé importé), avec un petit champ pour l'effectif. Le bouton ➕ à droite d'une journée permet d'y ajouter un circuit. Les autres jours restent cliquables pour y importer un GPX." },
-  { t: "➕ Insérer un circuit", d: "Le bouton ➕ à droite de chaque journée, le bouton ➕ Insérer de la vue 👁️ et le bouton ➕ Circuit d'une fiche ouvrent la même fenêtre : date, libellé, distance, communes, D+ et orientation, avec un fichier GPX / KML / TCX facultatif. Un tracé fourni remplit automatiquement la distance, le D+, l'orientation et les communes traversées. La sortie apparaît aussitôt dans le calendrier, la vue, la recherche, le filtre vent et l'impression. La corbeille 🗑 (dans la vue ou la fiche) retire uniquement les circuits ajoutés à la main : les sorties du programme Dimanche/Mardi restent protégées. Les ajouts sont mémorisés sur l'appareil ; ⬇ Sauvegarder JSON produit sorties_ajoutees_vscb.json à déposer sur GitHub, et ⬆ Charger JSON fusionne un fichier." },
-  { t: "🖨️ Tri et impression", d: "Dans la vue 👁️ Vue, les boutons 📅 Date, 📏 km, ⛰️ D+ et 🧭 Orientation classent toutes les sorties de la saison (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier compacte : les mini-cartes disparaissent, chaque sortie tient sur une ligne (date, circuit, km, D+, orientation, météo, communes), dans l'ordre de tri choisi." },
-  { t: "👁️ Vue", d: "Chaque circuit s'affiche sous forme de carte : le tracé à gauche, sur un fond de carte identique pour tous et embarqué dans la page (donc disponible hors connexion), et à droite le numéro, les km, le D+, l'orientation, le nombre de participants, la météo puis les communes traversées. Le champ 👥 permet de saisir l'effectif directement dans la vue. Un clic sur une carte ouvre la fiche détaillée du circuit ; ↩ Retour ramène à la vue, à la même place. En passant du calendrier à la vue, celle-ci s’ouvre sur la sortie qui était en haut de l’écran, et le bouton 📅 Aujourd’hui place la vue sur la prochaine sortie. Les boutons de tri et d’impression se trouvent juste sous la barre des boutons. La vue ne montre que les journées qui ont un circuit et respecte les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et le calendrier se réaffiche." },
-  { t: "Fiche circuit", d: "Cliquez sur une puce km (ou sur une carte de la vue) pour ouvrir la fiche : nom, communes traversées, et dans la barre du haut les boutons 🗺️ Tracé GPX (carte), 📍 Position, 🧭 Roadbook (tableau km/cap/altitude, imprimable), ⬇ Télécharger GPX, 📥 Importer un GPX et ↩ Retour. Le profil altimétrique est interactif : survolez, cliquez ou glissez (au doigt sur téléphone) pour lire la distance et l'altitude, le point bleu se place en même temps sur la carte. Quand plusieurs circuits sont affichés (sélection par le vent), un bouton par circuit permet de passer de l'un à l'autre." },
-  { t: "📅 Jours", d: "Filtre l'affichage sur les jours de la semaine cochés : le calendrier et la vue 👁️ ne gardent alors que ces journées. Le bouton ☑ Tout cocher / ☐ Tout décocher sélectionne ou désélectionne les 7 jours d'un seul clic ; ✅ OK applique le filtre, Annuler ferme la fenêtre sans rien changer. À la réouverture, les cases reflètent toujours le filtre réellement actif." },
-  { t: "🧭 Filtre « vent »", d: "Sélectionnez une direction de vent sur la rose : le programme retient les circuits dont la première moitié se fait face au vent et la deuxième sous le vent. Le bouton central active ou désactive le filtre. Le résultat s'applique au calendrier et à la vue 👁️." },
-  { t: "🔍 Recherche commune", d: "Cliquez sur le bouton 🔍 Commune : une fenêtre s'ouvre. Tapez le nom d'une commune (ex. Coulon, Chizé…) puis ✅ OK (ou la touche Entrée) pour afficher tous les circuits qui la traversent ; ✖ Annuler ferme la fenêtre. Si le nom n'est pas trouvé, un message d'anomalie le signale et la fenêtre reste ouverte pour corriger la saisie. La liste s'affiche sous la barre de boutons ; le bouton ↩ Calendrier complet (toujours visible) referme les résultats et revient au calendrier. Chaque résultat est cliquable pour ouvrir la fiche correspondante." },
-  { t: "📅 Aujourd'hui", d: "Dans le calendrier, amène au mois courant et se cale sur la ligne du jour. Dans la vue 👁️ Vue, place la prochaine sortie en haut de l'écran (ou la première de la saison si elle est terminée)." },
-  { t: "📥 Importer un GPX", d: "Sur la fiche d'un circuit (ou d'un jour sans circuit), importez un fichier GPX exporté de votre appli (Strava, Suunto, etc.) ou au format TCX/KML. Le tracé, les km, le profil, les communes traversées et le GPX téléchargeable sont remplacés par votre parcours réel. Les communes sont déduites des limites communales : dans l'ordre du parcours, et une même commune réapparaît si vous y repassez (aller-retour). L'orientation 🧭 est recalculée selon l'axe de la plus grande diagonale du parcours (du premier au second point le plus éloigné, dans le sens du tracé). ♻️ Tracé officiel restaure le GPX et l'orientation du club." },
+  { t: "🖼️ Les cartes (écran principal)", d: "La page s'ouvre directement sur les cartes : chaque circuit s'affiche avec son mini-tracé à gauche, sur un fond de carte identique pour tous et embarqué dans la page (donc disponible hors connexion), et à droite le numéro, les km, le D+, l'orientation, le nombre de participants, la météo puis les communes traversées. Le champ 👥 permet de saisir l'effectif directement. Un clic sur une carte ouvre la fiche détaillée ; ↩ Retour ramène à la même place. 📅 Aujourd'hui place la prochaine sortie en haut. Les cartes ne montrent que les journées qui ont un circuit et respectent les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et propose « Afficher toutes les sorties »." },
+  { t: "➕ Insérer un circuit", d: "Le bouton ➕ Insérer de la barre des cartes et le bouton ➕ Circuit d'une fiche ouvrent la même fenêtre : date, libellé, distance, communes, D+ et orientation, avec un fichier GPX / KML / TCX facultatif. Un tracé fourni remplit automatiquement la distance, le D+, l'orientation et les communes traversées. La sortie apparaît aussitôt dans les cartes, la recherche, le filtre vent et l'impression. La corbeille 🗑 (dans les cartes ou la fiche) retire uniquement les circuits ajoutés à la main : les sorties du programme Dimanche/Mardi restent protégées. Les ajouts sont mémorisés sur l'appareil ; ⬇ Sauvegarder JSON produit sorties_ajoutees_vscb.json à déposer sur GitHub, et ⬆ Charger JSON fusionne un fichier." },
+  { t: "🖨️ Tri et impression", d: "En haut des cartes, les boutons 📅 Date, 📏 km, ⛰️ D+ et 🧭 Orientation classent toutes les sorties de la saison (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier compacte : les mini-cartes disparaissent, chaque sortie tient sur une ligne (date, circuit, km, D+, orientation, météo, communes), dans l'ordre de tri choisi." },
+  { t: "Fiche circuit", d: "Cliquez sur une carte pour ouvrir la fiche : nom, communes traversées, et dans la barre du haut les boutons 🗺️ Tracé GPX (carte), 📍 Position, 🧭 Roadbook (tableau km/cap/altitude, imprimable), ⬇ Télécharger GPX, 📥 Importer un GPX, ➕ Circuit, 🗑 Retirer (sorties ajoutées) et ↩ Retour. Le profil altimétrique est interactif : survolez, cliquez ou glissez (au doigt sur téléphone) pour lire la distance et l'altitude, le point bleu se place en même temps sur la carte. Quand plusieurs circuits sont affichés (sélection par le vent), un bouton par circuit permet de passer de l'un à l'autre." },
+  { t: "📅 Jours", d: "Filtre l'affichage sur les jours de la semaine cochés : les cartes ne gardent alors que ces journées. Le bouton ☑ Tout cocher / ☐ Tout décocher sélectionne ou désélectionne les 7 jours d'un seul clic ; ✅ OK applique le filtre, Annuler ferme la fenêtre sans rien changer. À la réouverture, les cases reflètent toujours le filtre réellement actif." },
+  { t: "🧭 Filtre « vent »", d: "Sélectionnez une direction de vent sur la rose : le programme retient les circuits dont la première moitié se fait face au vent et la deuxième sous le vent. Le bouton central active ou désactive le filtre. Le résultat s'applique aux cartes." },
+  { t: "🔍 Recherche commune", d: "Cliquez sur le bouton 🔍 Commune : une fenêtre s'ouvre. Tapez le nom d'une commune (ex. Coulon, Chizé…) puis ✅ OK (ou la touche Entrée) pour afficher tous les circuits qui la traversent ; ✖ Annuler ferme la fenêtre. Si le nom n'est pas trouvé, un message d'anomalie le signale et la fenêtre reste ouverte pour corriger la saisie. Les résultats s'affichent à la place des cartes ; le bouton ↩ Toutes les sorties (toujours visible) les referme et revient aux cartes. Chaque résultat est cliquable pour ouvrir la fiche correspondante." },
+  { t: "📅 Aujourd'hui", d: "Place la prochaine sortie en haut de l'écran des cartes (ou la première de la saison si elle est terminée). Depuis les résultats de recherche, le bouton revient d'abord aux cartes." },
+  { t: "📥 Importer un GPX", d: "Sur la fiche d'un circuit (ou d'une sortie ajoutée), importez un fichier GPX exporté de votre appli (Strava, Suunto, etc.) ou au format TCX/KML. Le tracé, les km, le profil, les communes traversées et le GPX téléchargeable sont remplacés par votre parcours réel. Les communes sont déduites des limites communales : dans l'ordre du parcours, et une même commune réapparaît si vous y repassez (aller-retour). L'orientation 🧭 est recalculée selon l'axe de la plus grande diagonale du parcours (du premier au second point le plus éloigné, dans le sens du tracé). ♻️ Tracé officiel restaure le GPX et l'orientation du club." },
   { t: "💾 Mes parcours", d: "Liste tous les parcours GPX importés de cet appareil. Ceux publiés dans parcours_roules_vscb.json sur GitHub sont rechargés automatiquement à chaque démarrage (un import fait sur l'appareil reste prioritaire s'il est plus récent, un parcours retiré ne revient pas). Permet aussi de sauvegarder tous les imports dans ce fichier JSON et d'en recharger un (fusion). Chaque parcours peut être retiré individuellement." },
-  { t: "👥 Effectifs", d: "Saisissez le nombre de cyclistes présents à chaque sortie dans le petit champ placé à droite de chaque circuit (calendrier) ou dans la vue 👁️. Une valeur à 0 ou vide fait disparaître la sortie partout : calendrier, vue, panneau, export et fusion. Le panneau 👥 Effectifs ne liste que les sorties avec au moins 1 cycliste. Les données sont mémorisées sur l'appareil et peuvent être exportées dans effectifs_vscb.json, ou chargées depuis effectifs.json sur GitHub (mise à jour automatique au démarrage)." },
-  { t: "🌦️ Météo", d: "Chaque cellule affiche la météo prévue ou observée : icône, température à l'heure de départ (9 h le dimanche en hiver, 8 h 30 en été ; 13 h 30 le mardi en hiver, 14 h en été ; 9 h les autres jours) et vent (flèche = sens du vent, valeur en km/h). Survolez la ligne pour le détail (min/max, pluie, direction). Les données viennent de meteo.json sur GitHub ; si une date manque, la page interroge Open-Meteo (Beauvoir-sur-Niort) et conserve le résultat sur l'appareil." },
-  { t: "Hors-ligne", d: "Une fois les tracés téléchargés au moins une fois, une copie est conservée dans le navigateur (IndexedDB) : le calendrier, les circuits et la vue 👁️ fonctionnent sans connexion, le fond de carte de la vue étant embarqué dans la page. Une copie de secours des imports et effectifs peut aussi être exportée en JSON." }
+  { t: "👥 Effectifs", d: "Saisissez le nombre de cyclistes présents à chaque sortie dans le petit champ placé à droite de chaque circuit, sur les cartes. Une valeur à 0 ou vide fait disparaître la sortie partout : cartes, panneau, export et fusion. Le panneau 👥 Effectifs ne liste que les sorties avec au moins 1 cycliste. Les données sont mémorisées sur l'appareil et peuvent être exportées dans effectifs_vscb.json, ou chargées depuis effectifs.json sur GitHub (mise à jour automatique au démarrage)." },
+  { t: "🌦️ Météo", d: "Chaque carte affiche la météo prévue ou observée : icône, température à l'heure de départ (9 h le dimanche en hiver, 8 h 30 en été ; 13 h 30 le mardi en hiver, 14 h en été ; 9 h les autres jours) et vent (flèche = sens du vent, valeur en km/h). Survolez la ligne pour le détail (min/max, pluie, direction). Les données viennent de meteo.json sur GitHub ; si une date manque, la page interroge Open-Meteo (Beauvoir-sur-Niort) et conserve le résultat sur l'appareil." },
+  { t: "Hors-ligne", d: "Une fois les tracés téléchargés au moins une fois, une copie est conservée dans le navigateur (IndexedDB) : les cartes et les circuits fonctionnent sans connexion, le fond de carte étant embarqué dans la page. Une copie de secours des imports, effectifs et sorties ajoutées peut aussi être exportée en JSON." }
 ];
 function majHelpListe(){                    // remplit le panneau d'aide
   const ul = document.getElementById("helpListe"); if (!ul) return;
@@ -3031,14 +3060,12 @@ async function chargerGpx(){
     else cur = new Date(2026,9,1);
     renderMonth(); 
     gpxInit = true; 
-    // se caler sur la ligne du jour
-    const jour = grid.querySelector('.drow[data-iso="' + todayISO + '"]');
-    if (jour) demanderScroll(jour); 
+    demarrerVue();                        // la vue cartes est l'écran d'accueil
   }
   if (viewModeVue) renderVue();            // la vue Carte attendait peut-être la fin du chargement
   if (!n) {                              // aucun tracé (pas de connexion, aucune copie) : réessai possible
     if (ecran) ecran.style.display = "flex";
-    if (msg) msg.textContent = "⚠️ Tracés GPX indisponibles : pas de connexion et aucune copie locale.\nLe calendrier (dates, communes, recherche) reste utilisable — reconnectez-vous pour les tracés.";
+    if (msg) msg.textContent = "⚠️ Tracés GPX indisponibles : pas de connexion et aucune copie locale.\nLes cartes (dates, communes, recherche, fiches) restent utilisables — reconnectez-vous pour les tracés.";
     if (retry) retry.style.display = "";
   }
 }
@@ -3403,6 +3430,27 @@ function ouvrirVue(){
   else if (vueCarteCourante) window.scrollTo({ top: vueCarteCourante.y });   // retour d'une fiche : même position
   else window.scrollTo({ top: 0 });
 }
+// Écran d'accueil : la vue cartes, sans passer par le calendrier
+function demarrerVue(){
+  viewModeVue = true;
+  var vv = document.getElementById("vueView");
+  var cv = document.getElementById("calView");
+  var va = document.getElementById("vueActions");
+  if (cv) cv.style.display = "none";
+  if (vv) vv.style.display = "block";
+  if (va) va.style.display = "flex";
+  document.body.classList.add("vue-active");
+  try { history.replaceState({ vue: "vue" }, ""); } catch (e) {}
+  renderVue();
+  if (!viewModeVue) return;
+  var cible = null, cibleIso = null;
+  document.querySelectorAll("#vueView .vue-container").forEach(function(c){
+    var s = c.dataset.iso;
+    if (s >= todayISO && (cibleIso === null || s < cibleIso)) { cible = c; cibleIso = s; }
+  });
+  if (cible) defileSousBarre(cible); else window.scrollTo(0, 0);
+}
+
 function fermerVue(){
   viewModeVue = false;
   vueCarteCourante = null;
@@ -3427,10 +3475,6 @@ function fermerVue(){
       history.replaceState({ vue: vueOrigine === "rech" ? "rech" : "cal" }, "");
   } catch (e) {}
 }
-function toggleVue(){
-  if(viewModeVue) fermerVue(); else ouvrirVue();
-}
-
 // Ouvre la fiche détaillée d'un circuit depuis le mode Vue
 function ouvrirCircuitVue(iso, i){
   if(!iso) return;
@@ -3534,17 +3578,21 @@ function renderVue(){
     vv.innerHTML = '<div style="text-align:center;padding:40px;color:#64748b;">Chargement des circuits…</div>';
     return;
   }
-  if(!html){                                                 // rien à montrer : on prévient et on revient au calendrier
+  if(!html){                                 // rien à montrer : message dans la vue, avec retour aux filtres par défaut
     var motifs = [];
     if(nbJours < 7){
       var jn = [0,1,2,3,4,5,6].filter(function(j){ return joursSelectionnes.has(j); }).map(function(j){ return VUE_JOURS[j]; });
       motifs.push(jn.length ? "jours cochés : " + jn.join(", ") : "aucun jour coché");
     }
     if(ventSet) motifs.push("vent " + ventDir);
-    vv.innerHTML = "";
-    vueOrigine = "cal";                                    // le message annonce un retour au calendrier
-    fermerVue();
-    vueToast("Aucun circuit à afficher en mode Vue" + (motifs.length ? " — " + motifs.join(" · ") : "") + ". Retour au calendrier.");
+    vv.innerHTML = '<div class="vue-vide-msg"><p>Aucun circuit à afficher'
+      + (motifs.length ? " — " + motifs.join(" · ") : "") + '.</p>'
+      + '<button class="btn" id="vueTout" type="button">Afficher toutes les sorties</button></div>';
+    var vt = document.getElementById("vueTout");
+    if (vt) vt.onclick = function(){
+      joursSelectionnes = new Set([0,1,2,3,4,5,6]); ventOn = false; ventDir = null; ventSel = [];
+      majVent(); renderVue();
+    };
     return;
   }
   var triNote = triListe === "date" ? "" : (triSens === 1 ? "" : " décroissant");
