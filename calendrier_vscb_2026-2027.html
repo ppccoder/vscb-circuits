@@ -2597,7 +2597,7 @@ const VENT_FLECHE = { N:"↑", NE:"↗", E:"→", SE:"↘", S:"↓", SO:"↙", O
 const ventPanel = document.getElementById("ventPanel");
 const ventBtn = document.getElementById("ventBtn");
 let ventDir = null, ventOn = false;
-let ventSel = [];                          // dates retenues dans la liste du vent (max 5), affichées en pile
+let ventSel = [];                          // dates retenues dans la liste du vent (max 5) : seules celles-ci restent dans les cartes
 const ventCache = {};                     // caps moyens par moitié, calculés une fois par circuit
 const brgVent = (x, y) => { let a = Math.atan2(x, y) * 180 / Math.PI; return (a + 360) % 360; };
 function ventsMoitie(iso, c){
@@ -2653,7 +2653,7 @@ function majVent(){
   ctxt.textContent = ventOn ? "ON" : "OFF";
   flecheVent();
   ventBtn.classList.toggle("actif", ventOn);
-  ventBtn.textContent = ventOn && ventDir ? `🧭 Vent ${ventDir}` : "🧭 Vent";
+  ventBtn.textContent = ventOn && ventDir ? `🧭 Vent ${ventDir}` + (ventSel.length ? ` · ${ventSel.length}` : "") : "🧭 Vent";
   renderVentList();
 }
 function renderVentList(){
@@ -2663,11 +2663,12 @@ function renderVentList(){
   const liste = circuitsVent();
   const nRet = ventSel.length;
   etat.textContent = `Vent du ${ventDir} · ${liste.length} circuit${liste.length > 1 ? "s" : ""} dont la 1re moitié se fait face au vent`
-    + ` — ${nRet}/5 retenu${nRet > 1 ? "s" : ""} : cliquez pour retenir ou ôter.`;
+    + ` — ${nRet}/5 retenu${nRet > 1 ? "s" : ""} : cliquez pour retenir ou ôter.`
+    + (nRet ? " Les cartes ne gardent que les circuits retenus." : " Sans sélection, toutes les cartes correspondantes s'affichent.");
   res.innerHTML = liste.map(({ ev, c, b1, b2 }) => {
     const sel = ventSel.includes(ev.date);
     return `<div class="res${sel ? " selv" : ""}" data-iso="${ev.date}"
-        title="${sel ? "Ôter ce jour de la sélection (les fiches s'effacent en arrière-plan)" : "Ajouter ce jour à la sélection (les fiches s'ajoutent en arrière-plan, max 5)"}">
+        title="${sel ? "Ôter ce circuit de la sélection (la carte correspondante disparaît)" : "Retenir ce circuit : les cartes ne garderont que la sélection (max 5)"}">
        <div class="rd">${nomCircuit(c)} · ${c.km} km${c.reversed ? " (à l'envers)" : ""}${sel ? ` <span class="selbadge">✓ retenu</span>` : ""}</div>
        <div class="rc rvh">${ev.weekday} ${frDate(ev.date)} — 1re moitié ${VENT_FLECHE[dir8(b1)]} ${dir8(b1)} · 2e moitié ${VENT_FLECHE[dir8(b2)]} ${dir8(b2)}</div>
      </div>`;
@@ -2681,7 +2682,7 @@ function renderVentList(){
       return;
     } else ventSel.push(iso);
     majVent();                                             // rafraîchit la liste (badge ✓, compteur)
-    ouvrirSelVent();                                       // met la pile de fiches à jour en arrière-plan
+    if (viewModeVue) renderVue();                          // les cartes ne gardent que la sélection
   });
 }
 // ---- Vue « Sélection Vent » : les jours retenus (max 5) affichés en pile de fiches, ----
@@ -2730,7 +2731,6 @@ function ouvrirSelVent(sansHisto){
     ventSel = [];                                       // tout clic sur la rose annule la sélection précédente
     ventDir = p.dataset.dir; ventOn = true;
     majVent();
-    ouvrirSelVent();                                    // pile à jour (refermée si la sélection est vide)
     if (viewModeVue) renderVue();                       // le filtre vent s'applique aux cartes
   });
   document.getElementById("roseCentre").onclick = () => { ventOn = !ventOn; majVent(); if (!ventOn) ventPanel.style.display = "none";
@@ -2738,14 +2738,12 @@ function ouvrirSelVent(sansHisto){
   };
 })();
 ventBtn.onclick = () => {
-  if (ventPanel.style.display !== "flex") {              // ouverture du panneau : on repart d'une liste vierge
-    ventSel = [];                                        // sélections précédentes désactivées
+  if (ventPanel.style.display !== "flex") {              // ouverture du panneau : la sélection en cours reste
     // caler la rose sur le vent du jour si aucune direction n'a encore été choisie
     if (!ventDir && METEO[todayISO] && typeof METEO[todayISO].d === "number") {
       ventDir = dir8(METEO[todayISO].d);                 // direction d'où vient le vent (N, NE, E…)
     }
-    ouvrirSelVent();                                     // construit la rose (et referme la pile de fiches)
-    majVent();                                           // surbrillance sur la pale du vent du jour
+    majVent();                                           // construit la rose et surligne le vent du jour
   }
   ventPanel.style.display = ventPanel.style.display === "flex" ? "none" : "flex";
   ariaOuvre(ventBtn, ventPanel.style.display === "flex");
@@ -2933,7 +2931,7 @@ const helpItems = [
   { t: "🖨️ Tri et impression", d: "En haut des cartes, les boutons 📅 Date, 📏 km, ⛰️ D+ et 🧭 Orientation classent toutes les sorties de la saison (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier compacte : les mini-cartes disparaissent, chaque sortie tient sur une ligne (date, circuit, km, D+, orientation, météo, communes), dans l'ordre de tri choisi." },
   { t: "Fiche circuit", d: "Cliquez sur une carte pour ouvrir la fiche : nom, communes traversées, et dans la barre du haut les boutons 🗺️ Tracé GPX (carte), 📍 Position, 🧭 Roadbook (tableau km/cap/altitude, imprimable), ⬇ Télécharger GPX, 📥 Importer un GPX, ➕ Circuit, 🗑 Retirer (sorties ajoutées) et ↩ Retour. Le profil altimétrique est interactif : survolez, cliquez ou glissez (au doigt sur téléphone) pour lire la distance et l'altitude, le point bleu se place en même temps sur la carte. Quand plusieurs circuits sont affichés (sélection par le vent), un bouton par circuit permet de passer de l'un à l'autre." },
   { t: "📅 Jours", d: "Filtre l'affichage sur les jours de la semaine cochés : les cartes ne gardent alors que ces journées. Le bouton ☑ Tout cocher / ☐ Tout décocher sélectionne ou désélectionne les 7 jours d'un seul clic ; ✅ OK applique le filtre, Annuler ferme la fenêtre sans rien changer. À la réouverture, les cases reflètent toujours le filtre réellement actif." },
-  { t: "🧭 Filtre « vent »", d: "Sélectionnez une direction de vent sur la rose : le programme retient les circuits dont la première moitié se fait face au vent et la deuxième sous le vent. Le bouton central active ou désactive le filtre. Le résultat s'applique aux cartes." },
+  { t: "🧭 Filtre « vent »", d: "Sélectionnez une direction de vent sur la rose : le programme retient les circuits dont la première moitié se fait face au vent et la deuxième sous le vent, et les cartes n'affichent que ceux-là. Dans la liste, cliquez un circuit pour le retenir (max 5) : les cartes ne gardent alors que les circuits retenus, un second clic les ôte. Sans sélection, toutes les correspondances s'affichent. Le bouton central active ou désactive le filtre ; le nombre retenu apparaît sur le bouton 🧭." },
   { t: "🔍 Recherche commune", d: "Cliquez sur le bouton 🔍 Commune : une fenêtre s'ouvre. Tapez le nom d'une commune (ex. Coulon, Chizé…) puis ✅ OK (ou la touche Entrée) pour afficher tous les circuits qui la traversent ; ✖ Annuler ferme la fenêtre. Si le nom n'est pas trouvé, un message d'anomalie le signale et la fenêtre reste ouverte pour corriger la saisie. Les résultats s'affichent à la place des cartes ; le bouton ↩ Toutes les sorties (toujours visible) les referme et revient aux cartes. Chaque résultat est cliquable pour ouvrir la fiche correspondante." },
   { t: "📅 Aujourd'hui", d: "Place la prochaine sortie en haut de l'écran des cartes (ou la première de la saison si elle est terminée). Depuis les résultats de recherche, le bouton revient d'abord aux cartes." },
   { t: "📥 Importer un GPX", d: "Sur la fiche d'un circuit (ou d'une sortie ajoutée), importez un fichier GPX exporté de votre appli (Strava, Suunto, etc.) ou au format TCX/KML. Le tracé, les km, le profil, les communes traversées et le GPX téléchargeable sont remplacés par votre parcours réel. Les communes sont déduites des limites communales : dans l'ordre du parcours, et une même commune réapparaît si vous y repassez (aller-retour). L'orientation 🧭 est recalculée selon l'axe de la plus grande diagonale du parcours (du premier au second point le plus éloigné, dans le sens du tracé). ♻️ Tracé officiel restaure le GPX et l'orientation du club." },
@@ -3500,7 +3498,10 @@ function renderVue(){
   var ventSet = null;
   if(ventOn && ventDir){
     ventSet = {};
-    circuitsVent().forEach(function(x){ ventSet[tk(x.ev.date, x.c)] = 1; });
+    circuitsVent().forEach(function(x){
+      if(ventSel.length && ventSel.indexOf(x.ev.date) < 0) return;   // sélection : seuls les jours retenus
+      ventSet[tk(x.ev.date, x.c)] = 1;
+    });
   }
 
   // journées à afficher : le planning officiel + les parcours roulés importés sur d'autres dates

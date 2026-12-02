@@ -623,6 +623,20 @@ secours)                                 (propriétés du script)       (Content
      Il reste masqué dans la fiche circuit et le roadbook, comme les autres boutons de la barre.
    • Vérifié : bouton visible au démarrage, panneau + sauvegarde/chargement ouverts, fiche →
      retour aux cartes avec le bouton toujours présent, zéro erreur console ; zip 2 746 Ko.
+   → v117 (02/12) : la sélection du panneau Vent filtre les cartes.
+   • Demande : lors de la sélection des circuits selon le vent, seuls ceux retenus doivent
+     apparaître dans la vue cartes.
+   • Choisir une direction affiche déjà uniquement les circuits compatibles ; désormais, cliquer
+     un circuit dans la liste le « retient » (max 5) et les cartes ne gardent que les jours retenus,
+     en croisant avec les circuits compatibles au vent. Un second clic l'ôte ; sans sélection,
+     toutes les correspondances restent affichées.
+   • Le panneau ne vide plus la sélection à sa réouverture ; le bouton 🧭 Vent N affiche le nombre
+     de jours retenus (ex. « Vent N · 2 »). Le clic dans la liste ne bascule plus vers l'ancienne
+     pile de fiches : les cartes se mettent à jour derrière le panneau.
+   • Aide « 🧭 Filtre vent » réécrite.
+   • Vérifié : vent N 158→83, sélection d'un jour 83→2 cartes (2 circuits du même jour), sélection
+     conservée après fermeture/réouverture du panneau et retour de fiche, désélection 2→83, OFF
+     →158, aucune ouverture de la pile, zéro erreur console ; zip 2 746 Ko.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
