@@ -615,6 +615,14 @@ secours)                                 (propriétés du script)       (Content
    • Même convention que les lignes météo du calendrier (flèche = sens du vent, 16 directions).
    • Vérifié : carte du 06/12 « 🌡️ 2° · 15 km/h de ENE », flèche rotate(250deg) pour un vent de 70°,
      aucune erreur console ; zip 2 746 Ko.
+   → v116 (02/12) : bouton 👥 Effectifs rétabli sur l'écran des cartes.
+   • Depuis la v114, le bouton était masqué avec le calendrier (ancienne règle : visible seulement
+     quand #calView était affiché) : impossible d'ouvrir le panneau et de sauvegarder les effectifs.
+   • La règle conditionnelle est supprimée : 👥 Effectifs reste dans la barre sur les cartes et
+     dans les résultats ; il ouvre toujours la liste, ⬇ Sauvegarder JSON et ⬆ Charger JSON.
+     Il reste masqué dans la fiche circuit et le roadbook, comme les autres boutons de la barre.
+   • Vérifié : bouton visible au démarrage, panneau + sauvegarde/chargement ouverts, fiche →
+     retour aux cartes avec le bouton toujours présent, zéro erreur console ; zip 2 746 Ko.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

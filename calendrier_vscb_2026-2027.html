@@ -3178,18 +3178,8 @@ async function chargerMeteo(){
 }
 chargerMeteo();
 
-// 👥 Effectifs : bouton réservé à l'écran du calendrier (masqué sur les autres pages :
-// recherche de commune, vue cartes, tracé d'un circuit, roadbook)
-const effBtn = document.getElementById("effBtn");
-function majVueEff(){
-  const cal = document.getElementById("calView");
-  effBtn.style.display = (cal && cal.style.display !== "none") ? "" : "none";
-}
-new MutationObserver(majVueEff).observe(document.getElementById("calView"), {
-  attributes: true, attributeFilter: ["style"]
-});
-majVueEff();
-
+// 👥 Effectifs : le bouton reste visible sur l'écran des cartes (saisie, sauvegarde
+// et chargement JSON) ; il est masqué par le CSS dans la fiche circuit et le roadbook.
 // flèche ‹ du téléphone/navigateur : revient à l'écran précédent du programme ;
 // au niveau du calendrier (base), ‹ quitte normalement le site
 history.scrollRestoration = "manual";
