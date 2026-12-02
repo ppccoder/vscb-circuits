@@ -608,6 +608,13 @@ secours)                                 (propriétés du script)       (Content
      Chizé → 66 résultats → fiche → retour résultats → cartes, ajout ➕ Insérer visible dans les
      cartes avec la barre conservée, impression (en-tête, mini-cartes masquées), zéro erreur
      console ; zip 2 746 Ko.
+   → v115 (02/12) : direction du vent visible sur les cartes.
+   • Demande : en mode cartes, la direction du vent n'apparaissait pas (seuls température et vitesse).
+   • Chaque carte affiche désormais, sur la ligne météo, une flèche orientée (sens où va le vent)
+     suivie de « 15 km/h de ENE » ; l'info-bulle précise « Vent 15 km/h venant du ENE ».
+   • Même convention que les lignes météo du calendrier (flèche = sens du vent, 16 directions).
+   • Vérifié : carte du 06/12 « 🌡️ 2° · 15 km/h de ENE », flèche rotate(250deg) pour un vent de 70°,
+     aucune erreur console ; zip 2 746 Ko.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

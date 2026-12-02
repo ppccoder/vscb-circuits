@@ -339,7 +339,11 @@
   #vueView .vue-ori{font-size:1rem;font-weight:600;color:#1e3a8a}
   #vueView .vue-eff{font-size:1rem;color:#1e3a8a}
   #vueView .vue-sep{border-top:1px solid #e2e8f0;margin:12px 0}
-  #vueView .vue-meteo{display:flex;align-items:center;gap:8px;font-size:.9rem;color:#475569}
+  #vueView .vue-meteo{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.9rem;color:#475569}
+  #vueView .vue-vent{display:inline-flex;align-items:center;gap:5px}
+  #vueView .vue-wfl{display:inline-flex;align-items:center;justify-content:center;width:1.15rem;height:1.15rem;
+    border-radius:50%;background:#fff;border:1px solid rgba(234,88,12,.45);color:#c2410c;flex:0 0 auto}
+  #vueView .vue-wfl svg{display:block}
   #vueView .vue-communes{display:flex;flex-wrap:wrap;gap:6px}
   #vueView .vue-commune{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:3px 10px;font-size:.8rem;color:#334155}
   #vueView .vue-triinfo{margin:0 0 10px;padding:7px 12px;border-radius:9px;background:rgba(14,165,233,.12);
@@ -441,6 +445,7 @@
   html.sombre #vueView .vue-date{color:#94a3b8}
   html.sombre #vueView .vue-sep{border-top-color:#26334c}
   html.sombre #vueView .vue-meteo{color:#cbd5e1}
+  html.sombre #vueView .vue-wfl{background:#0f172a;border-color:rgba(251,146,60,.55);color:#fdba74}
   html.sombre #vueView .vue-commune{background:#1e293b;border-color:#334155;color:#cbd5e1}
   html.sombre #vueView .vue-cred{background:rgba(15,23,42,.75);color:#cbd5e1}
   html.sombre .drow.today,html.sombre .cell.today{outline-color:#fb923c}
@@ -3563,7 +3568,20 @@ function renderVue(){
     html += '<label class="vue-eff-box" title="Nombre de cyclistes présents à cette sortie">👥 <input type="number" min="0" class="eff" data-key="' + escX(key) + '" value="' + nb + '" aria-label="Nombre de cyclistes présents à cette sortie"></label>';
     html += '</div>';
     html += '<div class="vue-sep"></div>';
-    html += '<div class="vue-meteo">' + (METEO[day.date] ? '🌡️ ' + METEO[day.date].t + '° · ' + METEO[day.date].w + ' km/h' : 'Météo : —') + '</div>';
+    var wm = METEO[day.date];
+    var meteoHtml = 'Météo : —';
+    if (wm){
+      meteoHtml = '🌡️ ' + wm.t + '° · ';
+      if (typeof wm.d === "number"){
+        meteoHtml += '<span class="vue-vent" title="Vent ' + wm.w + ' km/h venant du ' + card16(wm.d) + '">'
+          + '<span class="vue-wfl" style="transform:rotate(' + (((wm.d + 180) % 360)) + 'deg)">'
+          + '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 1.2 V10.8 M1.9 5.2 L6 1.2 L10.1 5.2" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          + '</span>' + wm.w + ' km/h de ' + card16(wm.d) + '</span>';
+      } else {
+        meteoHtml += wm.w + ' km/h';
+      }
+    }
+    html += '<div class="vue-meteo">' + meteoHtml + '</div>';
     html += '<div class="vue-communes">';
     var stops = c.stops || c.route.split(" – ");
     stops.forEach(function(s){
