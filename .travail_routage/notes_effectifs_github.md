@@ -680,6 +680,18 @@ secours)                                 (propriétés du script)       (Content
       −1–76 m, orientation SSE → NNO, stats 2026-12-01 = 57,3 km / 317 m / 9 participants
       (avec effectif), zéro erreur console ; zip 2 747 326 octets, HTML md5
       585fcc3082720fee7730e5cc81230efb.
+    → v120 (03/12) : MISE À NIVEAU DU FICHIER D'AIDE (📖 Aide).
+    • Demande : actualiser l'aide compte tenu des dernières évolutions.
+    • « 🖼️ Les cartes » précise que les cartes sont désormais l'écran unique (plus de
+      calendrier séparé). « Fiche circuit » ajoute le bouton ♻️ Tracé officiel (après un
+      import). « 📊 Stats » détaille : un exercice = un circuit avec au moins un participant,
+      une sortie sans participant n'est pas comptée, période A (année civile) sélectionnée
+      par défaut, distance et D+ d'après les tracés GPX, calendrier adapté à la période.
+      « 🌦️ Météo » décrit la direction du vent affichée sur chaque carte (flèche orientée,
+      vitesse et provenance, ex. « 15 km/h de ENE », 16 directions) et l'info-bulle.
+    • Date du panneau passée au 03/12/2026. Toujours 16 rubriques.
+    • Vérifié : panneau ouvert, 16 rubriques, contenus Météo/Stats conformes, zéro erreur
+      console ; zip 2 747 485 octets, HTML md5 903e3c33ca4addc0fc59279e140764e0.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
