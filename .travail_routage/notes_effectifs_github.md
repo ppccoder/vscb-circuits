@@ -637,6 +637,35 @@ secours)                                 (propriétés du script)       (Content
    • Vérifié : vent N 158→83, sélection d'un jour 83→2 cartes (2 circuits du même jour), sélection
      conservée après fermeture/réouverture du panneau et retour de fiche, désélection 2→83, OFF
      →158, aucune ouverture de la pile, zéro erreur console ; zip 2 746 Ko.
+    → v118 (03/12) : page 📊 Statistiques inspirée du récapitulatif Suunto.
+    • Demande : un bandeau S / M / A / 30 J, un calendrier avec un point rouge sur les jours
+      d'activité, puis le nombre d'exercices, la distance et le gain d'élévation. Pas de flèches
+      ◀ ▶ : un clic sur la période suffit. Règles validées : un exercice = un circuit ; A = année
+      civile ; statistiques calculées sur les effectifs saisis.
+    • Bouton 📊 Stats dans la barre (visible sur les cartes et les résultats, masqué dans la fiche
+      circuit et le roadbook). La page affiche : S = semaine en cours (lundi→dimanche), M = mois
+      en cours, A = année civile, 30 J = 30 derniers jours (aujourd'hui inclus).
+    • Calendrier adapté à la période : semaine, mois, année entière (12 mini-mois) ou 30 jours.
+      Point rouge sur chaque journée avec au moins un exercice ; sa taille suit le nombre de
+      participants. Aujourd'hui est encadré en orange. Chaque point a une info-bulle et un libellé
+      accessible (ex. « mardi 1 décembre 2026 : 1 exercice, 9 participants »).
+    • Synthèse : exercices, journées actives, distance totale et moyenne par exercice, D+ total et
+      moyen, participants total et moyen. Tableau « Détail des exercices » : date, circuit,
+      distance, D+, participants. Distances et D+ viennent des tracés GPX (TRACKS), avec repli sur
+      le km du circuit.
+    • 🖨️ Imprimer / PDF n'imprime que la page de statistiques (en-tête, période, calendrier, KPI et
+      tableau), en clair même en mode sombre ; les boutons et le sélecteur de période sont masqués.
+      Mode sombre pris en charge. L'aide compte 16 rubriques (nouvelle rubrique « 📊 Stats »).
+    • Intégration : le retour navigateur ‹ ramène aux cartes ; ↩ Toutes les sorties aussi. Une
+      recherche ou le filtre 🧭 Vent quitte les statistiques. Les totaux se rafraîchissent après
+      une saisie d'effectif ou le chargement des parcours roulés/effectifs publiés.
+    • Vérifié : 2026 → 4 exercices, 262,5 km, 1 731 m, 18 participants (4 journées) ; M décembre
+      sans effectif → 0 + message d'aide ; S semaine du 30/11 au 06/12 → 0 ; 30 J → 4 points ;
+      ajout d'un effectif de test le 01/12 → 1 exercice/66,1 km/435 m/9 participants puis retrait ;
+      modification d'effectif 18→19→18 en direct ; fermeture et retour navigateur → 158 cartes ;
+      recherche Coulon puis retour → 158 cartes ; vent → cartes + panneau ; impression testée en
+      PDF (2 pages, uniquement les stats, totaux 262,5 km/1 731 m/18) ; mode sombre ; zéro erreur
+      console ; zip 2 751 847 octets, HTML md5 317788245348d776077ebf7a61668768.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

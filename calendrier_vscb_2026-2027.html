@@ -155,7 +155,7 @@
   @keyframes pospulse{0%,100%{opacity:1}50%{opacity:.3}}
   .plabel{font-size:.7rem;color:var(--muted)}
   /* Vue circuit plein écran (façon vue cartes) : barre dédiée + fiche intégrée à la page */
-  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn{display:none}
+  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #statsBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn{display:none}
   #circHead{display:none;max-width:960px;margin:2px auto 10px}
   #circHead h2{margin:0 0 2px;font-size:1.15rem}
   #circHead .date-sub{color:var(--muted);font-size:.85rem}
@@ -166,7 +166,7 @@
   #circActions{display:none;gap:6px;flex-wrap:wrap;align-items:center}
   #circActions .csel:first-child{margin-left:8px}
   /* Vue roadbook intégrée (façon vue circuit) : barre dédiée + contenu imprimable dans la page */
-  .toolbar.mode-rb #searchBtn, .toolbar.mode-rb #todayBtn, .toolbar.mode-rb #ventBtn, .toolbar.mode-rb #circActions, .toolbar.mode-rb #parcBtn, .toolbar.mode-rb #helpBtn, .toolbar.mode-rb #effBtn{display:none}
+  .toolbar.mode-rb #searchBtn, .toolbar.mode-rb #todayBtn, .toolbar.mode-rb #ventBtn, .toolbar.mode-rb #circActions, .toolbar.mode-rb #parcBtn, .toolbar.mode-rb #helpBtn, .toolbar.mode-rb #effBtn, .toolbar.mode-rb #statsBtn{display:none}
   #rbActions{display:none;gap:10px}
   #rbView{display:none;max-width:210mm;margin:6px auto 24px;background:#fff;border:1px solid #e3e8ee;border-radius:10px;padding:16px 18px;box-shadow:0 4px 16px rgba(20,30,45,.10)}
   @media print{#rbView{display:block !important;max-width:none;border:none;box-shadow:none;margin:0;padding:0}}
@@ -219,11 +219,81 @@
   #ventRes{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
   #ventPanel h3, #ventPanel .note, .rose, #ventEtat{flex-shrink:0}
   #ventRes .rvh{font-size:.78rem;color:var(--muted);margin-top:2px}
+  /* ---- Statistiques (bouton 📊 Stats) ---- */
+  #statsView{display:none;max-width:1080px;margin:0 auto;padding:2px 0 44px}
+  .st-banner{background:linear-gradient(135deg,rgba(30,58,138,.96),rgba(14,165,233,.86));color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 6px 18px -8px rgba(30,58,138,.55);margin-bottom:12px}
+  .st-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .st-banner h2{margin:0;font-size:1.2rem;letter-spacing:.2px}
+  .st-banner .st-sub{font-size:.8rem;opacity:.9;margin-top:2px}
+  .st-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .st-actions .btn{background:rgba(255,255,255,.94);border-color:#fff;color:#1e3a8a}
+  .st-actions .btn:hover{background:#fff;border-color:#fff;color:#0e4a8a}
+  .st-periods{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .st-per{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);color:#fff;min-width:52px;padding:6px 12px;border-radius:9px;font-weight:700;letter-spacing:.3px}
+  .st-per:hover{background:rgba(255,255,255,.28);border-color:#fff;color:#fff}
+  .st-per.actif{background:#fff;border-color:#fff;color:#1e3a8a;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  #statsBtn.actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+  .st-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 12px}
+  .st-kpi{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(20,30,45,.06);display:flex;flex-direction:column;gap:2px}
+  .st-kpi .st-v{font-size:1.35rem;font-weight:800;line-height:1.1;color:#1e3a8a}
+  .st-kpi .st-l{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#64748b}
+  .st-kpi .st-s{font-size:.74rem;color:#64748b}
+  .st-kpi.k-km .st-v{color:#0ea5e9}
+  .st-kpi.k-d .st-v{color:#ea580c}
+  .st-kpi.k-p .st-v{color:#c0392b}
+  .st-panel{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(20,30,45,.06);margin-bottom:12px}
+  .st-panel h3{margin:0 0 8px;font-size:.95rem;color:#1e3a8a}
+  .st-panel .st-note{font-size:.76rem;color:#64748b;margin:-4px 0 9px}
+  .st-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .st-cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+  .st-cal-dow span{text-align:center;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#94a3b8}
+  .st-cell{position:relative;min-height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:600;color:#334155;background:rgba(241,245,249,.7)}
+  .st-cell.st-empty{background:transparent}
+  .st-cell.st-out{color:#cbd5e1;background:transparent;font-weight:500}
+  .st-cell.st-today{outline:2px solid #ea580c;outline-offset:-2px}
+  .st-cell.st-has{background:rgba(14,165,233,.10);color:#0c4a6e}
+  .st-dot{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);background:#dc2626;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+  .st-cal-big .st-cell{min-height:46px;font-size:.95rem}
+  .st-cal-big .st-dot{bottom:6px}
+  .st-week{max-width:540px;margin:0 auto}
+  .st-week .st-cell{min-height:56px;font-size:.98rem}
+  .st-week .st-dot{bottom:8px}
+  .st-year{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .st-month{background:rgba(241,245,249,.55);border:1px solid rgba(226,232,240,.9);border-radius:10px;padding:8px}
+  .st-month .st-mname{font-size:.82rem;font-weight:800;color:#1e3a8a;text-transform:capitalize;margin:0 0 5px}
+  .st-month .st-cell{min-height:25px;font-size:.72rem;border-radius:6px}
+  .st-month .st-dot{bottom:2px}
+  .st-table{width:100%;border-collapse:collapse;font-size:.84rem}
+  .st-table th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.35px;color:#64748b;border-bottom:2px solid #e2e8f0;padding:5px 6px;white-space:nowrap}
+  .st-table td{border-bottom:1px solid #eef2f6;padding:6px;vertical-align:top}
+  .st-table tr:last-child td{border-bottom:none}
+  .st-table .st-date{white-space:nowrap;font-weight:600;color:#334155}
+  .st-table .st-date small{display:block;font-weight:500;color:#94a3b8}
+  .st-table .st-lab{font-weight:700;color:#c2410c}
+  .st-table .st-r{text-align:right;white-space:nowrap}
+  .st-empty-msg{padding:10px 4px;color:#64748b;font-size:.85rem;line-height:1.5}
+  html.sombre #statsView .st-kpi,html.sombre #statsView .st-panel{background:#141d2f;border-color:rgba(148,163,184,.2)}
+  html.sombre #statsView .st-kpi .st-v{color:#bfdbfe}
+  html.sombre #statsView .st-kpi.k-km .st-v{color:#7dd3fc}
+  html.sombre #statsView .st-kpi.k-d .st-v{color:#fdba74}
+  html.sombre #statsView .st-kpi.k-p .st-v{color:#fca5a5}
+  html.sombre #statsView .st-kpi .st-l,html.sombre #statsView .st-kpi .st-s,
+  html.sombre #statsView .st-panel .st-note,html.sombre #statsView .st-cal-dow span,
+  html.sombre #statsView .st-table th,html.sombre #statsView .st-empty-msg{color:#94a3b8}
+  html.sombre #statsView .st-panel h3,html.sombre #statsView .st-month .st-mname{color:#bfdbfe}
+  html.sombre #statsView .st-cell{background:rgba(30,41,59,.7);color:#e2e8f0}
+  html.sombre #statsView .st-cell.st-has{background:rgba(14,165,233,.18);color:#bae6fd}
+  html.sombre #statsView .st-cell.st-empty,html.sombre #statsView .st-cell.st-out{background:transparent;color:#64748b}
+  html.sombre #statsView .st-month{background:rgba(15,23,42,.55);border-color:#26334c}
+  html.sombre #statsView .st-table td{border-bottom-color:#26334c}
+  html.sombre #statsView .st-table .st-date{color:#e2e8f0}
+  html.sombre #statsView .st-table .st-date small{color:#94a3b8}
+  html.sombre #statsView .st-actions .btn{background:#172238;border-color:#60a5fa;color:#dbeafe}
   /* Impression : la vue cartes devient une liste compacte, sans les mini-cartes */
   #vueView .vue-print{display:none}
   @media print{
     body{background:#fff;font-size:11pt}
-    header, #topbar, #vueActions, #calView, #results, #circView, #circHead, #stats, .overlay,
+    header, #topbar, #vueActions, #calView, #results, #circView, #circHead, #stats, #statsView, .overlay,
     #ventPanel, #parcPanel, #effPanel, #helpPanel, #rechPanel{display:none !important}
     body.vue-active #vueView{display:block !important;max-width:none;margin:0;padding:0}
     body.vue-active #vueView .vue-print{display:block;margin:0 0 8px;font-size:13pt;font-weight:700;
@@ -247,6 +317,33 @@
     html.sombre body.vue-active #vueView .vue-ori,html.sombre body.vue-active #vueView .vue-meteo,
     html.sombre body.vue-active #vueView .vue-commune,html.sombre body.vue-active #vueView .vue-print{
       background:#fff !important;color:#111 !important;border-color:#999 !important}
+    /* Statistiques : seule la page de stats s'imprime, en clair */
+    body.stats-active #statsView{display:block !important;max-width:none;margin:0;padding:0}
+    body.stats-active #vueView,body.stats-active #calView,body.stats-active #results{display:none !important}
+    body.stats-active #statsView .st-no-print{display:none !important}
+    body.stats-active #statsView .st-banner{background:#fff !important;color:#111 !important;border:0;
+      border-bottom:2px solid #ea580c;border-radius:0;box-shadow:none;padding:0 0 6px;margin:0 0 9px}
+    body.stats-active #statsView .st-banner h2{color:#111 !important}
+    body.stats-active #statsView .st-kpi,body.stats-active #statsView .st-panel{background:#fff !important;
+      border:1px solid #bbb;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+    body.stats-active #statsView .st-kpi .st-v,
+    body.stats-active #statsView .st-kpi .st-l,
+    body.stats-active #statsView .st-kpi .st-s,
+    body.stats-active #statsView .st-panel h3,
+    body.stats-active #statsView .st-panel .st-note,
+    body.stats-active #statsView .st-cell,
+    body.stats-active #statsView .st-table td,
+    body.stats-active #statsView .st-table th,
+    body.stats-active #statsView .st-empty-msg{color:#111 !important}
+    body.stats-active #statsView .st-cell{background:#fff !important;border:1px solid #ddd}
+    body.stats-active #statsView .st-cell.st-has{background:#f3f4f6 !important}
+    body.stats-active #statsView .st-cell.st-empty,
+    body.stats-active #statsView .st-cell.st-out{background:#fff !important;border-color:transparent}
+    body.stats-active #statsView .st-year{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    body.stats-active #statsView .st-month{background:#fff !important;border:1px solid #ddd}
+    body.stats-active #statsView .st-dot{background:#c00 !important;box-shadow:none;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body.stats-active #statsView .st-table{font-size:9pt}
   }
   /* Résultats de recherche */
   #results{display:none;padding-top:8px}
@@ -397,7 +494,7 @@
   html.sombre .topbar .toolbar::-webkit-scrollbar-thumb{background:#3b82f6}
   html.sombre .btn,html.sombre .mapbtn{background:#172238;border-color:#3b82f6;color:#dbeafe}
   html.sombre .btn:hover,html.sombre .mapbtn:hover{background:#1e3a8a;border-color:#60a5fa;color:#fff}
-  html.sombre .btn.chiptri.seltri,html.sombre #vueBtn.actif,html.sombre #ventBtn.actif{background:#2563eb;border-color:#60a5fa;color:#fff}
+  html.sombre .btn.chiptri.seltri,html.sombre #vueBtn.actif,html.sombre #ventBtn.actif,html.sombre #statsBtn.actif{background:#2563eb;border-color:#60a5fa;color:#fff}
   html.sombre .drow,html.sombre .cell,html.sombre .res,html.sombre .cir,
   html.sombre .trackinfo,html.sombre .profilbox,html.sombre .modal,html.sombre .modal-content,
   html.sombre #rbView,html.sombre .stop,html.sombre .effRow,html.sombre .parcRow{
@@ -548,6 +645,7 @@
     <button class="btn" id="todayBtn" title="Aller à la prochaine sortie">📅 Aujourd'hui</button>
     <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">💾 Mes parcours</button>
     <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">👥 Effectifs</button>
+    <button class="btn" id="statsBtn" title="Statistiques des sorties : exercices, distance, dénivelé, participants" aria-pressed="false">📊 Stats</button>
     <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-haspopup="dialog" aria-expanded="false">📖 Aide</button>
     <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">📅 Jours</button>
     <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
@@ -578,6 +676,27 @@
   <div id="circHead"></div>
   <div id="circView"></div>
   <div id="vueView"></div>
+  <div id="statsView" aria-label="Statistiques des sorties">
+    <div class="st-banner">
+      <div class="st-top">
+        <div>
+          <h2>📊 Statistiques des sorties</h2>
+          <div class="st-sub" id="stSub"></div>
+        </div>
+        <div class="st-actions st-no-print">
+          <button class="btn" id="stPrint" title="Imprimer ou enregistrer la page en PDF">🖨️ Imprimer / PDF</button>
+          <button class="btn" id="stBack" title="Revenir aux sorties">↩ Toutes les sorties</button>
+        </div>
+      </div>
+      <div class="st-periods st-no-print" role="group" aria-label="Période des statistiques">
+        <button class="btn st-per" data-p="S" title="Semaine en cours" aria-pressed="false">S</button>
+        <button class="btn st-per" data-p="M" title="Mois en cours" aria-pressed="false">M</button>
+        <button class="btn st-per" data-p="A" title="Année civile en cours" aria-pressed="false">A</button>
+        <button class="btn st-per" data-p="30" title="30 derniers jours" aria-pressed="false">30 J</button>
+      </div>
+    </div>
+    <div id="stBody"></div>
+  </div>
   <div id="rbView"></div>
   <div id="ventPanel" role="dialog" aria-modal="true" aria-label="Filtre circuits selon le vent">
     <button class="vfermer" id="ventClose" title="Fermer">✕</button>
@@ -1152,6 +1271,10 @@ function pousserVue(s){ history.pushState(s, ""); }
 function restaurerVue(s){
   // fermer proprement tout ce qui est ouvert, puis rouvrir la vue cible
   document.body.classList.remove("vue-active");
+  document.body.classList.remove("stats-active");
+  const sv0 = document.getElementById("statsView"); if (sv0) sv0.style.display = "none";
+  const sb0 = document.getElementById("statsBtn"); if (sb0) { sb0.classList.remove("actif"); sb0.setAttribute("aria-pressed", "false"); }
+  statsOpen = false;
   ventPanel.style.display = "none";
   if (rechPanel) rechPanel.style.display = "none";      // fenêtre de recherche de commune
   calView.style.display = "none";
@@ -1187,6 +1310,8 @@ function restaurerVue(s){
     document.getElementById("searchHint").style.display = "flex";
     document.getElementById("stats").textContent = "";
     window.scrollTo({ top: 0 });
+  } else if (s && s.vue === "stats") {
+    ouvrirStats(true);
   } else if (VUE_SEULE) {                           // écran d'accueil unique : les cartes
     ouvrirVue();
   } else {                                          // calendrier (base)
@@ -1886,6 +2011,7 @@ function restaurerImports(){             // au chargement de la page : ré-appli
   }
   try { localStorage.setItem("vscb_gpx_roule", JSON.stringify(IMPORTS)); } catch (e) {}
   if (typeof viewModeVue !== "undefined" && viewModeVue) renderVue();   // parcours roulés arrivés après l'ouverture de la vue
+  if (statsOpen) renderStats();             // statistiques ouvertes pendant le chargement des parcours
 }
 
 function annuleImport(iso, i){           // ♻️ : retour au GPX officiel du club (ou retrait complet du parcours roulé sans officiel)
@@ -2464,6 +2590,7 @@ document.getElementById("circView").addEventListener("click", e => {
 });
 
 document.getElementById("todayBtn").onclick = () => {
+  if (statsOpen) fermerStats();                // quitter les statistiques pour rejoindre la prochaine sortie
   if (!viewModeVue && VUE_SEULE) {             // depuis les résultats : retour aux cartes
     resultsBox.style.display = "none"; resultsBox.innerHTML = "";
     document.getElementById("searchHint").style.display = "none";
@@ -2524,6 +2651,7 @@ rechInput.addEventListener("keydown", e => {
 
 function runSearch(q){
   q = (q || "").trim();
+  if (statsOpen) fermerStats();                 // une recherche quitte la page Statistiques
   const sh = document.getElementById("searchHint");
   if (!q) { resultsBox.style.display = "none"; resultsBox.innerHTML = ""; sh.style.display = "none";
     if (VUE_SEULE) {
@@ -2738,6 +2866,7 @@ function ouvrirSelVent(sansHisto){
   };
 })();
 ventBtn.onclick = () => {
+  if (statsOpen) fermerStats();                          // le filtre vent s'applique aux cartes
   if (ventPanel.style.display !== "flex") {              // ouverture du panneau : la sélection en cours reste
     // caler la rose sur le vent du jour si aucune direction n'a encore été choisie
     if (!ventDir && METEO[todayISO] && typeof METEO[todayISO].d === "number") {
@@ -2881,6 +3010,7 @@ function majEffListe(){                    // reconstruit la liste des effectifs
     if (v >= 1) EFFETIFS[key] = v;
     else delete EFFETIFS[key];             // 0 ou vide : la sortie n'est plus comptée
     try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
+    if (statsOpen) renderStats();           // la page Statistiques reste à jour
     if (v < 1) majEffListe();               // la ligne disparaît de la liste
   });
 }
@@ -2937,6 +3067,7 @@ const helpItems = [
   { t: "📥 Importer un GPX", d: "Sur la fiche d'un circuit (ou d'une sortie ajoutée), importez un fichier GPX exporté de votre appli (Strava, Suunto, etc.) ou au format TCX/KML. Le tracé, les km, le profil, les communes traversées et le GPX téléchargeable sont remplacés par votre parcours réel. Les communes sont déduites des limites communales : dans l'ordre du parcours, et une même commune réapparaît si vous y repassez (aller-retour). L'orientation 🧭 est recalculée selon l'axe de la plus grande diagonale du parcours (du premier au second point le plus éloigné, dans le sens du tracé). ♻️ Tracé officiel restaure le GPX et l'orientation du club." },
   { t: "💾 Mes parcours", d: "Liste tous les parcours GPX importés de cet appareil. Ceux publiés dans parcours_roules_vscb.json sur GitHub sont rechargés automatiquement à chaque démarrage (un import fait sur l'appareil reste prioritaire s'il est plus récent, un parcours retiré ne revient pas). Permet aussi de sauvegarder tous les imports dans ce fichier JSON et d'en recharger un (fusion). Chaque parcours peut être retiré individuellement." },
   { t: "👥 Effectifs", d: "Saisissez le nombre de cyclistes présents à chaque sortie dans le petit champ placé à droite de chaque circuit, sur les cartes. Une valeur à 0 ou vide fait disparaître la sortie partout : cartes, panneau, export et fusion. Le panneau 👥 Effectifs ne liste que les sorties avec au moins 1 cycliste. Les données sont mémorisées sur l'appareil et peuvent être exportées dans effectifs_vscb.json, ou chargées depuis effectifs.json sur GitHub (mise à jour automatique au démarrage)." },
+  { t: "📊 Stats", d: "Ouvre la page des statistiques calculées à partir des effectifs saisis. Les boutons S, M, A et 30 J choisissent la période (semaine en cours, mois en cours, année civile, 30 derniers jours) ; il n'y a pas de flèches, un clic sur la période suffit. La page affiche le nombre d'exercices (un circuit avec au moins un participant), la distance, le D+, les participants, un calendrier avec un point rouge sur chaque journée active et le détail de chaque exercice. 🖨️ Imprimer / PDF imprime uniquement ce récapitulatif." },
   { t: "🌦️ Météo", d: "Chaque carte affiche la météo prévue ou observée : icône, température à l'heure de départ (9 h le dimanche en hiver, 8 h 30 en été ; 13 h 30 le mardi en hiver, 14 h en été ; 9 h les autres jours) et vent (flèche = sens du vent, valeur en km/h). Survolez la ligne pour le détail (min/max, pluie, direction). Les données viennent de meteo.json sur GitHub ; si une date manque, la page interroge Open-Meteo (Beauvoir-sur-Niort) et conserve le résultat sur l'appareil." },
   { t: "Hors-ligne", d: "Une fois les tracés téléchargés au moins une fois, une copie est conservée dans le navigateur (IndexedDB) : les cartes et les circuits fonctionnent sans connexion, le fond de carte étant embarqué dans la page. Une copie de secours des imports, effectifs et sorties ajoutées peut aussi être exportée en JSON." }
 ];
@@ -3094,6 +3225,7 @@ async function chargerEffectifs(){
     try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
     renderMonth();                        // les effectifs du jour s'affichent dans les cellules
   }
+  if (statsOpen) renderStats();           // si la page Statistiques est ouverte pendant le chargement
 }
 chargerEffectifs();
 
@@ -3396,6 +3528,7 @@ function defileVue(iso, cle){
 }
 
 function ouvrirVue(){
+  if (statsOpen) fermerStats();                 // on quitte la page Statistiques avant d'ouvrir les cartes
   viewModeVue = true;
   var vv = document.getElementById("vueView");
   var cv = document.getElementById("calView");
@@ -3425,6 +3558,7 @@ function ouvrirVue(){
 }
 // Écran d'accueil : la vue cartes, sans passer par le calendrier
 function demarrerVue(){
+  if (statsOpen) return;                        // les statistiques ont été ouvertes pendant le chargement
   viewModeVue = true;
   var vv = document.getElementById("vueView");
   var cv = document.getElementById("calView");
@@ -3623,6 +3757,7 @@ function renderVue(){
       if(v >= 1) EFFETIFS[k] = v;
       else { delete EFFETIFS[k]; this.value = ""; }
       try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
+      if (statsOpen) renderStats();         // la page Statistiques reste à jour
       var p = document.getElementById("effPanel");
       if(p && p.style.display === "flex") majEffListe();
     });
@@ -3656,6 +3791,233 @@ function renderVue(){
 
 var vueViewEl0 = document.getElementById("vueView");
 if(vueViewEl0) vueViewEl0.style.setProperty("--fond-carte", 'url("' + VUE_FOND_IMG + '")');
+
+/* ===================== Statistiques ===================== */
+var statsOpen = false;
+var statsPeriode = "A";                    // S = semaine, M = mois, A = année civile, 30 = 30 derniers jours
+var ST_JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+
+function stISO(d){ return d.toLocaleDateString("sv-SE"); }
+function stDecale(iso, n){ var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return stISO(d); }
+function stDebutSemaine(iso){ var d = new Date(iso + "T12:00:00"); return stDecale(iso, -((d.getDay() + 6) % 7)); }   // lundi
+function stFinMois(iso){ var d = new Date(iso + "T12:00:00"); return stISO(new Date(d.getFullYear(), d.getMonth() + 1, 0)); }
+function stDateCourt(iso){ var p = iso.split("-"); return Number(p[2]) + " " + MOIS[Number(p[1]) - 1]; }
+function stNum(n, d){
+  n = Number(n); if (!isFinite(n)) n = 0;
+  return n.toLocaleString("fr-FR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+}
+function stRange(p){
+  var t = todayISO;
+  if (p === "S"){ var s = stDebutSemaine(t); return { start: s, end: stDecale(s, 6) }; }
+  if (p === "M"){ var debut = t.slice(0, 7) + "-01"; return { start: debut, end: stFinMois(debut) }; }
+  if (p === "A"){ var y = t.slice(0, 4); return { start: y + "-01-01", end: y + "-12-31" }; }
+  return { start: stDecale(t, -29), end: t };                 // 30 derniers jours, aujourd'hui inclus
+}
+function stRangeLabel(p, r){
+  if (p === "S"){
+    var a = stDateCourt(r.start);
+    if (r.start.slice(0, 4) !== r.end.slice(0, 4)) a += " " + r.start.slice(0, 4);
+    return "Semaine du " + a + " au " + frDate(r.end);
+  }
+  if (p === "M"){
+    var m = Number(r.start.slice(5, 7)) - 1;
+    return MOIS[m].charAt(0).toUpperCase() + MOIS[m].slice(1) + " " + r.start.slice(0, 4);
+  }
+  if (p === "A") return "Année civile " + r.start.slice(0, 4);
+  var a2 = stDateCourt(r.start);
+  if (r.start.slice(0, 4) !== r.end.slice(0, 4)) a2 += " " + r.start.slice(0, 4);
+  return "30 derniers jours · " + a2 + " – " + frDate(r.end);
+}
+function stDateLong(iso){
+  var d = new Date(iso + "T12:00:00");
+  return ST_JOURS[d.getDay()] + " " + frDate(iso);
+}
+function stCollecte(p){
+  var r = stRange(p), parDate = {}, liste = [], tot = { exos: 0, km: 0, asc: 0, part: 0 };
+  Object.keys(EFFETIFS).forEach(function(k){
+    var n = Number(EFFETIFS[k]);
+    if (!(n > 0)) return;
+    var h = k.indexOf("#"); if (h < 0) return;
+    var iso = k.slice(0, h), label = k.slice(h + 1);
+    if (iso < r.start || iso > r.end) return;
+    var day = byISO[iso] || null, c = null;
+    if (day && day.circuits){
+      for (var i = 0; i < day.circuits.length; i++)
+        if (String(day.circuits[i].label) === label) { c = day.circuits[i]; break; }
+    }
+    var t = (c && TRACKS[tk(iso, c)]) || TRACKS[k] || {};
+    var km = (t.km != null) ? Number(t.km) : (c && c.km != null ? Number(c.km) : 0);
+    var asc = (t.asc != null) ? Number(t.asc) : 0;
+    var it = { iso: iso, label: label, n: n, km: km, asc: asc, c: c, day: day };
+    liste.push(it);
+    (parDate[iso] || (parDate[iso] = [])).push(it);
+    tot.exos++; tot.km += km; tot.asc += asc; tot.part += n;
+  });
+  liste.sort(function(a, b){
+    return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : (a.label < b.label ? -1 : a.label > b.label ? 1 : 0);
+  });
+  var points = {};
+  Object.keys(parDate).forEach(function(iso){
+    var part = 0;
+    parDate[iso].forEach(function(x){ part += x.n; });
+    points[iso] = { part: part, exos: parDate[iso].length };
+  });
+  return { range: r, parDate: parDate, liste: liste, tot: tot, jours: Object.keys(parDate).length, points: points };
+}
+function stDotTaille(part){
+  var n = Math.round(Math.log(part + 1) / Math.LN2);          // 1 participant → 7 px, 8 → 9 px, 12 → 10 px…
+  return Math.max(6, Math.min(12, 6 + n));
+}
+function stCalHTML(start, end, opt){
+  opt = opt || {};
+  var points = opt.points || {}, mode = opt.mode || "muted";
+  var first = stDebutSemaine(start);
+  var fin = new Date(end + "T12:00:00");
+  var last = stDecale(end, 6 - ((fin.getDay() + 6) % 7));      // dimanche de la dernière semaine
+  var html = '<div class="st-cal-dow"><span>lun</span><span>mar</span><span>mer</span><span>jeu</span><span>ven</span><span>sam</span><span>dim</span></div><div class="st-cal-grid">';
+  for (var d = first; d <= last; d = stDecale(d, 1)){
+    var dedans = d >= start && d <= end;
+    if (!dedans && mode === "blank"){
+      html += '<div class="st-cell st-empty" aria-hidden="true"></div>';
+      continue;
+    }
+    var cls = "st-cell" + (dedans ? "" : " st-out") + (d === todayISO ? " st-today" : "");
+    var pt = dedans ? points[d] : null;
+    if (pt) cls += " st-has";
+    var aria = "";
+    if (pt) aria = ' role="img" aria-label="' + escX(stDateLong(d) + " : " + pt.exos + " exercice" + (pt.exos > 1 ? "s" : "") + ", " + pt.part + " participant" + (pt.part > 1 ? "s" : "")) + '"';
+    html += '<div class="' + cls + '"' + aria + '><span class="st-daynum">' + Number(d.slice(8, 10)) + '</span>';
+    if (pt){
+      var sz = stDotTaille(pt.part);
+      html += '<span class="st-dot" style="width:' + sz + 'px;height:' + sz + 'px" title="' + escX(pt.exos + " exercice" + (pt.exos > 1 ? "s" : "") + " · " + pt.part + " participant" + (pt.part > 1 ? "s" : "")) + '"></span>';
+    }
+    html += '</div>';
+  }
+  return html + '</div>';
+}
+function stYearHTML(points){
+  var y = todayISO.slice(0, 4), html = '<div class="st-year">';
+  for (var m = 1; m <= 12; m++){
+    var mm = (m < 10 ? "0" : "") + m;
+    var debut = y + "-" + mm + "-01";
+    html += '<div class="st-month"><div class="st-mname">' + MOIS[m - 1] + '</div>'
+      + stCalHTML(debut, stFinMois(debut), { points: points, mode: "blank" }) + '</div>';
+  }
+  return html + '</div>';
+}
+function renderStats(){
+  if (!statsOpen) return;
+  var sv = document.getElementById("statsView");
+  if (!sv) return;
+  var p = statsPeriode, d = stCollecte(p), tot = d.tot;
+  var kmMoy = tot.exos ? tot.km / tot.exos : 0;
+  var ascMoy = tot.exos ? tot.asc / tot.exos : 0;
+  var partMoy = tot.exos ? tot.part / tot.exos : 0;
+
+  sv.querySelectorAll(".st-per").forEach(function(b){
+    var on = b.dataset.p === p;
+    b.classList.toggle("actif", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var sub = document.getElementById("stSub");
+  if (sub) sub.textContent = stRangeLabel(p, d.range);
+
+  var cal;
+  if (p === "A") cal = stYearHTML(d.points);
+  else if (p === "S") cal = '<div class="st-cal st-week">' + stCalHTML(d.range.start, d.range.end, { points: d.points, mode: "muted" }) + '</div>';
+  else cal = '<div class="st-cal st-cal-big">' + stCalHTML(d.range.start, d.range.end, { points: d.points, mode: p === "30" ? "muted" : "blank" }) + '</div>';
+
+  var kpis = '<div class="st-kpis">'
+    + '<div class="st-kpi"><span class="st-v">' + tot.exos + '</span><span class="st-l">Exercices</span>'
+    + '<span class="st-s">' + d.jours + ' journée' + (d.jours > 1 ? 's' : '') + ' active' + (d.jours > 1 ? 's' : '') + '</span></div>'
+    + '<div class="st-kpi k-km"><span class="st-v">' + stNum(tot.km, 1) + ' km</span><span class="st-l">Distance</span>'
+    + '<span class="st-s">' + stNum(kmMoy, 1) + ' km / exercice</span></div>'
+    + '<div class="st-kpi k-d"><span class="st-v">' + stNum(tot.asc, 0) + ' m</span><span class="st-l">Dénivelé (D+)</span>'
+    + '<span class="st-s">' + stNum(ascMoy, 0) + ' m / exercice</span></div>'
+    + '<div class="st-kpi k-p"><span class="st-v">' + tot.part + '</span><span class="st-l">Participants</span>'
+    + '<span class="st-s">' + stNum(partMoy, 1) + ' / exercice</span></div>'
+    + '</div>';
+
+  var table;
+  if (!d.liste.length){
+    table = '<div class="st-panel"><h3>Détail des exercices</h3>'
+      + '<p class="st-empty-msg">Aucun effectif saisi sur cette période. Utilisez 👥 Effectifs pour renseigner le nombre de cyclistes présents : les statistiques se mettront à jour automatiquement.</p></div>';
+  } else {
+    var rows = d.liste.map(function(it){
+      var nom = it.c && it.c.roule ? "Parcours roulé" : "Circuit " + escX(String(it.label));
+      var wd = it.day ? it.day.weekday : ST_JOURS[new Date(it.iso + "T12:00:00").getDay()];
+      return '<tr><td class="st-date">' + frDate(it.iso) + '<small>' + wd + '</small></td>'
+        + '<td><span class="st-lab">' + nom + '</span></td>'
+        + '<td class="st-r">' + stNum(it.km, 1) + ' km</td>'
+        + '<td class="st-r">' + stNum(it.asc, 0) + ' m</td>'
+        + '<td class="st-r">' + it.n + '</td></tr>';
+    }).join("");
+    table = '<div class="st-panel"><h3>Détail des exercices</h3>'
+      + '<table class="st-table"><thead><tr><th>Date</th><th>Circuit</th><th class="st-r">Distance</th><th class="st-r">D+</th><th class="st-r">Participants</th></tr></thead>'
+      + '<tbody>' + rows + '</tbody></table></div>';
+  }
+
+  var legende = '<p class="st-note">Un point rouge signale une journée avec au moins un exercice saisi ; sa taille suit le nombre de participants.</p>';
+  document.getElementById("stBody").innerHTML = kpis
+    + '<div class="st-panel"><h3>Calendrier des activités</h3>' + legende + cal + '</div>'
+    + table;
+}
+function ouvrirStats(depuisHisto){
+  statsOpen = true;
+  viewModeVue = false;
+  var sv = document.getElementById("statsView");
+  var vv = document.getElementById("vueView");
+  var cv = document.getElementById("calView");
+  var va = document.getElementById("vueActions");
+  var res = document.getElementById("results");
+  var hint = document.getElementById("searchHint");
+  if (cv) cv.style.display = "none";
+  if (vv) vv.style.display = "none";
+  if (va) va.style.display = "none";
+  if (res) res.style.display = "none";
+  if (hint) hint.style.display = "none";
+  if (sv) sv.style.display = "block";
+  document.body.classList.remove("vue-active");
+  document.body.classList.add("stats-active");
+  var btn = document.getElementById("statsBtn");
+  if (btn){ btn.classList.add("actif"); btn.setAttribute("aria-pressed", "true"); }
+  renderStats();
+  if (!depuisHisto){
+    try { if (!history.state || history.state.vue !== "stats") history.pushState({ vue: "stats" }, ""); } catch (e) {}
+  }
+  window.scrollTo({ top: 0 });
+}
+function fermerStats(){
+  if (!statsOpen) return;
+  statsOpen = false;
+  var sv = document.getElementById("statsView");
+  var vv = document.getElementById("vueView");
+  var cv = document.getElementById("calView");
+  var va = document.getElementById("vueActions");
+  if (sv) sv.style.display = "none";
+  if (cv) cv.style.display = "none";
+  if (vv) vv.style.display = "block";
+  if (va) va.style.display = "flex";
+  document.body.classList.remove("stats-active");
+  document.body.classList.add("vue-active");
+  var btn = document.getElementById("statsBtn");
+  if (btn){ btn.classList.remove("actif"); btn.setAttribute("aria-pressed", "false"); }
+  viewModeVue = true;
+  renderVue();
+  try { if (history.state && history.state.vue === "stats") history.replaceState({ vue: "vue" }, ""); } catch (e) {}
+  window.scrollTo({ top: 0 });
+}
+(function brancherStats(){
+  var btn = document.getElementById("statsBtn");
+  if (btn) btn.onclick = function(){ if (statsOpen) fermerStats(); else ouvrirStats(false); };
+  var back = document.getElementById("stBack");
+  if (back) back.onclick = fermerStats;
+  var pr = document.getElementById("stPrint");
+  if (pr) pr.onclick = function(){ window.print(); };
+  document.querySelectorAll("#statsView .st-per").forEach(function(b){
+    b.onclick = function(){ statsPeriode = b.dataset.p; renderStats(); };
+  });
+})();
 </script>
 </body>
 </html>
