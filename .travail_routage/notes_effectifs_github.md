@@ -666,6 +666,20 @@ secours)                                 (propriétés du script)       (Content
       recherche Coulon puis retour → 158 cartes ; vent → cartes + panneau ; impression testée en
       PDF (2 pages, uniquement les stats, totaux 262,5 km/1 731 m/18) ; mode sombre ; zéro erreur
       console ; zip 2 751 847 octets, HTML md5 317788245348d776077ebf7a61668768.
+    → v119 (03/12) : REMPLACEMENT GPX CIRCUIT 9.2 DU 1/12/2026 — le fichier
+      suuntoapp-Cycling-2026-12-01T12-36-45Z.gpx (57,3 km, D+ 317 m, 529 pts) remplace
+      le tracé officiel du circuit 9.2 du mardi 1/12/2026 (66,1 km, D+ 435 m) dans
+      circuits_gpx.json et TRACKS (km 66,1 → 57,3, D+ 435 → 317, min 3 → −1,
+      max 78 → 76, orientation SE → NO remplacée par SSE → NNO). Le tracé roulé
+      passe par Frontenay / Amuré / Sansais / Magné (et non par Coulon / la Garette).
+      Communes traversées recalculées par limites communales : Beauvoir –
+      La Foye-Monjault – Vallans – Epannes – Frontenay – Amuré – Sansais – Magné –
+      Frontenay – St Symphorien – Aiffres – Fors – Marigny – Beauvoir (14 passages).
+      DATA (km 63 → 57, stops, geo, route) mise à jour en conséquence.
+      Vérifié : 529 trkpt + 14 wpt dans le GPX téléchargé, analyse 57,3 km / 317 m /
+      −1–76 m, orientation SSE → NNO, stats 2026-12-01 = 57,3 km / 317 m / 9 participants
+      (avec effectif), zéro erreur console ; zip 2 747 326 octets, HTML md5
+      585fcc3082720fee7730e5cc81230efb.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
