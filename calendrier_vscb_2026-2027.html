@@ -204,8 +204,30 @@
   .helpItem b{color:var(--accent-ink)}
   /* Écran de chargement des tracés (circuits_gpx.json) */
   #gpxLoading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:fixed;z-index:1300;inset:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);white-space:pre-line;text-align:center;padding:20px}
-  #gpxLoading .spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(234,88,12,.25);border-top-color:var(--accent);animation:tourne 1s linear infinite}
-  @keyframes tourne{to{transform:rotate(360deg)}}
+  /* Animation d'accueil : le logo VSCB tourne dans un tourbillon, puis est aspiré */
+  #gpxLoading .vortex{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  #gpxLoading .vortex-logo{position:relative;z-index:2;height:84px;width:auto;max-width:154px;background:#fff;border-radius:10px;padding:5px 8px;box-shadow:0 8px 24px rgba(30,58,138,.25),0 0 0 1px rgba(30,58,138,.08);animation:vortexFlotte 2.8s ease-in-out infinite}
+  #gpxLoading .vortex-ring{position:absolute;border-radius:50%;border:3px solid transparent;pointer-events:none}
+  #gpxLoading .vortex-ring.r1{inset:0;border-top-color:var(--accent);border-right-color:rgba(14,165,233,.55);animation:vortexTourne 1.5s linear infinite}
+  #gpxLoading .vortex-ring.r2{inset:16px;border-top-color:#0ea5e9;border-left-color:rgba(234,88,12,.5);animation:vortexTourne 2.1s linear infinite reverse}
+  #gpxLoading .vortex-ring.r3{inset:32px;border-top-color:rgba(30,58,138,.75);border-bottom-color:rgba(234,88,12,.45);animation:vortexTourne 2.8s linear infinite}
+  #gpxLoading .vortex-halo{position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle,rgba(14,165,233,.16),rgba(234,88,12,.08) 55%,transparent 72%);filter:blur(6px);animation:vortexPulse 2.4s ease-in-out infinite}
+  @keyframes vortexTourne{to{transform:rotate(360deg)}}
+  @keyframes vortexFlotte{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.05)}}
+  @keyframes vortexPulse{0%,100%{opacity:.55;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
+  /* Sortie : le logo est aspiré dans le tourbillon, les anneaux se dissipent */
+  #gpxLoading.sortie{animation:vortexVoileSortie .65s ease forwards}
+  #gpxLoading.sortie .vortex-logo{animation:vortexAspire .65s cubic-bezier(.55,0,.9,.45) forwards}
+  #gpxLoading.sortie .vortex-ring{animation:vortexAnneauSortie .65s ease-out forwards}
+  #gpxLoading.sortie .vortex-halo{animation:vortexHaloSortie .65s ease-out forwards}
+  @keyframes vortexAspire{0%{transform:rotate(0) scale(1);opacity:1;filter:blur(0)}65%{transform:rotate(540deg) scale(.55);opacity:.85;filter:blur(.5px)}100%{transform:rotate(900deg) scale(0);opacity:0;filter:blur(4px)}}
+  @keyframes vortexAnneauSortie{to{transform:scale(1.7) rotate(220deg);opacity:0}}
+  @keyframes vortexHaloSortie{to{transform:scale(2.2);opacity:0}}
+  @keyframes vortexVoileSortie{to{opacity:0;visibility:hidden}}
+  @media (prefers-reduced-motion: reduce){
+    #gpxLoading .vortex-logo,#gpxLoading .vortex-ring,#gpxLoading .vortex-halo{animation:none}
+    #gpxLoading.sortie,#gpxLoading.sortie .vortex-logo,#gpxLoading.sortie .vortex-ring,#gpxLoading.sortie .vortex-halo{animation:none}
+  }
   #gpxLoading .gmsg{font-size:.95rem;color:#33404a;max-width:340px}
   #gpxLoading .btn{min-width:150px}
   .rose{display:block;width:190px;height:190px;margin:0 auto}
@@ -751,7 +773,13 @@
   </div>
 
   <div id="gpxLoading" role="dialog" aria-label="Chargement des tracés">
-    <div class="spin" aria-hidden="true"></div>
+    <div class="vortex" aria-hidden="true">
+      <div class="vortex-halo"></div>
+      <div class="vortex-ring r1"></div>
+      <div class="vortex-ring r2"></div>
+      <div class="vortex-ring r3"></div>
+      <img class="vortex-logo" id="vortexLogo" alt="">
+    </div>
     <div class="gmsg" id="gpxMsg" role="status" aria-live="polite">Téléchargement des tracés…</div>
     <button class="btn" id="gpxRetry" style="display:none" title="Nouvel essai de connexion">🔄 Réessayer</button>
   </div>
@@ -823,6 +851,12 @@ function evDe(iso){                      // entrée calendrier de la date (cré�
 const grid = document.getElementById("grid");
 const overlay = document.getElementById("overlay");
 const resultsBox = document.getElementById("results");
+// Animation d'accueil : on réutilise le logo VSCB de l'en-tête (image inchangée)
+(function(){
+  const v = document.getElementById("vortexLogo");
+  const l = document.querySelector("header .logo");
+  if (v && l && l.src) v.src = l.src;
+})();
 let cur = new Date(2026, 9, 1); // octobre 2026
 const VUE_SEULE = true;          // la vue cartes est l'écran unique : plus de calendrier visible
 
@@ -3157,6 +3191,25 @@ function idbEcrit(db, cle, val){
   try { db.transaction("traces", "readwrite").objectStore("traces").put(val, cle); } catch (e) {}
 }
 let gpxInit = false;                     // interface déjà construite (un seul passage)
+let introDebut = Date.now();             // début de l'animation d'accueil (durée minimale)
+let voileSortie = false;                 // évite de lancer deux fois l'animation de sortie
+function fermerVoile(){                  // termine l'animation d'accueil et révèle les cartes
+  const ecran = document.getElementById("gpxLoading");
+  if (!ecran || voileSortie || ecran.style.display === "none") return;
+  voileSortie = true;
+  let reduit = false;
+  try { reduit = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+  if (reduit) { ecran.style.display = "none"; voileSortie = false; return; }
+  const reste = Math.max(0, 800 - (Date.now() - introDebut));
+  setTimeout(function(){
+    ecran.classList.add("sortie");
+    setTimeout(function(){
+      ecran.style.display = "none";
+      ecran.classList.remove("sortie");
+      voileSortie = false;
+    }, 680);
+  }, reste);
+}
 function appliqueGpx(data){              // remplit TRACKS[..].pts + FULLPTS depuis le JSON
   if (!data) return 0;
   let n = 0;
@@ -3195,10 +3248,10 @@ async function chargerGpx(){
     gpxInit = true; 
     demarrerVue();                        // la vue cartes est l'écran d'accueil
   }
-  if (n && ecran) ecran.style.display = "none";   // le voile reste affiché jusqu'aux cartes prêtes (évite tout aperçu de la liste)
+  if (n && ecran) fermerVoile();           // l'animation d'accueil s'achève et révèle les cartes
   if (viewModeVue) renderVue();            // la vue Carte attendait peut-être la fin du chargement
   if (!n) {                              // aucun tracé (pas de connexion, aucune copie) : réessai possible
-    if (ecran) ecran.style.display = "flex";
+    if (ecran) { ecran.classList.remove("sortie"); ecran.style.display = "flex"; }
     if (msg) msg.textContent = "⚠️ Tracés GPX indisponibles : pas de connexion et aucune copie locale.\nLes cartes (dates, communes, recherche, fiches) restent utilisables — reconnectez-vous pour les tracés.";
     if (retry) retry.style.display = "";
   }

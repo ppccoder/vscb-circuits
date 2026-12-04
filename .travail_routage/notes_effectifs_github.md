@@ -715,6 +715,25 @@ secours)                                 (propriétés du script)       (Content
       masquées ; au retrait du voile, cartes déjà affichées (156) et liste toujours masquée ;
       aucun aperçu de la liste, zéro erreur console ; zip 2 747 623 octets, HTML md5
       3c8e18e2d57b4bdec65361537a5dce56.
+    → v123 (04/12) : ANIMATION D'ACCUEIL — LE LOGO VSCB DANS UN TOURBILLON.
+    • Demande : avant l'affichage des cartes, une petite animation avec le logo VSCB
+      qui s'enroule dans un tourbillon.
+    • L'écran de chargement (#gpxLoading) devient cette animation : le logo VSCB de
+      l'en-tête (image réutilisée à l'identique, jamais modifiée) est posé sur une
+      pastille blanche au centre de trois anneaux colorés (orange, cyan, bleu) qui
+      tournent en sens alternés, avec un halo pulsé. Pendant le chargement, le logo
+      flotte et pivote doucement.
+    • Quand les cartes sont prêtes, le logo est aspiré : rotation rapide (900°),
+      réduction à zéro et flou, les anneaux se dilatent et se dissipent, puis le voile
+      s'efface en 0,65 s et révèle les cartes. Durée minimale de 0,8 s pour que
+      l'animation reste visible même sur un chargement rapide.
+    • Respect de « animations réduites » : sans mouvement, le voile est simplement
+      retiré dès les cartes prêtes. Le voile reste affiché en cas d'erreur de
+      chargement, avec le bouton Réessayer.
+    • Vérifié : logo identique à celui de l'en-tête, 3 anneaux, classe .sortie ajoutée
+      puis retirée, voile masqué après les cartes (156), aucun aperçu de la liste,
+      zéro erreur console ; rendu contrôlé dans le navigateur (logo + tourbillon) ;
+      zip 2 748 918 octets, HTML md5 fab738f17ce574e207a8206b39a4d35f.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
