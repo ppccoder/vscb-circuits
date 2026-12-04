@@ -780,6 +780,24 @@ secours)                                 (propriétés du script)       (Content
       nowrap, 6 boutons sur une seule ligne, débordement horizontal actif
       (576 px de contenu pour 336 px visibles), barre sur 2 lignes ; aucune erreur ;
       zip 2 749 257 octets, HTML md5 0f0e0476281eb2c8270f4779a7df8e05.
+    → v127 (04/12) : LES STATISTIQUES SUIVENT LE FILTRE « JOURS ».
+    • Demande : les statistiques doivent tenir compte des jours sélectionnés avec 📅 Jours ;
+      par exemple, si seul mardi est coché, les stats doivent se limiter aux mardis avec
+      participants.
+    • Correctif : stCollecte() écarte désormais toute sortie dont le jour de la semaine
+      n'est pas dans joursSelectionnes, en plus du filtre de période et de l'effectif > 0.
+      Les totaux (exercices, km, D+, participants), les moyennes, les journées actives,
+      le calendrier (points rouges) et le tableau de détail suivent donc le filtre.
+    • Le sous-titre indique les jours pris en compte (« Année civile 2026 · jours : mardi »),
+      et une note le rappelle dans le calendrier. Si aucun jour n'est coché, la page
+      l'indique clairement. Modifier 📅 Jours pendant que les stats sont ouvertes les
+      recalcule immédiatement.
+    • Aide mise à jour (rubriques « 📅 Jours » et « 📊 Stats »).
+    • Vérifié dans le navigateur avec 5 effectifs connus (3 mardis, 2 samedis) :
+      tous les jours → 5 exercices, 319,8 km, 2 048 m, 27 participants ;
+      mardi seul → 3 exercices, 190,5 km, 1 199 m, 19 participants et 3 points rouges
+      (17/11, 24/11, 01/12) ; aucun jour → 0 et message explicite ; aucune erreur ;
+      zip 2 749 555 octets, HTML md5 97fbbcbf7e51cca0bf0076818aa6332e.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

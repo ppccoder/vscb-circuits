@@ -3123,14 +3123,14 @@ const helpItems = [
   { t: "➕ Insérer un circuit", d: "Le bouton ➕ Insérer de la barre des cartes et le bouton ➕ Circuit d'une fiche ouvrent la même fenêtre : date, libellé, distance, communes, D+ et orientation, avec un fichier GPX / KML / TCX facultatif. Un tracé fourni remplit automatiquement la distance, le D+, l'orientation et les communes traversées. La sortie apparaît aussitôt dans les cartes, la recherche, le filtre vent et l'impression. La corbeille 🗑 (dans les cartes ou la fiche) retire uniquement les circuits ajoutés à la main : les sorties du programme Dimanche/Mardi restent protégées. Les ajouts sont mémorisés sur l'appareil ; ⬇ Sauvegarder JSON produit sorties_ajoutees_vscb.json à déposer sur GitHub, et ⬆ Charger JSON fusionne un fichier." },
   { t: "🖨️ Tri et impression", d: "En haut des cartes, les boutons 📅 Date, 📏 km, ⛰️ D+ et 🧭 Orientation classent toutes les sorties de la saison (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier compacte : les mini-cartes disparaissent, chaque sortie tient sur une ligne (date, circuit, km, D+, orientation, météo, communes), dans l'ordre de tri choisi." },
   { t: "Fiche circuit", d: "Cliquez sur une carte pour ouvrir la fiche : nom, communes traversées, et dans la barre du haut les boutons 🗺️ Tracé GPX (carte), 📍 Position, 🧭 Roadbook (tableau km/cap/altitude, imprimable), ⬇ Télécharger GPX, 📥 Importer un GPX, ♻️ Tracé officiel (après un import), ➕ Circuit, 🗑 Retirer (sorties ajoutées) et ↩ Retour. Le profil altimétrique est interactif : survolez, cliquez ou glissez (au doigt sur téléphone) pour lire la distance et l'altitude, le point bleu se place en même temps sur la carte. Quand plusieurs circuits sont affichés (sélection par le vent), un bouton par circuit permet de passer de l'un à l'autre." },
-  { t: "📅 Jours", d: "Filtre l'affichage sur les jours de la semaine cochés : les cartes ne gardent alors que ces journées. Le bouton ☑ Tout cocher / ☐ Tout décocher sélectionne ou désélectionne les 7 jours d'un seul clic ; ✅ OK applique le filtre, Annuler ferme la fenêtre sans rien changer. À la réouverture, les cases reflètent toujours le filtre réellement actif." },
+  { t: "📅 Jours", d: "Filtre l'affichage sur les jours de la semaine cochés : les cartes ne gardent alors que ces journées. Le filtre s'applique aussi aux statistiques 📊 : seuls les jours cochés avec au moins un participant sont comptés. Le bouton ☑ Tout cocher / ☐ Tout décocher sélectionne ou désélectionne les 7 jours d'un seul clic ; ✅ OK applique le filtre, Annuler ferme la fenêtre sans rien changer. À la réouverture, les cases reflètent toujours le filtre réellement actif." },
   { t: "🧭 Filtre « vent »", d: "Sélectionnez une direction de vent sur la rose : le programme retient les circuits dont la première moitié se fait face au vent et la deuxième sous le vent, et les cartes n'affichent que ceux-là. Dans la liste, cliquez un circuit pour le retenir (max 5) : les cartes ne gardent alors que les circuits retenus, un second clic les ôte. Sans sélection, toutes les correspondances s'affichent. Le bouton central active ou désactive le filtre ; le nombre retenu apparaît sur le bouton 🧭." },
   { t: "🔍 Recherche commune", d: "Cliquez sur le bouton 🔍 Commune : une fenêtre s'ouvre. Tapez le nom d'une commune (ex. Coulon, Chizé…) puis ✅ OK (ou la touche Entrée) pour afficher tous les circuits qui la traversent ; ✖ Annuler ferme la fenêtre. Si le nom n'est pas trouvé, un message d'anomalie le signale et la fenêtre reste ouverte pour corriger la saisie. Les résultats s'affichent à la place des cartes ; le bouton ↩ Toutes les sorties (toujours visible) les referme et revient aux cartes. Chaque résultat est cliquable pour ouvrir la fiche correspondante." },
   { t: "📅 Aujourd'hui", d: "Place la prochaine sortie en haut de l'écran des cartes (ou la première de la saison si elle est terminée). Depuis les résultats de recherche, le bouton revient d'abord aux cartes." },
   { t: "📥 Importer un GPX", d: "Sur la fiche d'un circuit (ou d'une sortie ajoutée), importez un fichier GPX exporté de votre appli (Strava, Suunto, etc.) ou au format TCX/KML. Le tracé, les km, le profil, les communes traversées et le GPX téléchargeable sont remplacés par votre parcours réel. Les communes sont déduites des limites communales : dans l'ordre du parcours, et une même commune réapparaît si vous y repassez (aller-retour). L'orientation 🧭 est recalculée selon l'axe de la plus grande diagonale du parcours (du premier au second point le plus éloigné, dans le sens du tracé). ♻️ Tracé officiel restaure le GPX et l'orientation du club." },
   { t: "💾 Mes parcours", d: "Liste tous les parcours GPX importés de cet appareil. Ceux publiés dans parcours_roules_vscb.json sur GitHub sont rechargés automatiquement à chaque démarrage (un import fait sur l'appareil reste prioritaire s'il est plus récent, un parcours retiré ne revient pas). Permet aussi de sauvegarder tous les imports dans ce fichier JSON et d'en recharger un (fusion). Chaque parcours peut être retiré individuellement." },
   { t: "👥 Effectifs", d: "Saisissez le nombre de cyclistes présents à chaque sortie dans le petit champ placé à droite de chaque circuit, sur les cartes. Une valeur à 0 ou vide fait disparaître la sortie partout : cartes, panneau, export et fusion. Le panneau 👥 Effectifs ne liste que les sorties avec au moins 1 cycliste ; il propose ⬇ Sauvegarder JSON (export dans effectifs_vscb.json) et ⬆ Charger JSON (fusion). Les données sont mémorisées sur l'appareil et se mettent à jour automatiquement au démarrage depuis effectifs.json publié sur GitHub." },
-  { t: "📊 Stats", d: "Ouvre la page des statistiques calculées à partir des effectifs saisis : une sortie sans participant n'est pas comptée, et un exercice correspond à un circuit comptant au moins un cycliste. Les boutons S, M, A et 30 J choisissent la période (semaine en cours lundi→dimanche, mois en cours, année civile, 30 derniers jours) ; la période A (année civile) est sélectionnée par défaut et il n'y a pas de flèches, un clic sur la période suffit. La page affiche le nombre d'exercices, la distance et le D+ (d'après les tracés GPX), les participants, un calendrier adapté à la période avec un point rouge sur chaque journée active, et le détail de chaque exercice. 🖨️ Imprimer / PDF imprime uniquement ce récapitulatif." },
+  { t: "📊 Stats", d: "Ouvre la page des statistiques calculées à partir des effectifs saisis : une sortie sans participant n'est pas comptée, et un exercice correspond à un circuit comptant au moins un cycliste. Les boutons S, M, A et 30 J choisissent la période (semaine en cours lundi→dimanche, mois en cours, année civile, 30 derniers jours) ; la période A (année civile) est sélectionnée par défaut et il n'y a pas de flèches, un clic sur la période suffit. Les statistiques respectent le filtre 📅 Jours : si seul mardi est coché, les totaux ne portent que sur les mardis avec participants. La page affiche le nombre d'exercices, la distance et le D+ (d'après les tracés GPX), les participants, un calendrier adapté à la période avec un point rouge sur chaque journée active, et le détail de chaque exercice. 🖨️ Imprimer / PDF imprime uniquement ce récapitulatif." },
   { t: "🌦️ Météo", d: "Chaque carte affiche la météo prévue ou observée : icône, température à l'heure de départ (9 h le dimanche en hiver, 8 h 30 en été ; 13 h 30 le mardi en hiver, 14 h en été ; 9 h les autres jours), puis le vent avec une flèche orientée dans le sens où il va, sa vitesse en km/h et la direction d'où il vient (ex. « 15 km/h de ENE », 16 directions). Survolez la ligne pour le détail (min/max, pluie, direction). Les données viennent de meteo.json sur GitHub ; si une date manque, la page interroge Open-Meteo (Beauvoir-sur-Niort) et conserve le résultat sur l'appareil." },
   { t: "Hors-ligne", d: "Une fois les tracés téléchargés au moins une fois, une copie est conservée dans le navigateur (IndexedDB) : les cartes et les circuits fonctionnent sans connexion, le fond de carte étant embarqué dans la page. Une copie de secours des imports, effectifs et sorties ajoutées peut aussi être exportée en JSON." }
 ];
@@ -3445,6 +3445,7 @@ joursOk.onclick = () => {
   ariaOuvre(joursBtn, false);
   renderMonth();                              // recharger le calendrier avec le filtre
   if(viewModeVue) renderVue();                // et la vue Carte si elle est affichée
+  if(statsOpen) renderStats();                // et les statistiques si elles sont ouvertes
 };
 
 // Fermer en cliquant à l'extérieur de la modale
@@ -3914,6 +3915,14 @@ function stDateLong(iso){
   var d = new Date(iso + "T12:00:00");
   return ST_JOURS[d.getDay()] + " " + frDate(iso);
 }
+function stJoursLabel(){
+  var noms = [0,1,2,3,4,5,6].filter(function(j){ return joursSelectionnes.has(j); })
+    .map(function(j){ return ST_JOURS[j]; });
+  if (noms.length === 7) return "";
+  if (!noms.length) return "aucun jour sélectionné";
+  if (noms.length === 1) return noms[0];
+  return noms.slice(0, -1).join(", ") + " et " + noms[noms.length - 1];
+}
 function stCollecte(p){
   var r = stRange(p), parDate = {}, liste = [], tot = { exos: 0, km: 0, asc: 0, part: 0 };
   Object.keys(EFFETIFS).forEach(function(k){
@@ -3922,6 +3931,7 @@ function stCollecte(p){
     var h = k.indexOf("#"); if (h < 0) return;
     var iso = k.slice(0, h), label = k.slice(h + 1);
     if (iso < r.start || iso > r.end) return;
+    if (!joursSelectionnes.has(new Date(iso + "T12:00:00").getDay())) return;   // filtre 📅 Jours
     var day = byISO[iso] || null, c = null;
     if (day && day.circuits){
       for (var i = 0; i < day.circuits.length; i++)
@@ -3992,6 +4002,7 @@ function renderStats(){
   var sv = document.getElementById("statsView");
   if (!sv) return;
   var p = statsPeriode, d = stCollecte(p), tot = d.tot;
+  var jl = stJoursLabel();
   var kmMoy = tot.exos ? tot.km / tot.exos : 0;
   var ascMoy = tot.exos ? tot.asc / tot.exos : 0;
   var partMoy = tot.exos ? tot.part / tot.exos : 0;
@@ -4002,7 +4013,7 @@ function renderStats(){
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
   var sub = document.getElementById("stSub");
-  if (sub) sub.textContent = stRangeLabel(p, d.range);
+  if (sub) sub.textContent = stRangeLabel(p, d.range) + (jl ? " · jours : " + jl : "");
 
   var cal;
   if (p === "A") cal = stYearHTML(d.points);
@@ -4023,7 +4034,9 @@ function renderStats(){
   var table;
   if (!d.liste.length){
     table = '<div class="st-panel"><h3>Détail des exercices</h3>'
-      + '<p class="st-empty-msg">Aucun effectif saisi sur cette période. Utilisez 👥 Effectifs pour renseigner le nombre de cyclistes présents : les statistiques se mettront à jour automatiquement.</p></div>';
+      + '<p class="st-empty-msg">Aucun effectif saisi sur cette période'
+      + (jl ? ' pour les jours sélectionnés (' + escX(jl) + ')' : '')
+      + '. Utilisez 👥 Effectifs pour renseigner le nombre de cyclistes présents : les statistiques se mettront à jour automatiquement.</p></div>';
   } else {
     var rows = d.liste.map(function(it){
       var nom = it.c && it.c.roule ? "Parcours roulé" : "Circuit " + escX(String(it.label));
@@ -4039,7 +4052,8 @@ function renderStats(){
       + '<tbody>' + rows + '</tbody></table></div>';
   }
 
-  var legende = '<p class="st-note">Un point rouge signale une journée avec au moins un exercice saisi ; sa taille suit le nombre de participants.</p>';
+  var legende = '<p class="st-note">Un point rouge signale une journée avec au moins un exercice saisi ; sa taille suit le nombre de participants.'
+    + (jl ? ' Seuls les jours sélectionnés avec 📅 Jours sont comptés (' + escX(jl) + ').' : '') + '</p>';
   document.getElementById("stBody").innerHTML = kpis
     + '<div class="st-panel"><h3>Calendrier des activités</h3>' + legende + cal + '</div>'
     + table;
