@@ -132,6 +132,21 @@
     max-width:1400px;margin:6px auto 0;padding:0 2px}
   #vueActions .chiptri{margin:0}
   #vueActions #printBtn{margin-left:auto}
+  /* Vue cartes sur téléphone : la 2e ligne (tri + actions) glisse comme la 1re,
+     pour que la barre de fonctions reste sur 2 lignes au maximum. */
+  @media (pointer:coarse) and (max-width:899px){
+    #vueActions{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+      -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-behavior:smooth;
+      padding-bottom:3px;scrollbar-width:thin;scrollbar-color:#1e3a8a rgba(30,58,138,.14)}
+    #vueActions>*{flex:0 0 auto}
+    #vueActions #printBtn{margin-left:0}
+    #vueActions::-webkit-scrollbar{height:7px}
+    #vueActions::-webkit-scrollbar-track{background:rgba(30,58,138,.10);border-radius:4px}
+    #vueActions::-webkit-scrollbar-thumb{background:#1e3a8a;border-radius:4px}
+    html.sombre #vueActions{scrollbar-color:#60a5fa rgba(96,165,250,.15)}
+    html.sombre #vueActions::-webkit-scrollbar-track{background:rgba(96,165,250,.12)}
+    html.sombre #vueActions::-webkit-scrollbar-thumb{background:#3b82f6}
+  }
   .route{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
   .stop{background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:.82rem;cursor:pointer}
   .stop:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
@@ -3102,7 +3117,7 @@ document.getElementById("jsonEffImport").addEventListener("change", e => {
 // ---- Aide : panneau explicatif des fonctionnalités ----
 const helpPanel = document.getElementById("helpPanel");
 const helpItems = [
-  { t: "🧭 Barre de boutons", d: "Elle reste collée sous l'en-tête et occupe toute la largeur de l'écran. Elle réunit 🔍 Commune, 🧭 Vent, 📅 Aujourd'hui, 💾 Mes parcours, 👥 Effectifs, 📊 Stats, 📖 Aide, 📅 Jours et 🌓 (mode sombre). Sur ordinateur, les boutons passent à la ligne si nécessaire : ils sont tous visibles. Sur téléphone, ils tiennent sur une seule ligne que l'on fait glisser du doigt (une fine barre bleue apparaît quand il en reste à droite). Dans la fiche circuit et le roadbook, seuls les boutons utiles à ces écrans restent affichés." },
+  { t: "🧭 Barre de boutons", d: "Elle reste collée sous l'en-tête et occupe toute la largeur de l'écran. Elle réunit 🔍 Commune, 🧭 Vent, 📅 Aujourd'hui, 💾 Mes parcours, 👥 Effectifs, 📊 Stats, 📖 Aide, 📅 Jours et 🌓 (mode sombre). Sur ordinateur, les boutons passent à la ligne si nécessaire : ils sont tous visibles. Sur téléphone, ils tiennent sur une seule ligne que l'on fait glisser du doigt (une fine barre bleue apparaît quand il en reste à droite). En vue cartes, la ligne de tri et d'actions (📅 Date, 📏 km, ⛰️ D+, 🧭 Orientation, ➕ Insérer, 🖨️ Imprimer / PDF) glisse de la même façon : la barre reste ainsi sur deux lignes maximum. Dans la fiche circuit et le roadbook, seuls les boutons utiles à ces écrans restent affichés." },
   { t: "🌓 Mode sombre", d: "Le bouton 🌓 en fin de barre bascule entre fond clair et fond sombre (il devient ☀️ pour revenir au clair). La palette sombre reprend les couleurs du club et reste lisible : textes clairs, orange éclairci, boutons bleus. Le choix est mémorisé sur l'appareil ; sans choix explicite, le programme suit le réglage du système. L'impression reste toujours en clair." },
   { t: "🖼️ Les cartes (écran principal)", d: "La page s'ouvre directement sur les cartes, qui constituent l'écran unique du programme (il n'y a plus de calendrier séparé) : chaque circuit s'affiche avec son mini-tracé à gauche, sur un fond de carte identique pour tous et embarqué dans la page (donc disponible hors connexion), et à droite le numéro, les km, le D+, l'orientation, le nombre de participants, la météo puis les communes traversées. Le champ 👥 permet de saisir l'effectif directement. Un clic sur une carte ouvre la fiche détaillée ; ↩ Retour ramène à la même place. 📅 Aujourd'hui place la prochaine sortie en haut. Les cartes ne montrent que les journées qui ont un circuit et respectent les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et propose « Afficher toutes les sorties »." },
   { t: "➕ Insérer un circuit", d: "Le bouton ➕ Insérer de la barre des cartes et le bouton ➕ Circuit d'une fiche ouvrent la même fenêtre : date, libellé, distance, communes, D+ et orientation, avec un fichier GPX / KML / TCX facultatif. Un tracé fourni remplit automatiquement la distance, le D+, l'orientation et les communes traversées. La sortie apparaît aussitôt dans les cartes, la recherche, le filtre vent et l'impression. La corbeille 🗑 (dans les cartes ou la fiche) retire uniquement les circuits ajoutés à la main : les sorties du programme Dimanche/Mardi restent protégées. Les ajouts sont mémorisés sur l'appareil ; ⬇ Sauvegarder JSON produit sorties_ajoutees_vscb.json à déposer sur GitHub, et ⬆ Charger JSON fusionne un fichier." },

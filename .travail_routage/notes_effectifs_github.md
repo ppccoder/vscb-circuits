@@ -763,6 +763,23 @@ secours)                                 (propriétés du script)       (Content
       étapes intermédiaires en rgb(226,232,240), titres/valeurs en rgb(253,186,116),
       ligne Beauvoir blanche sur rgb(180,83,9) ; aucune erreur ; zip 2 749 075 octets,
       HTML md5 d5375c1bc2f17f4f57d2d7ab23ab5606.
+    → v126 (04/12) : BARRE DE FONCTIONS SUR 2 LIGNES MAXIMUM SUR TÉLÉPHONE.
+    • Demande : en vue cartes sur téléphone, les icônes de fonction devaient tenir sur
+      deux lignes au maximum, éventuellement avec une deuxième ligne coulissante comme
+      la première.
+    • La barre principale (🔍 Commune, 🧭 Vent, …) était déjà une ligne coulissante ;
+      la ligne de tri et d'actions (📅 Date, 📏 km, ⛰️ D+, 🧭 Orientation, ➕ Insérer,
+      🖨️ Imprimer / PDF) passait à la ligne et pouvait occuper deux lignes à elle seule.
+    • Correctif : sur téléphone (pointeur tactile et largeur < 900 px), cette deuxième
+      ligne ne passe plus à la ligne : elle glisse horizontalement comme la première,
+      avec la même fine barre de défilement bleue (et son équivalent sombre). Le bouton
+      Imprimer n'est plus repoussé à droite. La barre tient ainsi sur exactement deux
+      lignes. Sur ordinateur, le retour à la ligne reste inchangé.
+    • Aide mise à jour (rubrique « Barre de boutons »).
+    • Vérifié dans le navigateur en forçant la règle média téléphone : #vueActions en
+      nowrap, 6 boutons sur une seule ligne, débordement horizontal actif
+      (576 px de contenu pour 336 px visibles), barre sur 2 lignes ; aucune erreur ;
+      zip 2 749 257 octets, HTML md5 0f0e0476281eb2c8270f4779a7df8e05.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
