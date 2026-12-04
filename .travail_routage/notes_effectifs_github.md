@@ -692,6 +692,17 @@ secours)                                 (propriétés du script)       (Content
     • Date du panneau passée au 03/12/2026. Toujours 16 rubriques.
     • Vérifié : panneau ouvert, 16 rubriques, contenus Météo/Stats conformes, zéro erreur
       console ; zip 2 747 485 octets, HTML md5 903e3c33ca4addc0fc59279e140764e0.
+    → v121 (04/12) : AIDE COMPLÉTÉE (liste des boutons, effectifs, date).
+    • « 🧭 Barre de boutons » énumère désormais les boutons réellement présents :
+      🔍 Commune, 🧭 Vent, 📅 Aujourd'hui, 💾 Mes parcours, 👥 Effectifs, 📊 Stats,
+      📖 Aide, 📅 Jours et 🌓 ; précision que la fiche circuit et le roadbook ne
+      gardent que les boutons utiles.
+    • « 👥 Effectifs » mentionne les boutons ⬇ Sauvegarder JSON et ⬆ Charger JSON du
+      panneau, et la mise à jour automatique depuis effectifs.json publié au démarrage.
+    • Date du panneau passée au 04/12/2026. Toujours 16 rubriques.
+    • Vérifié : panneau ouvert, 16 rubriques, liste des boutons complète, contenus
+      Effectifs/Météo/Stats/Fiche conformes, zéro erreur console ; zip 2 747 576 octets,
+      HTML md5 9d929d89afe909e4d7f55a825f5d4431.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
