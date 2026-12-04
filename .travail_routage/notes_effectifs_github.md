@@ -798,6 +798,14 @@ secours)                                 (propriétés du script)       (Content
       mardi seul → 3 exercices, 190,5 km, 1 199 m, 19 participants et 3 points rouges
       (17/11, 24/11, 01/12) ; aucun jour → 0 et message explicite ; aucune erreur ;
       zip 2 749 555 octets, HTML md5 97fbbcbf7e51cca0bf0076818aa6332e.
+    → v128 (04/12) : MESSAGE CLAIR QUAND AUCUN JOUR N'EST SÉLECTIONNÉ.
+    • Ajustement du filtre Jours des statistiques : si l'utilisateur décoche tous les
+      jours, la page n'invite plus à saisir des effectifs mais affiche « Aucun jour
+      n'est sélectionné dans 📅 Jours. Cochez au moins un jour pour afficher les
+      statistiques. »
+    • Vérifié dans le navigateur : mardi seul → 3 exercices, 190,5 km, 1 199 m,
+      19 participants ; aucun jour → 0 et message dédié ; aucune erreur ;
+      zip 2 749 627 octets, HTML md5 512943fc645844790906ecb5d722bf97.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

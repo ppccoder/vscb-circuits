@@ -4033,10 +4033,13 @@ function renderStats(){
 
   var table;
   if (!d.liste.length){
+    var videMsg = !joursSelectionnes.size
+      ? "Aucun jour n'est sélectionné dans 📅 Jours. Cochez au moins un jour pour afficher les statistiques."
+      : "Aucun effectif saisi sur cette période"
+        + (jl ? " pour les jours sélectionnés (" + escX(jl) + ")" : "")
+        + ". Utilisez 👥 Effectifs pour renseigner le nombre de cyclistes présents : les statistiques se mettront à jour automatiquement.";
     table = '<div class="st-panel"><h3>Détail des exercices</h3>'
-      + '<p class="st-empty-msg">Aucun effectif saisi sur cette période'
-      + (jl ? ' pour les jours sélectionnés (' + escX(jl) + ')' : '')
-      + '. Utilisez 👥 Effectifs pour renseigner le nombre de cyclistes présents : les statistiques se mettront à jour automatiquement.</p></div>';
+      + '<p class="st-empty-msg">' + videMsg + '</p></div>';
   } else {
     var rows = d.liste.map(function(it){
       var nom = it.c && it.c.roule ? "Parcours roulé" : "Circuit " + escX(String(it.label));
