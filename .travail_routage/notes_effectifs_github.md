@@ -734,6 +734,19 @@ secours)                                 (propriétés du script)       (Content
       puis retirée, voile masqué après les cartes (156), aucun aperçu de la liste,
       zéro erreur console ; rendu contrôlé dans le navigateur (logo + tourbillon) ;
       zip 2 748 918 octets, HTML md5 fab738f17ce574e207a8206b39a4d35f.
+    → v124 (04/12) : MODE SOMBRE DE LA FICHE CIRCUIT CORRIGÉ.
+    • Demande : en mode nuit, dans la fiche d'un circuit, le kilométrage, le dénivelé
+      positif et l'orientation (en gras) s'affichaient en noir sur un fond noir.
+    • Cause : la règle .trackinfo b{color:#173b26} (vert très foncé) n'avait pas
+      d'équivalent sombre, alors que le bloc .trackinfo devient sombre. De plus,
+      #circView .cir (sélecteur d'ID) gardait un fond blanc translucide en mode sombre,
+      ce qui laissait le texte clair de la carte peu lisible.
+    • Correctif : en mode sombre, les valeurs en gras de .trackinfo passent en orange
+      clair (#fdba74) et la carte #circView .cir reçoit le même fond sombre que les
+      autres cartes (rgba(20,29,47,.88)).
+    • Vérifié dans le navigateur (mode sombre, circuit 1.1) : gras #fdba74 sur fond
+      rgba(20,29,47,.88), carte et titre clairs, contraste conforme ; jsdom sans
+      erreur ; zip 2 748 951 octets, HTML md5 c7969ef20c64698863081895a1240def.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
