@@ -747,6 +747,22 @@ secours)                                 (propriétés du script)       (Content
     • Vérifié dans le navigateur (mode sombre, circuit 1.1) : gras #fdba74 sur fond
       rgba(20,29,47,.88), carte et titre clairs, contraste conforme ; jsdom sans
       erreur ; zip 2 748 951 octets, HTML md5 c7969ef20c64698863081895a1240def.
+    → v125 (04/12) : ROADBOOK LISIBLE EN MODE SOMBRE.
+    • Demande : en mode nuit, les étapes intermédiaires du roadbook (et plus largement
+      son texte) apparaissaient en vert foncé / noir sur fond noir.
+    • Cause : le roadbook possède son propre <style> avec des couleurs fixes
+      (#1c2430 pour le texte, #173b26 pour les titres de blocs et les valeurs en gras),
+      alors que #rbView passe sur un fond sombre. Ces règles n'avaient aucun équivalent
+      en mode sombre.
+    • Correctif : ajout d'un bloc @media screen réservé au mode sombre : texte du
+      roadbook en clair (#e8eef7), titres de blocs et valeurs des puces en orange clair
+      (#fdba74), puces sur fond sombre, lignes du tableau en clair, ligne Beauvoir en
+      orange foncé avec texte blanc, pied de page en gris clair. Les règles sont
+      limitées à l'écran : l'impression reste entièrement en clair.
+    • Vérifié dans le navigateur (mode sombre, roadbook du circuit 1.1) : 11 lignes,
+      étapes intermédiaires en rgb(226,232,240), titres/valeurs en rgb(253,186,116),
+      ligne Beauvoir blanche sur rgb(180,83,9) ; aucune erreur ; zip 2 749 075 octets,
+      HTML md5 d5375c1bc2f17f4f57d2d7ab23ab5606.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

@@ -576,6 +576,18 @@
   html.sombre .jour-case input{accent-color:#fb923c}
   html.sombre .overlay{background:rgba(0,0,0,.66)}
   html.sombre .helpItem{border-bottom-color:rgba(251,146,60,.18)}
+  /* Roadbook en mode sombre (écran uniquement : l'impression reste en clair) */
+  @media screen{
+    html.sombre #rbView{color:#e8eef7}
+    html.sombre #rbView .entete .d{color:#a9b6c8}
+    html.sombre #rbView .chip{background:#0f172a;border-color:#334155;color:#e2e8f0}
+    html.sombre #rbView .chip b{color:#fdba74}
+    html.sombre #rbView .bloc{border-color:#334155}
+    html.sombre #rbView .bloc h3{color:#fdba74}
+    html.sombre #rbView td{border-bottom-color:#26334c;color:#e2e8f0}
+    html.sombre #rbView tr.beau td{background:#b45309;color:#fff}
+    html.sombre #rbView .pied{color:#94a3b8;border-top-color:#334155}
+  }
   /* impression : toujours en clair, même en mode sombre */
   @media print{
     html.sombre body{background:#fff!important;color:#111!important}
