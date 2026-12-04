@@ -668,7 +668,7 @@
 
 <main class="wrap">
 
-  <div id="calView">
+  <div id="calView" style="display:none">
     <div class="grid" id="grid"></div>
   </div>
 
@@ -3183,7 +3183,6 @@ async function chargerGpx(){
   }
   const n = appliqueGpx(data);
   if (n) { try { const db = await idbOuvrir(); idbEcrit(db, "circuits_gpx", data); } catch (e) {} }   // copie pour le hors-ligne
-  if (ecran) ecran.style.display = "none";
   if (!gpxInit) { 
     if (parcoursPret) { try { await parcoursPret; } catch (e) {} }   // parcours publiés sur GitHub, fusionnés avant restauration
     try { await chargeSortiesDistantes(); } catch (e) {}             // sorties ajoutées publiées
@@ -3196,6 +3195,7 @@ async function chargerGpx(){
     gpxInit = true; 
     demarrerVue();                        // la vue cartes est l'écran d'accueil
   }
+  if (n && ecran) ecran.style.display = "none";   // le voile reste affiché jusqu'aux cartes prêtes (évite tout aperçu de la liste)
   if (viewModeVue) renderVue();            // la vue Carte attendait peut-être la fin du chargement
   if (!n) {                              // aucun tracé (pas de connexion, aucune copie) : réessai possible
     if (ecran) ecran.style.display = "flex";

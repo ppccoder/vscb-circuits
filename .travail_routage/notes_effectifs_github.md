@@ -703,6 +703,18 @@ secours)                                 (propriétés du script)       (Content
     • Vérifié : panneau ouvert, 16 rubriques, liste des boutons complète, contenus
       Effectifs/Météo/Stats/Fiche conformes, zéro erreur console ; zip 2 747 576 octets,
       HTML md5 9d929d89afe909e4d7f55a825f5d4431.
+    → v122 (04/12) : APERÇU DE LA VUE LISTE AU DÉMARRAGE SUPPRIMÉ.
+    • Demande : au lancement, la vue liste (calendrier) apparaissait furtivement avant les
+      cartes, alors qu'elle ne doit plus exister.
+    • Cause : le voile de chargement (#gpxLoading) était retiré avant les `await`
+      (parcours publiés, sorties ajoutées) qui précèdent demarrerVue() ; la liste, déjà
+      reconstruite par renderMonth(), restait visible pendant ces attentes.
+    • Correctif : #calView est masqué dès le HTML (style="display:none") ; le voile de
+      chargement n'est retiré qu'après demarrerVue(), une fois les cartes rendues.
+    • Vérifié (jsdom + fetch simulé) : état initial voile visible / liste masquée / cartes
+      masquées ; au retrait du voile, cartes déjà affichées (156) et liste toujours masquée ;
+      aucun aperçu de la liste, zéro erreur console ; zip 2 747 623 octets, HTML md5
+      3c8e18e2d57b4bdec65361537a5dce56.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
