@@ -806,6 +806,24 @@ secours)                                 (propriétés du script)       (Content
     • Vérifié dans le navigateur : mardi seul → 3 exercices, 190,5 km, 1 199 m,
       19 participants ; aucun jour → 0 et message dédié ; aucune erreur ;
       zip 2 749 627 octets, HTML md5 512943fc645844790906ecb5d722bf97.
+    → v129 (04/12) : CARTES PLUS COMPACTES SUR TÉLÉPHONE.
+    • Demande : en vue cartes sur téléphone, l'affichage prenait trop de hauteur ; réduire
+      l'espace entre les lignes et entre le bas de la carte et les libellés
+      « Circuit X.X » / date.
+    • Correctif (uniquement ≤ 760 px) : la carte miniature passe de 220 à 200 px ; le
+      grand espace de 16 px entre la carte et les infos est supprimé (gap 0) et le
+      rembourrage haut des infos passe de 16 à 7 px, soit 7 px seulement entre le bas
+      de la carte et le titre. Les espacements internes passent de 10 à 5 px, le
+      séparateur de 12 à 1 px de marge, la météo de 8 à 5 px, les puces de communes de
+      6 à 4 px (et sont un peu plus compactes). La marge entre deux cartes passe de
+      24 à 12 px, et les marges de la vue de 20 à 10 px. Les tailles de titre/date/
+      météo/communes sont légèrement réduites.
+    • Résultat mesuré à 360 px de large : carte de 421 px de haut (environ 100 px de
+      moins qu'avant), 7 px entre la carte et le titre, carte miniature de 200 px.
+      L'ordinateur (au-delà de 760 px) reste inchangé.
+    • Vérifié : règle média téléphone forcée, styles calculés conformes, 158 cartes
+      affichées, aucune erreur ; zip 2 749 732 octets, HTML md5
+      292015c5b467769cfb5ebd770dc31599.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
