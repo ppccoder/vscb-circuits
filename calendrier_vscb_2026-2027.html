@@ -1322,7 +1322,7 @@ function initCircBar(){
     const t = cible(), c = byISO[t.iso] && byISO[t.iso].circuits[t.i];
     if (!c || !c.ajoute) return;
     if (!confirm("Retirer le circuit « " + c.label + " » du " + frDate(t.iso) + " ?\n\n"
-      + "Cette sortie a été ajoutée à la main : elle sera retirée de cet appareil et le fichier JSON proposera cette suppression. Les sorties du programme (Dimanche/Mardi) ne sont pas concernées.")) return;
+      + "Cette sortie a été ajoutée à la main : elle sera retirée de cet appareil et le fichier JSON proposera cette suppression, et son parcours GPX importé sera également retiré. Les sorties du programme (Dimanche/Mardi) ne sont pas concernées.")) return;
     retirerAjout(cleAjout(t.iso, String(c.label)));
     renderMonth();
     if (viewModeVue) renderVue();
@@ -1908,6 +1908,13 @@ function retirerAjout(key){              // supprime une sortie ajoutée (jamais
   delete AJOUTS[key];
   AJOUTS_SUPPR[key] = Date.now();
   memoireSorties();
+  delete TRACKS[key]; delete FULLPTS[key];         // le tracé de cette sortie n'a plus lieu d'être
+  if (IMPORTS[key]) {                              // un GPX importé pour la même sortie suivrait la suppression
+    delete IMPORTS[key];
+    noteSuppression(key);                          // ne pas le recharger depuis parcours_roules_vscb.json
+    try { localStorage.setItem("vscb_gpx_roule", JSON.stringify(IMPORTS)); } catch (e) {}
+    if (typeof majParcListe === "function") majParcListe();
+  }
   delete EFFETIFS[key];                            // l'effectif de cette sortie n'a plus de sens
   try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
   const p = document.getElementById("effPanel");
@@ -1943,6 +1950,7 @@ async function chargeSortiesDistantes(){ // sorties_ajoutees_vscb.json publié s
   const n = fusionneSorties(data);
   if (n && typeof renderMonth === "function") renderMonth();
   if (n && typeof viewModeVue !== "undefined" && viewModeVue) renderVue();
+  if (n && typeof statsOpen !== "undefined" && statsOpen) renderStats();
   return n;
 }
 function appliqueAjoutsLocaux(){
@@ -3881,7 +3889,7 @@ function renderVue(){
       var k = this.dataset.key, a = AJOUTS[k];
       if(!a) return;
       if(!confirm("Retirer le circuit « " + a.label + " » du " + frDate(a.iso) + " ?\n\n"
-        + "Cette sortie a été ajoutée à la main : elle sera retirée de cet appareil et le fichier JSON proposera cette suppression. Les sorties du programme (Dimanche/Mardi) ne sont pas concernées.")) return;
+        + "Cette sortie a été ajoutée à la main : elle sera retirée de cet appareil et le fichier JSON proposera cette suppression, et son parcours GPX importé sera également retiré. Les sorties du programme (Dimanche/Mardi) ne sont pas concernées.")) return;
       var y = window.scrollY;
       retirerAjout(k);
       renderMonth();
@@ -3967,6 +3975,7 @@ function stCollecte(p){
       for (var i = 0; i < day.circuits.length; i++)
         if (String(day.circuits[i].label) === label) { c = day.circuits[i]; break; }
     }
+    if (!c) return;                                  // effectif orphelin : le circuit n'existe plus (sortie retirée)
     var t = (c && TRACKS[tk(iso, c)]) || TRACKS[k] || {};
     var km = (t.km != null) ? Number(t.km) : (c && c.km != null ? Number(c.km) : 0);
     var asc = (t.asc != null) ? Number(t.asc) : 0;

@@ -862,6 +862,26 @@ secours)                                 (propriétés du script)       (Content
       2026 → 6 exercices, 364,5 km, 2 322 m, 31 participants ; aucune erreur console.
     • HTML inchangé (md5 d62bda0d0d4ecbc3dfbaaeb9b11eed2e) ; zip 2 764 622 octets
       avec circuits_gpx v39 et la nouvelle clé.
+    → v132 (05/12) : CORRECTION — UN GPX IMPORTÉ NE VA PAS DANS circuits_gpx.json.
+    • Constat : un tracé écrit dans circuits_gpx.json est un fichier statique publié :
+      le programme ne peut plus le retirer. Il faisait en plus doublon avec le tracé
+      déjà porté par sorties_ajoutees_vscb.json.
+    • Correction : la clé 2026-12-05#C_261205 est retirée de circuits_gpx.json
+      (v 40, 156 tracés officiels, identiques à ceux d'avant v131). Le GPX du 05/12
+      reste dans sorties_ajoutees_vscb.json, le fichier prévu pour les sorties ajoutées :
+      la corbeille 🗑 peut donc retirer la sortie ET son tracé.
+    • retirerAjout() supprime aussi le TRACKS/FULLPTS local et le parcours importé de
+      même clé (IMPORTS + parcours_roules_vscb.json), avec note de suppression : une
+      sortie retirée ne revient plus sous forme de « parcours roulé ».
+    • Statistiques : un effectif sans circuit correspondant (sortie retirée) n'est plus
+      compté. Le chargement des sorties publiées rafraîchit les statistiques ouvertes.
+    • Vérifié sur une copie locale sans parcours_roules : 159 cartes, fiche C_261205
+      (44,7 km, 274 m, 12 communes, 832 points) servie par sorties_ajoutees ; après 🗑 :
+      158 cartes, plus aucune trace, statistiques 5 exercices / 319,8 km / 2 048 m /
+      27 participants ; après rechargement, la sortie ne revient pas malgré la clé
+      encore présente dans effectifs.json.
+    • HTML md5 247c658b075e12ad9ad298cc1c800e98 ; zip 2 750 439 octets avec
+      circuits_gpx v40 (156 tracés).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
