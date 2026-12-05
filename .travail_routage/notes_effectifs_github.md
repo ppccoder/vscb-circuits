@@ -842,6 +842,26 @@ secours)                                 (propriétés du script)       (Content
     • Vérifié : 5 exercices, 319,8 km, 2 048 m, 27 participants (totaux inchangés) ;
       dates « 17 nov 2026 » … « 1 déc 2026 » ; aucune erreur console ;
       zip 2 750 264 octets, HTML md5 d62bda0d0d4ecbc3dfbaaeb9b11eed2e.
+    → v131 (05/12) : PUBLICATION DU CIRCUIT DU 05/12/2026 ET DES EFFECTIFS.
+    • Demande : remonter sur GitHub l'effectifs.json mis à jour et intégrer le fichier
+      Circuit_05_12_2026.gpx dans circuits_gpx.json.
+    • Effectifs : effectifs.json publié tel quel (date 2026-12-05, 6 sorties dont
+      « 2026-12-05#C_261205 » = 4 participants).
+    • Tracé : le GPX (832 points) est ajouté à circuits_gpx.json sous la clé
+      « 2026-12-05#C_261205 » (v 39, date 2026-12-05, 157 clés au lieu de 156,
+      pts et full = 832 points). Analyse : 44,7 km, D+ 274 m, altitude 44–99 m,
+      orientation E → O. Communes traversées : Beauvoir – Villiers en Bois – Chizé –
+      Brieuil s/Chizé – Secondigné-sur-Belle – Périgné – Secondigné-sur-Belle –
+      Brûlain – Secondigné-sur-Belle – Fosses – Marigny – Beauvoir.
+    • Pour que la sortie existe aussi dans le calendrier, elle est publiée dans
+      sorties_ajoutees_vscb.json (clé 2026-12-05#C_261205, même tracé, mêmes communes,
+      km/D+/orientation/min/max), avec t = 1796491047323. Sans cette entrée, la clé
+      d'effectif et le tracé GPX resteraient invisibles sur les autres appareils.
+    • Vérifié sur la page locale puis en ligne : 159 cartes, circuit « C_261205 »
+      présent le 05/12, fiche avec 12 communes et 832 points, effectif 4 ; statistiques
+      2026 → 6 exercices, 364,5 km, 2 322 m, 31 participants ; aucune erreur console.
+    • HTML inchangé (md5 d62bda0d0d4ecbc3dfbaaeb9b11eed2e) ; zip 2 764 622 octets
+      avec circuits_gpx v39 et la nouvelle clé.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
