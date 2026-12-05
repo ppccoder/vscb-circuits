@@ -882,6 +882,26 @@ secours)                                 (propriétés du script)       (Content
       encore présente dans effectifs.json.
     • HTML md5 247c658b075e12ad9ad298cc1c800e98 ; zip 2 750 439 octets avec
       circuits_gpx v40 (156 tracés).
+    → v133 (05/12) : RENOMMAGE ET BASCULE DES SORTIES DU 21/11 ET DU 28/11.
+    • Demande : renommer les circuits du 21/11/2026 en C_261121 et du 28/11/2026
+      en C_261128, puis les faire passer de parcours_roules_vscb.json (parcours
+      roulés) à sorties_ajoutees_vscb.json (sorties ajoutées).
+    • Les deux sorties sont désormais des sorties ajoutées, avec leur tracé :
+      21/11 → C_261121, 81,0 km, D+ 568 m, altitude 29–148 m, ONO → ESE,
+      18 communes, 817 points ; 28/11 → C_261128, 48,3 km, D+ 281 m,
+      altitude 31–95 m, NNO → SSE, 14 communes, 303 points.
+    • Effectifs renommés dans effectifs.json : 2026-11-21#C_261121 = 2 et
+      2026-11-28#C_261128 = 6 (mêmes valeurs qu'avant).
+    • parcours_roules_vscb.json est vidé : les deux parcours roulés sont retirés,
+      ainsi que le doublon du 05/12 déjà présent dans sorties_ajoutees_vscb.json.
+    • Vérifié sur une copie locale neuve : 159 cartes, aucun import restant, trois
+      sorties ajoutées (21/11, 28/11, 05/12) avec 817, 303 et 832 points ; totaux
+      inchangés 6 exercices / 364,5 km / 2 322 m / 31 participants. Après retrait
+      du 21/11 : 5 exercices / 283,5 km / 1 754 m / 29 participants, et la sortie
+      ne revient pas après rechargement.
+    • HTML inchangé (md5 247c658b075e12ad9ad298cc1c800e98) ; zip inchangé
+      (2 750 439 octets). Seuls effectifs.json, sorties_ajoutees_vscb.json et
+      parcours_roules_vscb.json sont publiés.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
