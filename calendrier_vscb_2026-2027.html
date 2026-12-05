@@ -308,6 +308,25 @@
   .st-table .st-date small{display:block;font-weight:500;color:#94a3b8}
   .st-table .st-lab{font-weight:700;color:#c2410c}
   .st-table .st-r{text-align:right;white-space:nowrap}
+  .st-date-short,.st-th-short{display:none}
+  @media (max-width:760px){
+    /* Détail des exercices : tient sur la largeur d'un téléphone, sans défilement horizontal */
+    #statsView .st-table{table-layout:fixed;font-size:.72rem}
+    #statsView .st-table th{padding:4px 2px;font-size:.55rem;letter-spacing:0;white-space:normal;line-height:1.15}
+    #statsView .st-table td{padding:5px 2px}
+    #statsView .st-table .st-date{white-space:normal}
+    #statsView .st-date-long{display:none}
+    #statsView .st-date-short{display:inline}
+    #statsView .st-th-long{display:none}
+    #statsView .st-th-short{display:inline}
+    #statsView .st-table th:nth-child(1),#statsView .st-table td:nth-child(1){width:30%}
+    #statsView .st-table th:nth-child(2),#statsView .st-table td:nth-child(2){width:22%}
+    #statsView .st-table th:nth-child(3),#statsView .st-table td:nth-child(3){width:17%}
+    #statsView .st-table th:nth-child(4),#statsView .st-table td:nth-child(4){width:13%}
+    #statsView .st-table th:nth-child(5),#statsView .st-table td:nth-child(5){width:18%}
+    #statsView .st-table .st-lab{font-size:.7rem;line-height:1.2}
+    #statsView .st-table .st-date small{font-size:.62rem}
+  }
   .st-empty-msg{padding:10px 4px;color:#64748b;font-size:.85rem;line-height:1.5}
   html.sombre #statsView .st-kpi,html.sombre #statsView .st-panel{background:#141d2f;border-color:rgba(148,163,184,.2)}
   html.sombre #statsView .st-kpi .st-v{color:#bfdbfe}
@@ -3894,6 +3913,8 @@ function stDecale(iso, n){ var d = new Date(iso + "T12:00:00"); d.setDate(d.getD
 function stDebutSemaine(iso){ var d = new Date(iso + "T12:00:00"); return stDecale(iso, -((d.getDay() + 6) % 7)); }   // lundi
 function stFinMois(iso){ var d = new Date(iso + "T12:00:00"); return stISO(new Date(d.getFullYear(), d.getMonth() + 1, 0)); }
 function stDateCourt(iso){ var p = iso.split("-"); return Number(p[2]) + " " + MOIS[Number(p[1]) - 1]; }
+var ST_MOIS3 = ["jan","fév","mar","avr","mai","jui","jul","aoû","sep","oct","nov","déc"];
+function stDate3(iso){ var p = iso.split("-"); return Number(p[2]) + " " + ST_MOIS3[Number(p[1]) - 1] + " " + p[0]; }
 function stNum(n, d){
   n = Number(n); if (!isFinite(n)) n = 0;
   return n.toLocaleString("fr-FR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
@@ -4053,14 +4074,14 @@ function renderStats(){
     var rows = d.liste.map(function(it){
       var nom = it.c && it.c.roule ? "Parcours roulé" : "Circuit " + escX(String(it.label));
       var wd = it.day ? it.day.weekday : ST_JOURS[new Date(it.iso + "T12:00:00").getDay()];
-      return '<tr><td class="st-date">' + frDate(it.iso) + '<small>' + wd + '</small></td>'
+      return '<tr><td class="st-date"><span class="st-date-long">' + frDate(it.iso) + '</span><span class="st-date-short">' + stDate3(it.iso) + '</span><small>' + wd + '</small></td>'
         + '<td><span class="st-lab">' + nom + '</span></td>'
         + '<td class="st-r">' + stNum(it.km, 1) + ' km</td>'
         + '<td class="st-r">' + stNum(it.asc, 0) + ' m</td>'
         + '<td class="st-r">' + it.n + '</td></tr>';
     }).join("");
     table = '<div class="st-panel"><h3>Détail des exercices</h3>'
-      + '<table class="st-table"><thead><tr><th>Date</th><th>Circuit</th><th class="st-r">Distance</th><th class="st-r">D+</th><th class="st-r">Participants</th></tr></thead>'
+      + '<table class="st-table"><thead><tr><th>Date</th><th>Circuit</th><th class="st-r"><span class="st-th-long">Distance</span><span class="st-th-short">Dist.</span></th><th class="st-r">D+</th><th class="st-r"><span class="st-th-long">Participants</span><span class="st-th-short">Part.</span></th></tr></thead>'
       + '<tbody>' + rows + '</tbody></table></div>';
   }
 

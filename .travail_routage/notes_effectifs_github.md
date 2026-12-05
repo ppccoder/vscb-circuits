@@ -824,6 +824,24 @@ secours)                                 (propriétés du script)       (Content
     • Vérifié : règle média téléphone forcée, styles calculés conformes, 158 cartes
       affichées, aucune erreur ; zip 2 749 732 octets, HTML md5
       292015c5b467769cfb5ebd770dc31599.
+    → v130 (05/12) : DÉTAIL DES EXERCICES LISIBLE SUR TÉLÉPHONE.
+    • Demande : dans Stats → « Détail des exercices », afficher le mois sur 3 caractères
+      et rapprocher le nombre de participants pour qu'il reste visible sans faire
+      défiler le tableau horizontalement, sur téléphone uniquement.
+    • Correctif (uniquement ≤ 760 px) : la date passe de « 17 novembre 2026 » à
+      « 17 nov 2026 » (mois abrégé, année conservée, jour de la semaine toujours sur
+      sa petite ligne). Le tableau utilise une mise en page fixe avec des colonnes
+      proportionnelles (date 30 %, circuit 22 %, distance 17 %, D+ 13 %,
+      participants 18 %), des rembourrages et des tailles de police réduits, et des
+      en-têtes courts « Dist. » / « Part. » sur mobile. Les libellés longs restent
+      affichés sur ordinateur, où rien ne change.
+    • Résultat mesuré à 360 px : tableau de 330 px dans un panneau de 358 px, aucun
+      débordement (scrollWidth = clientWidth), colonne Participants entièrement
+      visible. À 320 px : tableau de 290 px dans un panneau de 318 px, toujours sans
+      défilement horizontal.
+    • Vérifié : 5 exercices, 319,8 km, 2 048 m, 27 participants (totaux inchangés) ;
+      dates « 17 nov 2026 » … « 1 déc 2026 » ; aucune erreur console ;
+      zip 2 750 264 octets, HTML md5 d62bda0d0d4ecbc3dfbaaeb9b11eed2e.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
