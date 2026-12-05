@@ -902,6 +902,21 @@ secours)                                 (propriétés du script)       (Content
     • HTML inchangé (md5 247c658b075e12ad9ad298cc1c800e98) ; zip inchangé
       (2 750 439 octets). Seuls effectifs.json, sorties_ajoutees_vscb.json et
       parcours_roules_vscb.json sont publiés.
+    → v134 (05/12) : MIGRATION DES APPAREILS APRÈS LE RENOMMAGE.
+    • Sur un appareil déjà utilisé, le navigateur gardait les effectifs « #R » et les
+      imports de parcours_roules_vscb.json : après la bascule, une carte ajoutée et une
+      fiche roulée auraient pu apparaître en double le même jour.
+    • migreEffectifs() reporte 2026-11-21#R → 2026-11-21#C_261121 et
+      2026-11-28#R → 2026-11-28#C_261128 (la valeur déjà présente sous le nouveau
+      libellé reste prioritaire), puis enregistre dans localStorage. La migration est
+      aussi appliquée après le chargement de effectifs.json et après un ⬆ Charger JSON.
+    • Les anciens imports 21/11#R et 28/11#R sont retirés du localStorage et marqués
+      supprimés (vscb_gpx_suppr) : ils ne recréent plus de fiche « parcours roulé » en
+      double. Le 05/12 déjà converti n'est pas touché.
+    • Vérifié avec un localStorage simulant l'ancien état : aucun import R restant, une
+      seule carte par date (C_261121 et C_261128), effectifs 2 et 6, totaux 6 exercices /
+      364,5 km / 2 322 m / 31 participants ; aucune erreur console.
+    • HTML md5 05c4a0c2f6852deff4dc4e225ff23a51 ; zip 2 750 859 octets.
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

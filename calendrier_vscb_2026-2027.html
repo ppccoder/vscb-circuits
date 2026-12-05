@@ -1497,7 +1497,29 @@ function oublieSuppression(key){
   delete SUPPRIMES[key];
   try { localStorage.setItem("vscb_gpx_suppr", JSON.stringify(SUPPRIMES)); } catch (e) {}
 }
+const ANCIENS_ROULES = ["2026-11-21#R", "2026-11-28#R"];   // roulés remplacés par les sorties ajoutées C_261121 / C_261128
+(function(){                              // retire les anciens imports mémorisés sur l'appareil
+  let change = false;
+  for (const key of ANCIENS_ROULES) {
+    if (IMPORTS[key]) { delete IMPORTS[key]; noteSuppression(key); change = true; }
+  }
+  if (change) { try { localStorage.setItem("vscb_gpx_roule", JSON.stringify(IMPORTS)); } catch (e) {} }
+})();
 const EFFETIFS = (function(){ try { return JSON.parse(localStorage.getItem("vscb_effectifs") || "{}") || {}; } catch (e) { return {}; } })();   // { "iso#label": nb cyclistes }
+const RENOMMAGES_EFF = { "2026-11-21#R": "2026-11-21#C_261121", "2026-11-28#R": "2026-11-28#C_261128" };   // anciennes clés « R » devenues sorties ajoutées
+function migreEffectifs(){                // reporte un effectif mémorisé sous l'ancien libellé vers le nouveau
+  let change = false;
+  for (const old in RENOMMAGES_EFF) {
+    if (!(EFFETIFS[old] > 0)) continue;
+    const neu = RENOMMAGES_EFF[old];
+    if (!(EFFETIFS[neu] > 0)) EFFETIFS[neu] = EFFETIFS[old];   // la valeur déjà présente sous le nouveau libellé reste prioritaire
+    delete EFFETIFS[old];
+    change = true;
+  }
+  if (change) { try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {} }
+  return change;
+}
+migreEffectifs();
 const METEO = (function(){ try { return JSON.parse(localStorage.getItem("vscb_meteo") || "{}") || {}; } catch (e) { return {}; } })();   // { "AAAA-MM-JJ": {c,t,w,d,tn,tx,p} }
 const METEO_LIEU = { nom: "Beauvoir-sur-Niort", lat: 46.18198, lon: -0.47396 };
 let importEnCours = null;   // {iso, i} : circuit visé par le bouton 📥 en attente du fichier
@@ -3130,6 +3152,7 @@ function chargeEffectifsJson(texte){       // ⬆ : fusionne un fichier JSON d'e
     if (typeof v === "number" && v > 0 && /^\d{4}-\d{2}-\d{2}#.+$/.test(key)) { EFFETIFS[key] = v; n++; }
   }
   if (!n) { alert("Aucun effectif valide trouvé dans ce fichier."); return; }
+  migreEffectifs();                        // un ancien fichier peut encore contenir les clés « R »
   try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
   alert("✅ " + n + " effectif(s) chargé(s) depuis le fichier JSON. La page va se recharger.");
   location.reload();
@@ -3339,7 +3362,8 @@ async function chargerEffectifs(){
       n++;
     }
   }
-  if (maj) {
+  const renomme = migreEffectifs();       // un ancien fichier peut encore contenir les clés « R »
+  if (maj || renomme) {
     try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
     renderMonth();                        // les effectifs du jour s'affichent dans les cellules
   }
