@@ -983,6 +983,23 @@ secours)                                 (propriétés du script)       (Content
       console.
     • HTML md5 3b06a394a604b463b8edbb82c7ee5033 ; zip 2 753 810 octets. Seul le HTML
       change (les données effectifs/sorties/parcours sont inchangées).
+    → v138 (06/12) : LIGNE D'INFOS VISIBLE DÈS L'OUVERTURE ET PLACÉE AU-DESSUS DU PROFIL.
+    • Demande : afficher la ligne altitude / distance / altitude cumulée / pente dès
+      l'apparition de l'écran, sans devoir toucher le profil, et la placer au-dessus
+      du graphique au lieu de dessous.
+    • La ligne est maintenant construite avec le profil et renseignée immédiatement
+      avec les valeurs du départ : altitude de départ, distance 0 km, altitude cumulée
+      0 m et pente du premier segment. Elle reste ensuite mise à jour au survol, au
+      clic ou au glissement, comme avant.
+    • Le bloc d'informations est placé avant le graphique, avec un trait pointillé de
+      séparation sous la ligne. Les icônes mobiles et les libellés d'ordinateur sont
+      inchangés.
+    • Vérifié sur ordinateur et sur téléphone 390 × 844 : la ligne s'affiche sans
+      aucune interaction (65 m / 0 km / 0 m / +0,0 % au départ), les quatre icônes
+      tiennent sur une ligne de 27 px, aucun débordement horizontal, aucune erreur
+      console. Le déplacement du curseur continue de mettre à jour les valeurs.
+    • HTML md5 8c66eb4f48b6c5729df4284061bf4bbd ; zip 2 753 832 octets. Seul le HTML
+      change (les données effectifs/sorties/parcours sont inchangées).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

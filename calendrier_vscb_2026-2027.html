@@ -164,7 +164,7 @@
   .trackinfo b{color:#173b26}
   .profilbox{margin-top:8px;background:rgba(255,255,255,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.78);border-radius:10px;padding:10px 12px 6px}
   .profilbox svg{display:block;width:100%;height:auto;touch-action:pan-y}
-  .profilinfo{display:flex;flex-wrap:wrap;gap:3px 16px;align-items:center;font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line);margin-top:5px;padding:4px 0 2px}
+  .profilinfo{display:flex;flex-wrap:wrap;gap:3px 16px;align-items:center;font-size:.78rem;color:var(--muted);border-bottom:1px dashed var(--line);margin:0 0 6px;padding:2px 0 5px}
   .profilinfo b{color:var(--accent-ink)}
   .profilinfo .pi{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
   .profilinfo .pi-ico{display:none;width:15px;height:15px;color:#1e3a8a}
@@ -2322,14 +2322,6 @@ function toggleMap(btn, iso, i){
   const kmk = [0, .25, .5, .75, 1].map(f =>
     `<text x="${x(dmax * f).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#67707d">${(dmax * f).toFixed(0)} km</text>`).join("");
   const profBox = holder.querySelector(".profilbox");
-  profBox.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil altimétrique" title="Survolez, cliquez ou glissez (doigt sur mobile) : distance, altitude, altitude cumulée et pente s'affichent, le point bleu se place sur la carte (l'inverse marche aussi)">
-      ${ticks}${kmk}
-      <polygon points="${area}" fill="rgba(234,88,12,.18)" stroke="none"/>
-      <polyline points="${line}" fill="none" stroke="#ea580c" stroke-width="2"/>
-    </svg>
-    <div class="profilinfo">Survolez ou cliquez sur le profil ou la carte — altitude, distance, altitude cumulée et pente s'afficheront ici.</div>`;
-
   // Petites icônes de la ligne d'informations (affichées à la place des libellés sur téléphone)
   const PI_ICO = {
     alt: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 13V3M5.5 3 3 5.5M5.5 3 8 5.5"/><path d="M9.5 13 12 8.5l2.5 4.5z"/></svg>',
@@ -2337,6 +2329,39 @@ function toggleMap(btn, iso, i){
     dplus: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M1 13 5.2 4.6l2.7 4.4L9.6 5.8 15 13z"/></svg>',
     pente: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M2 13V4l11 9z"/></svg>'
   };
+  profBox.innerHTML = `
+    <div class="profilinfo">
+      <span class="pi" data-pi="alt"><span class="pi-lab">Altitude :</span><span class="pi-ico">${PI_ICO.alt}</span><b class="pi-val"></b></span>
+      <span class="pi" data-pi="dist"><span class="pi-lab">Distance :</span><span class="pi-ico">${PI_ICO.dist}</span><b class="pi-val"></b></span>
+      <span class="pi" data-pi="dplus"><span class="pi-lab">Altitude cumulée :</span><span class="pi-ico">${PI_ICO.dplus}</span><b class="pi-val"></b></span>
+      <span class="pi" data-pi="pente"><span class="pi-lab">Pente :</span><span class="pi-ico">${PI_ICO.pente}</span><b class="pi-val"></b></span>
+      <span class="pi-commune" hidden></span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil altimétrique" title="Survolez, cliquez ou glissez (doigt sur mobile) : distance, altitude, altitude cumulée et pente s'affichent, le point bleu se place sur la carte (l'inverse marche aussi)">
+      ${ticks}${kmk}
+      <polygon points="${area}" fill="rgba(234,88,12,.18)" stroke="none"/>
+      <polyline points="${line}" fill="none" stroke="#ea580c" stroke-width="2"/>
+    </svg>`;
+  const infoProfil = profBox.querySelector(".profilinfo");
+  const infoVals = {
+    alt: infoProfil.querySelector('[data-pi="alt"] .pi-val'),
+    dist: infoProfil.querySelector('[data-pi="dist"] .pi-val'),
+    dplus: infoProfil.querySelector('[data-pi="dplus"] .pi-val'),
+    pente: infoProfil.querySelector('[data-pi="pente"] .pi-val'),
+    commune: infoProfil.querySelector(".pi-commune")
+  };
+  function majProfilInfo(ele, d, ascCum, pente, sel) {
+    infoVals.alt.textContent = Math.round(ele) + " m";
+    infoVals.dist.textContent = d.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " km";
+    infoVals.dplus.textContent = Math.round(ascCum) + " m";
+    infoVals.pente.textContent = (pente >= 0 ? "+" : "") + pente.toFixed(1) + " %";
+    if (sel) { infoVals.commune.hidden = false; infoVals.commune.innerHTML = "🏘️ <b>" + sel.num + ". " + sel.nom + "</b>"; }
+    else { infoVals.commune.hidden = true; }
+  }
+  // Valeurs affichées dès l'ouverture du profil, au départ du parcours
+  const d0 = dist[1] - dist[0];
+  const pente0 = d0 > 0 ? ((pts[1][2] - pts[0][2]) / (d0 * 1000) * 100) : 0;
+  majProfilInfo(pts[0][2], 0, 0, pente0, null);
 
   // ---- Curseur synchronisé profil ↔ carte ----
   // survol ou clic sur le profil, ou sur la carte : la ligne pointillée bleue
@@ -2398,31 +2423,7 @@ function toggleMap(btn, iso, i){
     const dSeg = dist[j] - dist[j - 1];                          // pente sur le segment du tracé où se trouve le curseur
     const pente = dSeg > 0 ? ((pts[j][2] - pts[j - 1][2]) / (dSeg * 1000) * 100) : 0;
     const ascCum = cumAsc[j-1] + f * (cumAsc[j] - cumAsc[j-1]);
-    const info = profBox.querySelector(".profilinfo");
-    if (info) {
-      if (!info._vals) {              // structure construite au premier survol/clic
-        info.innerHTML =
-          '<span class="pi" data-pi="alt"><span class="pi-lab">Altitude :</span><span class="pi-ico">' + PI_ICO.alt + '</span><b class="pi-val"></b></span>' +
-          '<span class="pi" data-pi="dist"><span class="pi-lab">Distance :</span><span class="pi-ico">' + PI_ICO.dist + '</span><b class="pi-val"></b></span>' +
-          '<span class="pi" data-pi="dplus"><span class="pi-lab">Altitude cumulée :</span><span class="pi-ico">' + PI_ICO.dplus + '</span><b class="pi-val"></b></span>' +
-          '<span class="pi" data-pi="pente"><span class="pi-lab">Pente :</span><span class="pi-ico">' + PI_ICO.pente + '</span><b class="pi-val"></b></span>' +
-          '<span class="pi-commune" hidden></span>';
-        info._vals = {
-          alt: info.querySelector('[data-pi="alt"] .pi-val'),
-          dist: info.querySelector('[data-pi="dist"] .pi-val'),
-          dplus: info.querySelector('[data-pi="dplus"] .pi-val'),
-          pente: info.querySelector('[data-pi="pente"] .pi-val'),
-          commune: info.querySelector(".pi-commune")
-        };
-      }
-      const v = info._vals;
-      v.alt.textContent = Math.round(ele) + " m";
-      v.dist.textContent = d.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " km";
-      v.dplus.textContent = Math.round(ascCum) + " m";
-      v.pente.textContent = (pente >= 0 ? "+" : "") + pente.toFixed(1) + " %";
-      if (stopSel) { v.commune.hidden = false; v.commune.innerHTML = "🏘️ <b>" + stopSel.num + ". " + stopSel.nom + "</b>"; }
-      else { v.commune.hidden = true; }
-    }
+    majProfilInfo(ele, d, ascCum, pente, stopSel);
     if (!ptCarte) ptCarte = L.circleMarker([lat, lon], { radius: 7, color: "#fff", weight: 2, fillColor: "#1a6fe8", fillOpacity: .95 }).addTo(map);
     else ptCarte.setLatLng([lat, lon]);
     if (ptCarte.bringToFront) ptCarte.bringToFront();
