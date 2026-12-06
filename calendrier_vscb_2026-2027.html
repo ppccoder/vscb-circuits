@@ -2337,7 +2337,7 @@ function toggleMap(btn, iso, i){
       <span class="pi" data-pi="pente"><span class="pi-lab">Pente :</span><span class="pi-ico">${PI_ICO.pente}</span><b class="pi-val"></b></span>
       <span class="pi-commune" hidden></span>
     </div>
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil altimétrique" title="Survolez, cliquez ou glissez (doigt sur mobile) : distance, altitude, altitude cumulée et pente s'affichent, le point bleu se place sur la carte (l'inverse marche aussi)">
+    <svg class="profil-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil altimétrique" title="Survolez, cliquez ou glissez (doigt sur mobile) : distance, altitude, altitude cumulée et pente s'affichent, le point bleu se place sur la carte (l'inverse marche aussi)">
       ${ticks}${kmk}
       <polygon points="${area}" fill="rgba(234,88,12,.18)" stroke="none"/>
       <polyline points="${line}" fill="none" stroke="#ea580c" stroke-width="2"/>
@@ -2366,7 +2366,7 @@ function toggleMap(btn, iso, i){
   // ---- Curseur synchronisé profil ↔ carte ----
   // survol ou clic sur le profil, ou sur la carte : la ligne pointillée bleue
   // (distance + hauteur) et le point bleu de la carte se déplacent ensemble.
-  const svg = profBox.querySelector("svg");
+  const svg = profBox.querySelector("svg.profil-svg");
   svg.style.cursor = "crosshair";
   let curseur = null, ptCarte = null, stopSel = null, autoPop = null;
   function posCurseur(d) {          // d = distance depuis le départ (km)

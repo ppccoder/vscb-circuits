@@ -1000,6 +1000,24 @@ secours)                                 (propriétés du script)       (Content
       console. Le déplacement du curseur continue de mettre à jour les valeurs.
     • HTML md5 8c66eb4f48b6c5729df4284061bf4bbd ; zip 2 753 832 octets. Seul le HTML
       change (les données effectifs/sorties/parcours sont inchangées).
+    → v139 (06/12) : LE CURSEUR DU PROFIL RÉAGIT DE NOUVEAU AU SURVOL, AU CLIC ET AU DOIGT.
+    • Anomalie signalée : depuis la v138, la ligne d'informations ne se mettait plus à
+      jour en survolant ou en touchant le profil.
+    • Cause : la ligne ayant été déplacée au-dessus du graphique, le sélecteur
+      profBox.querySelector("svg") trouvait d'abord la petite icône SVG de la ligne
+      d'informations au lieu du graphique. Les écouteurs pointermove / pointerdown /
+      click et le curseur bleu étaient donc attachés à l'icône, pas au profil.
+    • Correction : le graphique porte maintenant la classe profil-svg et il est
+      sélectionné explicitement (svg.profil-svg). Le curseur, la ligne pointillée et
+      les mises à jour de valeurs sont de nouveau sur le bon élément.
+    • Vérifié sur ordinateur : au départ 65 m / 0 km / 0 m / +0,0 % ; après un
+      pointermove à 55 % 35 m / 30,2 km / 253 m / +1,5 % ; après un pointerdown à
+      75 % 50 m / 42,3 km / 348 m / +3,3 % ; après un clic à 25 % 68 m / 12,1 km /
+      86 m / +0,0 %. Sur téléphone 390 × 844 : un glissement met à jour la ligne
+      (54 m / 33,2 km / 276 m / +0,6 %), les quatre icônes restent visibles au-dessus
+      du graphique, aucun débordement horizontal, aucune erreur console.
+    • HTML md5 052450ea28c7838372a6e6e4f5679e05 ; zip 2 753 844 octets. Seul le HTML
+      change (les données effectifs/sorties/parcours sont inchangées).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
