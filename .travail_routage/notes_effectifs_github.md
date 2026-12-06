@@ -917,6 +917,23 @@ secours)                                 (propriétés du script)       (Content
       seule carte par date (C_261121 et C_261128), effectifs 2 et 6, totaux 6 exercices /
       364,5 km / 2 322 m / 31 participants ; aucune erreur console.
     • HTML md5 05c4a0c2f6852deff4dc4e225ff23a51 ; zip 2 750 859 octets.
+    → v135 (06/12) : LE DÉFILEMENT D'UN PANNEAU NE DÉBORDE PLUS SUR LA PAGE.
+    • Anomalie : dans l'aide, une fois la liste arrivée en haut (ou en bas), continuer à
+      faire défiler au doigt ou à la molette entraînait l'écran des cartes situé derrière,
+      alors qu'il n'avait pas le focus.
+    • Correction : overscroll-behavior: contain sur les listes défilantes des panneaux
+      (#helpListe, #effListe, #parcListe, #ventRes) et sur les fenêtres Jours/Ajouter.
+      Le geste reste dans la liste quand elle est en butée ; au milieu, elle défile
+      normalement.
+    • Garde-fou JS (wheel + touch) pour les navigateurs sans overscroll-behavior
+      (iOS < 16, anciens Firefox/Chrome) : le défilement n'est bloqué qu'en butée haute
+      (geste vers le haut) ou basse (geste vers le bas), jamais au milieu.
+    • Vérifié : aide ouverte et liste en haut, un défilement de -400 px laisse la page à
+      sa position (scrollY 600) ; en bas, +400 px la laisse aussi à 600 ; au milieu, la
+      liste défile (1288 → 1588) sans bouger la page. Panneau fermé, la page défile
+      normalement (600 → 200). Aucune erreur console.
+    • HTML md5 76b1be922c1850e0128c02f111a2faff ; zip 2 751 894 octets. Seul le HTML
+      change (les données effectifs/sorties/parcours sont inchangées).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

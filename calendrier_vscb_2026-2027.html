@@ -214,6 +214,10 @@
   #helpPanel h3{margin:0 0 4px;font-size:1.05rem}
   #helpPanel .note{font-size:.78rem;color:var(--muted);margin:0 0 10px}
   #helpListe{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
+  /* Une liste de panneau garde le geste quand elle est en butée : le défilement ne doit pas
+     « chaîner » vers la page derrière (cartes, vue, stats). Le JS complète pour les anciens navigateurs. */
+  #helpListe, #effListe, #parcListe, #ventRes,
+  #joursModal .modal-content, #ajoutModal .modal-content{overscroll-behavior:contain}
   .helpItem{padding:8px 6px;border-bottom:1px solid rgba(234,88,12,.1);font-size:.9rem}
   .helpItem:last-child{border-bottom:none}
   .helpItem b{color:var(--accent-ink)}
@@ -3205,6 +3209,36 @@ document.getElementById("helpBtn").onclick = () => {
   ariaOuvre(document.getElementById("helpBtn"), helpPanel.style.display === "flex");
 };
 document.getElementById("helpFermer").onclick = () => { helpPanel.style.display = "none"; ariaOuvre(document.getElementById("helpBtn"), false); };
+
+// ---- Défilement : une liste de panneau garde le geste quand elle est en butée ----
+// Le CSS overscroll-behavior:contain suffit sur les navigateurs récents ; ce garde-fou
+// couvre les anciens (iOS < 16, Firefox/Chrome anciens) où le geste « chaîne » vers la page.
+(function(){
+  const zones = document.querySelectorAll("#helpListe, #effListe, #parcListe, #ventRes, #joursModal .modal-content, #ajoutModal .modal-content");
+  for (const el of zones) {
+    const enButée = dy => {               // dy > 0 : on veut descendre ; dy < 0 : monter
+      if (el.scrollHeight <= el.clientHeight + 1) return false;   // liste trop courte : rien à bloquer
+      return (dy < 0 && el.scrollTop <= 0) ||
+             (dy > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1);
+    };
+    el.addEventListener("wheel", e => {
+      if (e.deltaY && enButée(e.deltaY)) e.preventDefault();
+    }, { passive: false });
+    let dernierY = null;
+    el.addEventListener("touchstart", e => {
+      dernierY = e.touches[0] ? e.touches[0].clientY : null;
+    }, { passive: true });
+    el.addEventListener("touchmove", e => {
+      const t = e.touches[0]; if (!t || dernierY == null) return;
+      const dy = dernierY - t.clientY;    // doigt vers le haut = dy > 0 = descendre
+      dernierY = t.clientY;
+      if (enButée(dy)) e.preventDefault();
+    }, { passive: false });
+    const finGeste = () => { dernierY = null; };
+    el.addEventListener("touchend", finGeste, { passive: true });
+    el.addEventListener("touchcancel", finGeste, { passive: true });
+  }
+})();
 
 // ---- Mode sombre / clair (choix mémorisé, sinon réglage du système) ----
 function ariaOuvre(btn, ouvert){ if (btn) btn.setAttribute("aria-expanded", ouvert ? "true" : "false"); }
