@@ -960,6 +960,29 @@ secours)                                 (propriétés du script)       (Content
       Impression PDF : 20 pages, mini-cartes masquées, communes visibles, fond clair.
     • HTML md5 c558e8c9279f1cc48a22871de0cadfba ; zip 2 753 013 octets. Seul le HTML
       change (les données effectifs/sorties/parcours sont inchangées).
+    → v137 (06/12) : LIGNE D'INFOS DU PROFIL — ALTITUDE CUMULÉE ET ICÔNES MOBILES.
+    • Demande : sous le profil altimétrique, retirer « Restant : … jusqu'à Beauvoir »,
+      ajouter l'altitude cumulée, et sur téléphone remplacer les libellés Altitude,
+      Distance, Pente et Altitude cumulée par des pictogrammes comme sur la capture
+      jointe.
+    • La ligne affiche désormais, au passage du curseur ou du doigt : altitude,
+      distance, altitude cumulée (dénivelé positif depuis le départ) et pente. La
+      commune survolée reste affichée à la suite. « Restant » a disparu partout.
+    • L'altitude cumulée suit le profil et se recale sur le D+ officiel affiché en
+      haut de la fiche : la valeur en fin de parcours correspond exactement au D+
+      (57,1 km → 430 m), malgré la simplification du profil.
+    • Sur téléphone (≤ 760 px), les quatre libellés sont remplacés par de petites
+      icônes SVG de 15 px : flèche + montagne (altitude), double flèche entre deux
+      barres (distance), montagne pleine (altitude cumulée) et rampe (pente). Les
+      libellés restent présents pour les lecteurs d'écran ; sur ordinateur, ils sont
+      affichés normalement et les icônes sont masquées.
+    • Vérifié sur ordinateur : à 30,2 km, 35 m / 30,2 km / 235 m / +1,5 % ; en fin de
+      parcours, 430 m d'altitude cumulée, identique au D+ de la fiche. Sur téléphone
+      390 × 844 : les quatre icônes tiennent sur une ligne de 26 px, aucun
+      débordement horizontal. Mode sombre : icônes bleu clair lisibles. Aucune erreur
+      console.
+    • HTML md5 3b06a394a604b463b8edbb82c7ee5033 ; zip 2 753 810 octets. Seul le HTML
+      change (les données effectifs/sorties/parcours sont inchangées).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
