@@ -369,7 +369,7 @@
     body.vue-active #vueView .vue-km,body.vue-active #vueView .vue-d,
     body.vue-active #vueView .vue-ori{color:#111}
     body.vue-active #vueView .vue-meteo{font-size:9pt;color:#333}
-    body.vue-active #vueView .vue-communes{gap:0}
+    body.vue-active #vueView .vue-communes{display:block;gap:0}
     body.vue-active #vueView .vue-commune{background:none;border:none;padding:0;font-size:9pt;color:#222}
     body.vue-active #vueView .vue-commune:not(:last-child)::after{content:" – "}
     html.sombre body.vue-active #vueView .vue-container,html.sombre body.vue-active #vueView .vue-titre,
@@ -453,7 +453,7 @@
   html.sombre .ajout-form input{background:#0b1220;color:#e8eef7;border-color:#334155}
   html.sombre #ajoutModal .ajout-sub{color:#a9b6c8}
   /* corbeille des circuits ajoutés, dans la vue cartes */
-  #vueView .vue-del{margin-left:auto;background:none;border:0;color:#c0392b;font-size:1rem;cursor:pointer;
+  #vueView .vue-del{margin-left:0;background:none;border:0;color:#c0392b;font-size:1rem;cursor:pointer;
     padding:0 5px;border-radius:6px;line-height:1.2}
   #vueView .vue-del:hover{background:#fdecea}
   html.sombre #vueView .vue-del{color:#fca5a5}
@@ -475,33 +475,33 @@
      - à gauche : carte GPX (placeholder pour l'instant)
      - à droite : infos, météo, communes
   */
-  #vueView{display:none;max-width:1100px;margin:20px auto;padding:0 12px}
-  #vueView .vue-container{display:flex;gap:16px;margin-bottom:24px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  #vueView .vue-carte{position:relative;flex:0 0 340px;height:260px;background:var(--fond-carte) center/100% 100% no-repeat,#eef3ee;border-right:1px solid #cbd5c8;display:flex;align-items:center;justify-content:center;color:#4b5563;font-size:.9rem;overflow:hidden}
+  #vueView{display:none;max-width:1100px;margin:16px auto;padding:0 12px 80px}
+  #vueView .vue-container{display:flex;gap:12px;align-items:stretch;margin-bottom:10px;padding:8px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  #vueView .vue-carte{position:relative;flex:0 0 124px;height:96px;background:var(--fond-carte) center/100% 100% no-repeat,#eef3ee;border:1px solid #cbd5c8;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#4b5563;font-size:.7rem;overflow:hidden}
   #vueView .vue-carte svg{width:100%;height:100%;display:block}
-  #vueView .vue-cred{position:absolute;right:3px;bottom:2px;font-size:9px;color:#334155;background:rgba(255,255,255,.8);padding:0 3px;border-radius:3px;pointer-events:none}
+  #vueView .vue-cred{position:absolute;right:2px;bottom:1px;font-size:7px;color:#334155;background:rgba(255,255,255,.8);padding:0 2px;border-radius:3px;pointer-events:none}
   #vueToast{position:fixed;left:50%;top:14px;transform:translate(-50%,-12px);z-index:3000;max-width:92vw;background:#1e3a8a;color:#fff;padding:10px 16px;border-radius:10px;font:600 .88rem/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
   #vueToast.on{opacity:1;transform:translate(-50%,0)}
-  #vueView .vue-infos{flex:1;padding:16px;display:flex;flex-direction:column;gap:10px}
-  #vueView .vue-titre{font-size:1.25rem;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:10px}
-  #vueView .vue-meta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:1rem}
-  #vueView .vue-date{margin-left:auto;font-size:.85rem;font-weight:600;color:#64748b;text-transform:capitalize}
-  #vueView .vue-eff-box{display:inline-flex;align-items:center;gap:5px;font-size:.9rem;font-weight:600;color:#1e3a8a}
-  #vueView .eff{width:54px;font-size:.9rem;padding:3px 5px;margin-left:0}
+  #vueView .vue-infos{flex:1;min-width:0;padding:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  #vueView .vue-titre{font-size:1rem;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.2}
+  #vueView .vue-meta{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center;font-size:.85rem}
+  #vueView .vue-date{margin-left:auto;font-size:.74rem;font-weight:600;color:#64748b;text-transform:capitalize;white-space:nowrap}
+  #vueView .vue-eff-box{display:inline-flex;align-items:center;gap:4px;font-size:.82rem;font-weight:600;color:#1e3a8a}
+  #vueView .eff{width:46px;font-size:.82rem;padding:2px 4px;margin-left:0}
   #vueView .vue-container{cursor:pointer;transition:box-shadow .15s,border-color .15s}
   #vueView .vue-container:hover{border-color:#0ea5e9;box-shadow:0 3px 12px rgba(14,165,233,.18)}
-  #vueView .vue-imp{font-size:.7rem;font-weight:700;color:#fff;background:#0ea5e9;border-radius:5px;padding:1px 7px;text-transform:uppercase;letter-spacing:.03em}
-  #vueView .vue-km{font-size:1rem;font-weight:600;color:#0ea5e9}
-  #vueView .vue-d{font-size:1rem;font-weight:600;color:#c2410c}
-  #vueView .vue-ori{font-size:1rem;font-weight:600;color:#1e3a8a}
-  #vueView .vue-eff{font-size:1rem;color:#1e3a8a}
-  #vueView .vue-sep{border-top:1px solid #e2e8f0;margin:12px 0}
-  #vueView .vue-meteo{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.9rem;color:#475569}
-  #vueView .vue-vent{display:inline-flex;align-items:center;gap:5px}
-  #vueView .vue-wfl{display:inline-flex;align-items:center;justify-content:center;width:1.15rem;height:1.15rem;
-    border-radius:50%;background:#fff;border:1px solid rgba(234,88,12,.45);color:#c2410c;flex:0 0 auto}
-  #vueView .vue-wfl svg{display:block}
-  #vueView .vue-communes{display:flex;flex-wrap:wrap;gap:6px}
+  #vueView .vue-imp{font-size:.62rem;font-weight:700;color:#fff;background:#0ea5e9;border-radius:5px;padding:0 5px;text-transform:uppercase;letter-spacing:.03em}
+  #vueView .vue-km{font-size:.88rem;font-weight:600;color:#0ea5e9}
+  #vueView .vue-d{font-size:.88rem;font-weight:600;color:#c2410c}
+  #vueView .vue-ori{font-size:.88rem;font-weight:600;color:#1e3a8a}
+  #vueView .vue-eff{font-size:.88rem;color:#1e3a8a}
+  #vueView .vue-sep{display:none}
+  #vueView .vue-meteo{display:block;font-size:.78rem;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #vueView .vue-vent{display:inline-flex;align-items:center;gap:4px}
+  #vueView .vue-wfl{display:inline-flex;align-items:center;justify-content:center;width:1rem;height:1rem;
+    border-radius:50%;background:#fff;border:1px solid rgba(234,88,12,.45);color:#c2410c;flex:0 0 auto;vertical-align:-2px}
+  #vueView .vue-wfl svg{display:block;width:10px;height:10px}
+  #vueView .vue-communes{display:none}
   #vueView .vue-commune{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:3px 10px;font-size:.8rem;color:#334155}
   #vueView .vue-triinfo{margin:0 0 10px;padding:7px 12px;border-radius:9px;background:rgba(14,165,233,.12);
     border:1px solid rgba(14,165,233,.35);color:#0c4a6e;font-size:.84rem}
@@ -514,18 +514,28 @@
   #vueView .vue-vide-msg p{margin:0;max-width:540px;line-height:1.5}
   html.sombre #vueView .vue-vide-msg{color:#cbd5e1}
   @media (max-width:760px){
-    #vueView{margin:10px auto;padding:0 8px}
-    #vueView .vue-container{flex-direction:column;gap:0;margin-bottom:12px}
-    #vueView .vue-carte{flex:0 0 auto;width:100%;height:200px;border-right:0;border-bottom:1px solid #b7dcb7}
-    #vueView .vue-infos{padding:7px 10px 9px;gap:5px}
-    #vueView .vue-titre{font-size:1.1rem;gap:6px}
-    #vueView .vue-date{font-size:.8rem}
-    #vueView .vue-meta{gap:4px 10px}
-    #vueView .vue-sep{margin:1px 0}
-    #vueView .vue-meteo{gap:5px;font-size:.85rem}
-    #vueView .vue-communes{gap:4px}
+    #vueView{margin:6px auto;padding:0 8px 88px}
+    #vueView .vue-container{flex-direction:row;gap:8px;margin-bottom:7px;padding:6px;align-items:stretch;border-radius:10px}
+    #vueView .vue-carte{flex:0 0 96px;width:96px;height:72px;border:1px solid #cbd5c8;border-radius:6px}
+    #vueView .vue-infos{padding:0;gap:2px}
+    #vueView .vue-titre{font-size:.92rem;gap:4px}
+    #vueView .vue-date{font-size:.68rem}
+    #vueView .vue-meta{gap:2px 4px;font-size:.74rem}
+    #vueView .vue-km,#vueView .vue-d,#vueView .vue-ori{font-size:.74rem}
+    #vueView .vue-eff-box{font-size:.74rem;gap:3px}
+    #vueView .vue-meteo{font-size:.72rem}
+    #vueView .eff{width:32px;font-size:.74rem;padding:1px 2px}
     #vueView .vue-commune{padding:2px 8px;font-size:.76rem}
+    #vueView .vue-cred{font-size:5.5px}
   }
+  /* Bouton flottant ➕ : ajout d'un circuit depuis l'écran des cartes */
+  #fabAdd{display:none;position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:1100;width:56px;height:56px;border:0;border-radius:50%;background:#1e3a8a;color:#fff;font-size:2rem;font-weight:400;line-height:1;cursor:pointer;box-shadow:0 8px 22px rgba(15,23,42,.35);align-items:center;justify-content:center;transition:background .15s,transform .15s,box-shadow .15s}
+  body.vue-active #fabAdd{display:flex}
+  #fabAdd:hover{background:#0ea5e9;transform:translateY(-2px);box-shadow:0 12px 28px rgba(14,165,233,.4)}
+  #fabAdd:active{transform:translateY(0)}
+  html.sombre #fabAdd{background:#2563eb}
+  html.sombre #fabAdd:hover{background:#38bdf8}
+  @media print{ #fabAdd{display:none !important} }
   /* Boutons de vue dans toolbar */
   #vueBtn.actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
 
@@ -607,7 +617,8 @@
   html.sombre #vueToast{background:#1d4ed8}
   html.sombre #vueView .vue-container{background:#141d2f;border-color:rgba(148,163,184,.2)}
   html.sombre #vueView .vue-titre{color:#f1f5f9}
-  html.sombre #vueView .vue-ori,html.sombre #vueView .vue-eff{color:#bfdbfe}
+  html.sombre #vueView .vue-ori,html.sombre #vueView .vue-eff,
+  html.sombre #vueView .vue-eff-box{color:#bfdbfe}
   html.sombre #vueView .vue-km{color:#7dd3fc}
   html.sombre #vueView .vue-d{color:#fdba74}
   html.sombre #vueView .vue-date{color:#94a3b8}
@@ -740,7 +751,6 @@
     <button class="btn chiptri" data-k="km" title="Trier par distance (re-clic : inverse l'ordre)">📏 km</button>
     <button class="btn chiptri" data-k="asc" title="Trier par dénivelé (re-clic : inverse l'ordre)">⛰️ D+</button>
     <button class="btn chiptri" data-k="ori" title="Trier par orientation (re-clic : inverse l'ordre)">🧭 Orientation</button>
-    <button class="btn" id="vueAdd" title="Ajouter un circuit sur une date">➕ Insérer</button>
     <button class="btn" id="printBtn" title="Imprimer la saison au format compact, dans l'ordre de tri choisi">🖨️ Imprimer / PDF</button>
   </div>
   <div class="hint" id="searchHint" style="display:none;margin:2px 0 0;align-items:center;gap:10px;flex-wrap:wrap">
@@ -759,6 +769,7 @@
   <div id="circHead"></div>
   <div id="circView"></div>
   <div id="vueView"></div>
+  <button type="button" id="fabAdd" title="Ajouter un circuit" aria-label="Ajouter un circuit" aria-haspopup="dialog">+</button>
   <div id="statsView" aria-label="Statistiques des sorties">
     <div class="st-banner">
       <div class="st-top">
@@ -2120,8 +2131,8 @@ document.addEventListener("keydown", e => {
   const m = document.getElementById("ajoutModal");
   if (e.key === "Escape" && m && m.style.display === "flex") fermerAjout();
 });
-const vueAddBtn = document.getElementById("vueAdd");
-if (vueAddBtn) vueAddBtn.onclick = () => ouvrirAjout(null);
+const fabAdd = document.getElementById("fabAdd");
+if (fabAdd) fabAdd.onclick = () => ouvrirAjout(null);
 
 appliqueAjoutsLocaux();
 
@@ -3180,10 +3191,10 @@ document.getElementById("jsonEffImport").addEventListener("change", e => {
 // ---- Aide : panneau explicatif des fonctionnalités ----
 const helpPanel = document.getElementById("helpPanel");
 const helpItems = [
-  { t: "🧭 Barre de boutons", d: "Elle reste collée sous l'en-tête et occupe toute la largeur de l'écran. Elle réunit 🔍 Commune, 🧭 Vent, 📅 Aujourd'hui, 💾 Mes parcours, 👥 Effectifs, 📊 Stats, 📖 Aide, 📅 Jours et 🌓 (mode sombre). Sur ordinateur, les boutons passent à la ligne si nécessaire : ils sont tous visibles. Sur téléphone, ils tiennent sur une seule ligne que l'on fait glisser du doigt (une fine barre bleue apparaît quand il en reste à droite). En vue cartes, la ligne de tri et d'actions (📅 Date, 📏 km, ⛰️ D+, 🧭 Orientation, ➕ Insérer, 🖨️ Imprimer / PDF) glisse de la même façon : la barre reste ainsi sur deux lignes maximum. Dans la fiche circuit et le roadbook, seuls les boutons utiles à ces écrans restent affichés." },
+  { t: "🧭 Barre de boutons", d: "Elle reste collée sous l'en-tête et occupe toute la largeur de l'écran. Elle réunit 🔍 Commune, 🧭 Vent, 📅 Aujourd'hui, 💾 Mes parcours, 👥 Effectifs, 📊 Stats, 📖 Aide, 📅 Jours et 🌓 (mode sombre). Sur ordinateur, les boutons passent à la ligne si nécessaire : ils sont tous visibles. Sur téléphone, ils tiennent sur une seule ligne que l'on fait glisser du doigt (une fine barre bleue apparaît quand il en reste à droite). En vue cartes, la ligne de tri et d'actions (📅 Date, 📏 km, ⛰️ D+, 🧭 Orientation, 🖨️ Imprimer / PDF) glisse de la même façon : la barre reste ainsi sur deux lignes maximum. Dans la fiche circuit et le roadbook, seuls les boutons utiles à ces écrans restent affichés." },
   { t: "🌓 Mode sombre", d: "Le bouton 🌓 en fin de barre bascule entre fond clair et fond sombre (il devient ☀️ pour revenir au clair). La palette sombre reprend les couleurs du club et reste lisible : textes clairs, orange éclairci, boutons bleus. Le choix est mémorisé sur l'appareil ; sans choix explicite, le programme suit le réglage du système. L'impression reste toujours en clair." },
-  { t: "🖼️ Les cartes (écran principal)", d: "La page s'ouvre directement sur les cartes, qui constituent l'écran unique du programme (il n'y a plus de calendrier séparé) : chaque circuit s'affiche avec son mini-tracé à gauche, sur un fond de carte identique pour tous et embarqué dans la page (donc disponible hors connexion), et à droite le numéro, les km, le D+, l'orientation, le nombre de participants, la météo puis les communes traversées. Le champ 👥 permet de saisir l'effectif directement. Un clic sur une carte ouvre la fiche détaillée ; ↩ Retour ramène à la même place. 📅 Aujourd'hui place la prochaine sortie en haut. Les cartes ne montrent que les journées qui ont un circuit et respectent les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et propose « Afficher toutes les sorties »." },
-  { t: "➕ Insérer un circuit", d: "Le bouton ➕ Insérer de la barre des cartes et le bouton ➕ Circuit d'une fiche ouvrent la même fenêtre : date, libellé, distance, communes, D+ et orientation, avec un fichier GPX / KML / TCX facultatif. Un tracé fourni remplit automatiquement la distance, le D+, l'orientation et les communes traversées. La sortie apparaît aussitôt dans les cartes, la recherche, le filtre vent et l'impression. La corbeille 🗑 (dans les cartes ou la fiche) retire uniquement les circuits ajoutés à la main : les sorties du programme Dimanche/Mardi restent protégées. Les ajouts sont mémorisés sur l'appareil ; ⬇ Sauvegarder JSON produit sorties_ajoutees_vscb.json à déposer sur GitHub, et ⬆ Charger JSON fusionne un fichier." },
+  { t: "🖼️ Les cartes (écran principal)", d: "La page s'ouvre directement sur les cartes, qui constituent l'écran unique du programme (il n'y a plus de calendrier séparé) : chaque circuit s'affiche en ligne compacte : son mini-tracé à gauche, sur un fond de carte embarqué dans la page (donc disponible hors connexion) et cadré sur le tracé, et à droite le numéro, les km, le D+, l'orientation, le nombre de participants et la météo. Les communes traversées restent visibles dans la fiche détaillée. Plusieurs journées sont ainsi visibles d'un coup, et le bouton + flottant en bas à droite ajoute un circuit. Le champ 👥 permet de saisir l'effectif directement. Un clic sur une carte ouvre la fiche détaillée ; ↩ Retour ramène à la même place. 📅 Aujourd'hui place la prochaine sortie en haut. Les cartes ne montrent que les journées qui ont un circuit et respectent les filtres 📅 Jours et 🧭 Vent ; si aucun circuit ne correspond, un message l'explique et propose « Afficher toutes les sorties »." },
+  { t: "➕ Insérer un circuit", d: "Le bouton + flottant en bas à droite des cartes et le bouton ➕ Circuit d'une fiche ouvrent la même fenêtre : date, libellé, distance, communes, D+ et orientation, avec un fichier GPX / KML / TCX facultatif. Un tracé fourni remplit automatiquement la distance, le D+, l'orientation et les communes traversées. La sortie apparaît aussitôt dans les cartes, la recherche, le filtre vent et l'impression. La corbeille 🗑 (dans les cartes ou la fiche) retire uniquement les circuits ajoutés à la main : les sorties du programme Dimanche/Mardi restent protégées. Les ajouts sont mémorisés sur l'appareil ; ⬇ Sauvegarder JSON produit sorties_ajoutees_vscb.json à déposer sur GitHub, et ⬆ Charger JSON fusionne un fichier." },
   { t: "🖨️ Tri et impression", d: "En haut des cartes, les boutons 📅 Date, 📏 km, ⛰️ D+ et 🧭 Orientation classent toutes les sorties de la saison (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier compacte : les mini-cartes disparaissent, chaque sortie tient sur une ligne (date, circuit, km, D+, orientation, météo, communes), dans l'ordre de tri choisi." },
   { t: "Fiche circuit", d: "Cliquez sur une carte pour ouvrir la fiche : nom, communes traversées, et dans la barre du haut les boutons 🗺️ Tracé GPX (carte), 📍 Position, 🧭 Roadbook (tableau km/cap/altitude, imprimable), ⬇ Télécharger GPX, 📥 Importer un GPX, ♻️ Tracé officiel (après un import), ➕ Circuit, 🗑 Retirer (sorties ajoutées) et ↩ Retour. Le profil altimétrique est interactif : survolez, cliquez ou glissez (au doigt sur téléphone) pour lire la distance et l'altitude, le point bleu se place en même temps sur la carte. Quand plusieurs circuits sont affichés (sélection par le vent), un bouton par circuit permet de passer de l'un à l'autre." },
   { t: "📅 Jours", d: "Filtre l'affichage sur les jours de la semaine cochés : les cartes ne gardent alors que ces journées. Le filtre s'applique aussi aux statistiques 📊 : seuls les jours cochés avec au moins un participant sont comptés. Le bouton ☑ Tout cocher / ☐ Tout décocher sélectionne ou désélectionne les 7 jours d'un seul clic ; ✅ OK applique le filtre, Annuler ferme la fenêtre sans rien changer. À la réouverture, les cases reflètent toujours le filtre réellement actif." },
@@ -3631,25 +3642,63 @@ function vueToast(msg){
 }
 var VUE_MY_N = vueMercY(VUE_FOND.n), VUE_MY_S = vueMercY(VUE_FOND.s);
 
-// Mini-carte : le tracé du circuit sur un fond vert (aucune tuile, fonctionne hors ligne)
+// Cadrage de la mini-carte : on zoome sur l'emprise du tracé (avec une marge),
+// en gardant les proportions de la vignette. Renvoie aussi le réglage du fond
+// de carte pour que l'image et le tracé restent parfaitement alignés.
+function vueCropCarte(t){
+  if(!t || !t.pts || t.pts.length < 2) return null;
+  var xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+  t.pts.forEach(function(q){
+    var x = (q[1] - VUE_FOND.w) / (VUE_FOND.e - VUE_FOND.w);
+    var y = (VUE_MY_N - vueMercY(q[0])) / (VUE_MY_N - VUE_MY_S);
+    if (x < xmin) xmin = x;
+    if (x > xmax) xmax = x;
+    if (y < ymin) ymin = y;
+    if (y > ymax) ymax = y;
+  });
+  var marge = Math.max(xmax - xmin, ymax - ymin) * 0.18;
+  marge = Math.max(marge, 0.025);
+  xmin -= marge; xmax += marge; ymin -= marge; ymax += marge;
+  var ratio = 124 / 96;                                  // proportions de la vignette
+  var cx = (xmin + xmax) / 2, cy = (ymin + ymax) / 2;
+  var w = xmax - xmin, h = ymax - ymin;
+  if (w / h < ratio) w = h * ratio; else h = w / ratio;
+  if (w > 1) { w = 1; h = 1 / ratio; }
+  if (h > 1) { h = 1; w = ratio; }
+  xmin = Math.min(Math.max(cx - w / 2, 0), 1 - w);
+  ymin = Math.min(Math.max(cy - h / 2, 0), 1 - h);
+  return { x: xmin * 340, y: ymin * 260, w: w * 340, h: h * 260,
+           fx: w, fy: h, px: xmin, py: ymin };
+}
+
+// Mini-carte : le tracé du circuit sur le fond de carte embarqué (aucune tuile,
+// fonctionne hors ligne). Le cadrage suit le tracé pour qu'il reste lisible.
 function vueMiniCarte(t){
-  if(!t || !t.pts || t.pts.length < 2) return '<div class="vue-vide">Tracé indisponible</div>';
-  var W = 340, H = 260;
+  var crop = vueCropCarte(t);
+  if(!crop) return { svg: '<div class="vue-vide">Tracé indisponible</div>', style: "" };
   var src = t.pts, n = src.length;
   var pas = Math.max(1, Math.ceil(n / 160));
   var e = [];
   for(var i = 0; i < n; i += pas) e.push(src[i]);
   if(e[e.length - 1] !== src[n - 1]) e.push(src[n - 1]);
-  var X = function(q){ return (q[1] - VUE_FOND.w) / (VUE_FOND.e - VUE_FOND.w) * W; };
-  var Y = function(q){ return (VUE_MY_N - vueMercY(q[0])) / (VUE_MY_N - VUE_MY_S) * H; };
+  var X = function(q){ return (q[1] - VUE_FOND.w) / (VUE_FOND.e - VUE_FOND.w) * 340; };
+  var Y = function(q){ return (VUE_MY_N - vueMercY(q[0])) / (VUE_MY_N - VUE_MY_S) * 260; };
   var d = e.map(function(q, k){ return (k ? "L" : "M") + X(q).toFixed(1) + " " + Y(q).toFixed(1); }).join(" ");
   var a = e[0], b = e[e.length - 1];
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Tracé du circuit sur fond de carte">'
-    + '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/>'
-    + '<path d="' + d + '" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'
-    + '<circle cx="' + X(a).toFixed(1) + '" cy="' + Y(a).toFixed(1) + '" r="6" fill="#ea580c" stroke="#fff" stroke-width="2"/>'
-    + '<circle cx="' + X(b).toFixed(1) + '" cy="' + Y(b).toFixed(1) + '" r="4.5" fill="#0ea5e9" stroke="#fff" stroke-width="2"/>'
+  var s = crop.fx;                                       // échelle du cadrage
+  var svg = '<svg viewBox="' + crop.x.toFixed(1) + ' ' + crop.y.toFixed(1) + ' '
+    + crop.w.toFixed(1) + ' ' + crop.h.toFixed(1) + '" preserveAspectRatio="none" role="img" aria-label="Tracé du circuit sur fond de carte">'
+    + '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="' + (10.5 * s).toFixed(2) + '" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/>'
+    + '<path d="' + d + '" fill="none" stroke="#c0392b" stroke-width="' + (6 * s).toFixed(2) + '" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '<circle cx="' + X(a).toFixed(1) + '" cy="' + Y(a).toFixed(1) + '" r="' + (11 * s).toFixed(2) + '" fill="#ea580c" stroke="#fff" stroke-width="' + (4 * s).toFixed(2) + '"/>'
+    + '<circle cx="' + X(b).toFixed(1) + '" cy="' + Y(b).toFixed(1) + '" r="' + (8.5 * s).toFixed(2) + '" fill="#0ea5e9" stroke="#fff" stroke-width="' + (4 * s).toFixed(2) + '"/>'
     + '</svg>';
+  var sx = 100 / crop.fx, sy = 100 / crop.fy;
+  var px = crop.fx >= 0.999 ? 50 : crop.px / (1 - crop.fx) * 100;
+  var py = crop.fy >= 0.999 ? 50 : crop.py / (1 - crop.fy) * 100;
+  var style = 'background-size:' + sx.toFixed(2) + '% ' + sy.toFixed(2)
+    + '%;background-position:' + px.toFixed(2) + '% ' + py.toFixed(2) + '%';
+  return { svg: svg, style: style };
 }
 
 // écran d'où l'on vient et position à restituer en quittant la vue
@@ -3854,13 +3903,16 @@ function renderVue(){
     var day = it.day, c = it.c, idx = it.idx, key = it.key, t = it.t;
     var isImported = !!IMPORTS[key];
     var nb = EFFETIFS[key] || "";
+    var dp = day.date.split("-");
+    var dateCourt = (day.weekday ? day.weekday.slice(0, 3) + ". " : "") + dp[2] + "/" + dp[1] + "/" + dp[0].slice(2);
 
+    var mini = vueMiniCarte(t);
     html += '<div class="vue-container" data-iso="' + day.date + '" data-i="' + idx + '" data-key="' + escX(key) + '" title="Ouvrir la fiche détaillée du circuit">';
-    html += '<div class="vue-carte">' + vueMiniCarte(t) + '<span class="vue-cred">© OpenStreetMap</span></div>';
+    html += '<div class="vue-carte"' + (mini.style ? ' style="' + mini.style + '"' : '') + '>' + mini.svg + '<span class="vue-cred">© OpenStreetMap</span></div>';
     html += '<div class="vue-infos">';
     html += '<div class="vue-titre">🚴 ' + (c.roule ? "Parcours roulé " : "Circuit ") + escX(c.label)
           + (isImported ? ' <span class="vue-imp">importé</span>' : "")
-          + ' <span class="vue-date">' + (day.weekday || "") + " " + frDate(day.date) + '</span>'
+          + ' <span class="vue-date" title="' + escX((day.weekday || "") + " " + frDate(day.date)) + '">' + escX(dateCourt) + '</span>'
           + (c.ajoute ? '<button type="button" class="vue-del" data-key="' + escX(key) + '" title="Retirer ce circuit ajouté" aria-label="Retirer le circuit ajouté ' + escX(c.label) + '">🗑</button>' : "")
           + '</div>';
     html += '<div class="vue-meta">';

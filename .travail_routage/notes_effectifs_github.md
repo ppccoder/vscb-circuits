@@ -934,6 +934,32 @@ secours)                                 (propriétés du script)       (Content
       normalement (600 → 200). Aucune erreur console.
     • HTML md5 76b1be922c1850e0128c02f111a2faff ; zip 2 751 894 octets. Seul le HTML
       change (les données effectifs/sorties/parcours sont inchangées).
+    → v136 (06/12) : CARTES COMPACTES, MINI-CARTE CADRÉE ET BOUTON + FLOTTANT.
+    • Demande : à l'affichage des circuits, retrouver le visuel de la capture jointe
+      (petite carte à gauche, sans les puces de communes), et remplacer le bouton
+      « ➕ Insérer » de la barre par un bouton + sur l'écran, afin de voir au moins
+      quatre journées au lieu d'une.
+    • Chaque circuit tient maintenant sur une ligne compacte : vignette de 124 × 96 px
+      sur ordinateur, 96 × 72 px sur téléphone, puis numéro, date courte, km, D+,
+      orientation, effectif et météo. Les communes ne sont plus affichées sur les
+      cartes : elles restent dans la fiche détaillée et dans l'impression.
+    • La vignette est cadrée sur l'emprise du tracé (marge de 18 %, proportions de la
+      vignette) au lieu de montrer toute la région : le tracé occupe la carte et reste
+      lisible. Le fond de carte embarqué est agrandi et repositionné avec le même
+      cadrage, donc l'image et le tracé restent alignés. Épaisseur du tracé et taille
+      des repères start/arrivée recalculées pour rester constantes à l'écran.
+    • Le bouton + flottant (bas à droite) ouvre la même fenêtre d'ajout que l'ancien
+      bouton de la barre ; « ➕ Insérer » est retiré de la barre des cartes. Le bouton
+      est masqué hors de la vue cartes et à l'impression. Une marge basse de 80 px
+      (88 px sur téléphone) évite qu'il masque la dernière carte.
+    • Aide mise à jour (ligne compacte, communes dans la fiche, bouton + flottant).
+    • Vérifié sur ordinateur : 159 cartes, 8 visibles d'un coup, aucune erreur console,
+      aucun viewBox ni style NaN. Sur téléphone 390 × 844 : 6 cartes visibles en haut,
+      10 après défilement (5 journées), carte de 86 px, aucun débordement horizontal ;
+      le bouton + ouvre bien la fenêtre d'ajout (date du jour). Mode sombre vérifié.
+      Impression PDF : 20 pages, mini-cartes masquées, communes visibles, fond clair.
+    • HTML md5 c558e8c9279f1cc48a22871de0cadfba ; zip 2 753 013 octets. Seul le HTML
+      change (les données effectifs/sorties/parcours sont inchangées).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
