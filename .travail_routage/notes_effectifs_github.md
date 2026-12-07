@@ -1081,6 +1081,29 @@ secours)                                 (propriétés du script)       (Content
       Zéro erreur console.
     • HTML md5 da1733623246179da049fce451d5b636 ; zip 2 758 964 octets. Seul le HTML
       change (les données effectifs/sorties/parcours sont inchangées).
+    → v143 (07/12) : COMMUNES TRAVERSÉES — SEULEMENT LES CIRCUITS PARCOURUS.
+    • Demande : le panneau des communes ne doit compter que les circuits réellement
+      roulés (effectif supérieur à 0) dans la période et les jours sélectionnés.
+    • Le calcul s'appuie désormais sur la liste des exercices de stCollecte(), qui
+      applique déjà les trois filtres : effectif > 0, période S / M / A / 30 J et
+      jours cochés dans 📅 Jours. Les circuits sans participant sont donc ignorés.
+    • La déduplication est conservée : une commune ou un lieu-dit présent plusieurs
+      fois sur un même circuit (départ/arrivée, boucle) n'est compté qu'une fois pour
+      ce circuit. Un même circuit roulé deux fois compte pour deux exercices.
+    • Les textes ont été ajustés : note du panneau, aide 📅 Jours et aide 📊 Stats
+      indiquent que seuls les circuits parcourus (au moins un participant) sont pris
+      en compte. Le panneau vide distingue « aucun jour sélectionné » et « aucun
+      circuit parcouru sur cette période », avec un rappel de 👥 Effectifs.
+    • Vérifié sur ordinateur : année 2026 → 6 exercices, 47 communes/lieux-dits,
+      69 passages (Deux-Sèvres 42/64, Charente-Maritime 5/5) ; mois → 2 exercices,
+      19/21 ; semaine → 0/0 (aucune sortie cette semaine) ; 30 J → 47/69. Filtre des
+      jours : mardi seul → 3 exercices, 33/39 ; samedi seul → 3 exercices, 22/30 ;
+      dimanche seul → 0/0 avec le message dédié. Sur téléphone 390 × 844 : 2 colonnes,
+      panneau de 351 px, aucun débordement horizontal. Mode sombre et impression
+      simulée en clair (3 colonnes, texte noir, fond blanc) vérifiés. Zéro erreur
+      console.
+    • HTML md5 ab2b598cd6b50f7c63cad87a31d14aa2 ; zip 2 795 352 octets. Seul le HTML
+      change (les données effectifs/sorties/parcours sont inchangées).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
