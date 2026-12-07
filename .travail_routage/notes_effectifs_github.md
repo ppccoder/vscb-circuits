@@ -1018,6 +1018,22 @@ secours)                                 (propriétés du script)       (Content
       du graphique, aucun débordement horizontal, aucune erreur console.
     • HTML md5 052450ea28c7838372a6e6e4f5679e05 ; zip 2 753 844 octets. Seul le HTML
       change (les données effectifs/sorties/parcours sont inchangées).
+    → v140 (07/12) : LA COMMUNE SURVOLÉE S'AFFICHE ENTRE L'ORIENTATION ET LES ICÔNES.
+    • Demande : lors du survol du profil, afficher la commune sous la ligne d'orientation
+      (km / D+ / orientation) et au-dessus de la ligne des icônes, au lieu de la laisser
+      à la fin de cette ligne.
+    • Une ligne dédiée « 🏘️ Commune : … » est maintenant placée entre le bloc
+      d'orientation et la ligne altitude / distance / altitude cumulée / pente. Elle
+      affiche le numéro et le nom de la commune survolée, comme la bulle de la carte.
+    • La ligne garde une hauteur réservée et affiche « — » hors commune : le graphique
+      ne monte ni ne descend quand la commune apparaît ou disparaît, donc le curseur
+      ne saute pas pendant le glissement.
+    • Vérifié sur ordinateur : à 13 km, « 2. Chizé » s'affiche entre l'orientation
+      (bas à 724 px) et les icônes (haut à 765 px), au-dessus du graphique (798 px).
+      Sur téléphone 390 × 844 : ligne de 19 px, icônes sur 27 px, aucun débordement
+      horizontal, aucune erreur console.
+    • HTML md5 b892ae9313569a169562fca73f1254dc ; zip 2 753 916 octets. Seul le HTML
+      change (les données effectifs/sorties/parcours sont inchangées).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
