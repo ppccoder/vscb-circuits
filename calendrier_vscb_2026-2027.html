@@ -347,6 +347,26 @@
     #statsView .st-table .st-date small{font-size:.62rem}
   }
   .st-empty-msg{padding:10px 4px;color:#64748b;font-size:.85rem;line-height:1.5}
+  /* Communes traversées, groupées par département */
+  .st-com-panel .st-com-tot{margin:0 0 4px;font-size:.8rem;color:#475569}
+  .st-com-panel .st-com-tot b{color:#1e3a8a}
+  .st-dept{margin-top:12px}
+  .st-dept h4{margin:0 0 4px;font-size:.82rem;font-weight:800;color:#1e3a8a;display:flex;
+    align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    border-bottom:1px solid rgba(30,58,138,.14);padding-bottom:3px}
+  .st-dept h4 span{font-size:.7rem;font-weight:600;color:#64748b}
+  .st-com-grid{list-style:none;margin:0;padding:0;display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:0 14px}
+  .st-com-grid li{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    padding:3px 0;border-bottom:1px dashed rgba(148,163,184,.28);font-size:.8rem;line-height:1.25;color:#334155}
+  .st-com-n{min-width:0;overflow-wrap:anywhere}
+  .st-com-c{flex:0 0 auto;min-width:24px;text-align:center;font-weight:700;font-size:.72rem;
+    font-variant-numeric:tabular-nums;color:#0c4a6e;background:rgba(14,165,233,.13);border-radius:999px;padding:1px 6px}
+  @media (max-width:760px){
+    .st-com-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0 10px}
+    .st-com-grid li{font-size:.74rem}
+    .st-dept h4{font-size:.78rem}
+  }
   html.sombre #statsView .st-kpi,html.sombre #statsView .st-panel{background:#141d2f;border-color:rgba(148,163,184,.2)}
   html.sombre #statsView .st-kpi .st-v{color:#bfdbfe}
   html.sombre #statsView .st-kpi.k-km .st-v{color:#7dd3fc}
@@ -361,6 +381,12 @@
   html.sombre #statsView .st-cell.st-empty,html.sombre #statsView .st-cell.st-out{background:transparent;color:#64748b}
   html.sombre #statsView .st-month{background:rgba(15,23,42,.55);border-color:#26334c}
   html.sombre #statsView .st-table td{border-bottom-color:#26334c}
+  html.sombre #statsView .st-com-panel .st-com-tot{color:#94a3b8}
+  html.sombre #statsView .st-com-panel .st-com-tot b,html.sombre #statsView .st-dept h4{color:#bfdbfe}
+  html.sombre #statsView .st-dept h4{border-bottom-color:#26334c}
+  html.sombre #statsView .st-dept h4 span{color:#94a3b8}
+  html.sombre #statsView .st-com-grid li{color:#e2e8f0;border-bottom-color:#26334c}
+  html.sombre #statsView .st-com-c{background:rgba(14,165,233,.22);color:#bae6fd}
   html.sombre #statsView .st-table .st-date{color:#e2e8f0}
   html.sombre #statsView .st-table .st-date small{color:#94a3b8}
   html.sombre #statsView .st-actions .btn{background:#172238;border-color:#60a5fa;color:#dbeafe}
@@ -419,6 +445,15 @@
     body.stats-active #statsView .st-dot{background:#c00 !important;box-shadow:none;
       -webkit-print-color-adjust:exact;print-color-adjust:exact}
     body.stats-active #statsView .st-table{font-size:9pt}
+    body.stats-active #statsView .st-com-panel{break-inside:auto;page-break-inside:auto}
+    body.stats-active #statsView .st-dept h4{color:#111 !important;border-bottom-color:#bbb;
+      break-after:avoid;page-break-after:avoid}
+    body.stats-active #statsView .st-dept h4 span{color:#444 !important}
+    body.stats-active #statsView .st-com-grid{grid-template-columns:repeat(3,1fr);gap:0 12px}
+    body.stats-active #statsView .st-com-grid li{font-size:8.5pt;color:#111 !important;
+      border-bottom-color:#ddd;break-inside:avoid;page-break-inside:avoid}
+    body.stats-active #statsView .st-com-c{background:#eef2f7 !important;color:#111 !important}
+    body.stats-active #statsView .st-com-tot,body.stats-active #statsView .st-com-tot b{color:#111 !important}
   }
   /* Résultats de recherche */
   #results{display:none;padding-top:8px}
@@ -3279,14 +3314,14 @@ const helpItems = [
   { t: "➕ Insérer un circuit", d: "Le bouton + flottant en bas à droite des cartes et le bouton ➕ Circuit d'une fiche ouvrent la même fenêtre : date, libellé, distance, communes, D+ et orientation, avec un fichier GPX / KML / TCX facultatif. Un tracé fourni remplit automatiquement la distance, le D+, l'orientation et les communes traversées. La sortie apparaît aussitôt dans les cartes, la recherche, le filtre vent et l'impression. La corbeille 🗑 (dans les cartes ou la fiche) retire uniquement les circuits ajoutés à la main : les sorties du programme Dimanche/Mardi restent protégées. Les ajouts sont mémorisés sur l'appareil ; ⬇ Sauvegarder JSON produit sorties_ajoutees_vscb.json à déposer sur GitHub, et ⬆ Charger JSON fusionne un fichier." },
   { t: "🖨️ Tri et impression", d: "En haut des cartes, les boutons 📅 Date, 📏 km, ⛰️ D+ et 🧭 Orientation classent toutes les sorties de la saison (un second clic sur 📏 km, ⛰️ D+ ou 🧭 Orientation inverse l'ordre). 🖨️ Imprimer / PDF produit une version papier compacte : les mini-cartes disparaissent, chaque sortie tient sur une ligne (date, circuit, km, D+, orientation, météo, communes), dans l'ordre de tri choisi." },
   { t: "Fiche circuit", d: "Cliquez sur une carte pour ouvrir la fiche : nom, communes traversées, et dans la barre du haut les boutons 🗺️ Tracé GPX (carte), 📍 Position, 🧭 Roadbook (tableau km/cap/altitude, imprimable), ⬇ Télécharger GPX, 📥 Importer un GPX, ♻️ Tracé officiel (après un import), ➕ Circuit, 🗑 Retirer (sorties ajoutées) et ↩ Retour. Le profil altimétrique est interactif : survolez, cliquez ou glissez (au doigt sur téléphone) pour lire la distance, l'altitude, l'altitude cumulée et la pente ; la commune survolée s'affiche entre l'orientation et les icônes, et le point bleu se place en même temps sur la carte. Quand plusieurs circuits sont affichés (sélection par le vent), un bouton par circuit permet de passer de l'un à l'autre." },
-  { t: "📅 Jours", d: "Filtre l'affichage sur les jours de la semaine cochés : les cartes ne gardent alors que ces journées. Le filtre s'applique aussi aux statistiques 📊 : seuls les jours cochés avec au moins un participant sont comptés. Le bouton ☑ Tout cocher / ☐ Tout décocher sélectionne ou désélectionne les 7 jours d'un seul clic ; ✅ OK applique le filtre, Annuler ferme la fenêtre sans rien changer. À la réouverture, les cases reflètent toujours le filtre réellement actif." },
+  { t: "📅 Jours", d: "Filtre l'affichage sur les jours de la semaine cochés : les cartes ne gardent alors que ces journées. Le filtre s'applique aussi aux statistiques 📊 : seuls les jours cochés sont comptés (le détail des exercices ne retient que ceux avec au moins un participant, les communes traversées portent sur tous les circuits de ces jours). Le bouton ☑ Tout cocher / ☐ Tout décocher sélectionne ou désélectionne les 7 jours d'un seul clic ; ✅ OK applique le filtre, Annuler ferme la fenêtre sans rien changer. À la réouverture, les cases reflètent toujours le filtre réellement actif." },
   { t: "🧭 Filtre « vent »", d: "Sélectionnez une direction de vent sur la rose : le programme retient les circuits dont la première moitié se fait face au vent et la deuxième sous le vent, et les cartes n'affichent que ceux-là. Dans la liste, cliquez un circuit pour le retenir (max 5) : les cartes ne gardent alors que les circuits retenus, un second clic les ôte. Sans sélection, toutes les correspondances s'affichent. Le bouton central active ou désactive le filtre ; le nombre retenu apparaît sur le bouton 🧭." },
   { t: "🔍 Recherche commune", d: "Cliquez sur le bouton 🔍 Commune : une fenêtre s'ouvre. Tapez le nom d'une commune (ex. Coulon, Chizé…) puis ✅ OK (ou la touche Entrée) pour afficher tous les circuits qui la traversent ; ✖ Annuler ferme la fenêtre. Si le nom n'est pas trouvé, un message d'anomalie le signale et la fenêtre reste ouverte pour corriger la saisie. Les résultats s'affichent à la place des cartes ; le bouton ↩ Toutes les sorties (toujours visible) les referme et revient aux cartes. Chaque résultat est cliquable pour ouvrir la fiche correspondante." },
   { t: "📅 Aujourd'hui", d: "Place la prochaine sortie en haut de l'écran des cartes (ou la première de la saison si elle est terminée). Depuis les résultats de recherche, le bouton revient d'abord aux cartes." },
   { t: "📥 Importer un GPX", d: "Sur la fiche d'un circuit (ou d'une sortie ajoutée), importez un fichier GPX exporté de votre appli (Strava, Suunto, etc.) ou au format TCX/KML. Le tracé, les km, le profil, les communes traversées et le GPX téléchargeable sont remplacés par votre parcours réel. Les communes sont déduites des limites communales : dans l'ordre du parcours, et une même commune réapparaît si vous y repassez (aller-retour). L'orientation 🧭 est recalculée selon l'axe de la plus grande diagonale du parcours (du premier au second point le plus éloigné, dans le sens du tracé). ♻️ Tracé officiel restaure le GPX et l'orientation du club." },
   { t: "💾 Mes parcours", d: "Liste tous les parcours GPX importés de cet appareil. Ceux publiés dans parcours_roules_vscb.json sur GitHub sont rechargés automatiquement à chaque démarrage (un import fait sur l'appareil reste prioritaire s'il est plus récent, un parcours retiré ne revient pas). Permet aussi de sauvegarder tous les imports dans ce fichier JSON et d'en recharger un (fusion). Chaque parcours peut être retiré individuellement." },
   { t: "👥 Effectifs", d: "Saisissez le nombre de cyclistes présents à chaque sortie dans le petit champ placé à droite de chaque circuit, sur les cartes. Une valeur à 0 ou vide fait disparaître la sortie partout : cartes, panneau, export et fusion. Le panneau 👥 Effectifs ne liste que les sorties avec au moins 1 cycliste ; il propose ⬇ Sauvegarder JSON (export dans effectifs_vscb.json) et ⬆ Charger JSON (fusion). Les données sont mémorisées sur l'appareil et se mettent à jour automatiquement au démarrage depuis effectifs.json publié sur GitHub." },
-  { t: "📊 Stats", d: "Ouvre la page des statistiques calculées à partir des effectifs saisis : une sortie sans participant n'est pas comptée, et un exercice correspond à un circuit comptant au moins un cycliste. Les boutons S, M, A et 30 J choisissent la période (semaine en cours lundi→dimanche, mois en cours, année civile, 30 derniers jours) ; la période A (année civile) est sélectionnée par défaut et il n'y a pas de flèches, un clic sur la période suffit. Les statistiques respectent le filtre 📅 Jours : si seul mardi est coché, les totaux ne portent que sur les mardis avec participants. La page affiche le nombre d'exercices, la distance et le D+ (d'après les tracés GPX), les participants, un calendrier adapté à la période avec un point rouge sur chaque journée active, et le détail de chaque exercice. 🖨️ Imprimer / PDF imprime uniquement ce récapitulatif." },
+  { t: "📊 Stats", d: "Ouvre la page des statistiques calculées à partir des effectifs saisis : une sortie sans participant n'est pas comptée, et un exercice correspond à un circuit comptant au moins un cycliste. Les boutons S, M, A et 30 J choisissent la période (semaine en cours lundi→dimanche, mois en cours, année civile, 30 derniers jours) ; la période A (année civile) est sélectionnée par défaut et il n'y a pas de flèches, un clic sur la période suffit. Les statistiques respectent le filtre 📅 Jours : si seul mardi est coché, les totaux ne portent que sur les mardis avec participants. La page affiche le nombre d'exercices, la distance et le D+ (d'après les tracés GPX), les participants, un calendrier adapté à la période avec un point rouge sur chaque journée active, et le détail de chaque exercice. Elle ajoute les communes traversées, groupées par département : chaque commune ou lieu-dit est compté une fois par circuit, même si le parcours y passe plusieurs fois, avec son nombre de passages ; ce tableau porte sur tous les circuits de la période, avec ou sans effectif saisi. 🖨️ Imprimer / PDF imprime uniquement ce récapitulatif." },
   { t: "🌦️ Météo", d: "Chaque carte affiche la météo prévue ou observée : icône, température à l'heure de départ (9 h le dimanche en hiver, 8 h 30 en été ; 13 h 30 le mardi en hiver, 14 h en été ; 9 h les autres jours), puis le vent avec une flèche orientée dans le sens où il va, sa vitesse en km/h et la direction d'où il vient (ex. « 15 km/h de ENE », 16 directions). Survolez la ligne pour le détail (min/max, pluie, direction). Les données viennent de meteo.json sur GitHub ; si une date manque, la page interroge Open-Meteo (Beauvoir-sur-Niort) et conserve le résultat sur l'appareil." },
   { t: "Hors-ligne", d: "Une fois les tracés téléchargés au moins une fois, une copie est conservée dans le navigateur (IndexedDB) : les cartes et les circuits fonctionnent sans connexion, le fond de carte étant embarqué dans la page. Une copie de secours des imports, effectifs et sorties ajoutées peut aussi être exportée en JSON." }
 ];
@@ -4104,6 +4139,310 @@ var vueViewEl0 = document.getElementById("vueView");
 if(vueViewEl0) vueViewEl0.style.setProperty("--fond-carte", 'url("' + VUE_FOND_IMG + '")');
 
 /* ===================== Statistiques ===================== */
+/* Communes traversées : chaque nom utilisé dans les circuits (commune ou lieu-dit)
+   est rattaché à une commune affichée et à son département. Les variantes
+   d'écriture (St/St-, s/B, majuscules, accents) sont regroupées pour ne compter
+   qu'une fois la même commune sur un circuit. Table construite à partir des noms
+   réellement présents dans le planning ; un nom inconnu reste affiché avec la
+   mention « Département non précisé ». */
+const STOP_COMMUNE = {
+  "Aulnay":["Aulnay","17"],
+  "Benon":["Benon","17"],
+  "Blanzay-sur-Boutonne":["Blanzay-sur-Boutonne","17"],
+  "Boisse":["Boisse","17"],
+  "Boisseuil":["Boisseuil","17"],
+  "Brie":["Brie","17"],
+  "Chabosse":["Chabosse","17"],
+  "Chaussée de Marsais":["Chaussée de Marsais","17"],
+  "La Chaussée de Marsais":["Chaussée de Marsais","17"],
+  "Coivert":["Coivert","17"],
+  "Courant":["Courant","17"],
+  "Courçon":["Courçon","17"],
+  "Cram Chaban":["Cram-Chaban","17"],
+  "Cram-Chaban":["Cram-Chaban","17"],
+  "Dampierre":["Dampierre-sur-Boutonne","17"],
+  "Dampierre s/B":["Dampierre-sur-Boutonne","17"],
+  "Dampierre s/Boutonne":["Dampierre-sur-Boutonne","17"],
+  "Dampierre-sur-Boutonne":["Dampierre-sur-Boutonne","17"],
+  "Doeuil s/le M":["Doeuil-sur-le-Mignon","17"],
+  "Doeuil s/le Mignon":["Doeuil-sur-le-Mignon","17"],
+  "Fontenuza":["Fontenuza","17"],
+  "La Benate":["La Benâte","17"],
+  "La Benâte":["La Benâte","17"],
+  "la Benate":["La Benâte","17"],
+  "La Chapelle Bâton":["La Chapelle-Bâton","17"],
+  "la Chapelle Bâton":["La Chapelle-Bâton","17"],
+  "La Laigne":["La Laigne","17"],
+  "La Ronde":["La Ronde","17"],
+  "la Ronde":["La Ronde","17"],
+  "La Ville aux Moines":["La Ville-aux-Moines","17"],
+  "La Villedieu":["La Villedieu","17"],
+  "la Villedieu":["La Villedieu","17"],
+  "Le Coudret":["Le Coudret","17"],
+  "Le Rond Point":["Le Rond-Point","17"],
+  "Le Rond-Point":["Le Rond-Point","17"],
+  "le Rond-Point":["Le Rond-Point","17"],
+  "Les Eglises d'Argenteuil":["Les Églises-d'Argenteuil","17"],
+  "Loulay":["Loulay","17"],
+  "Lozay":["Lozay","17"],
+  "Marsais":["Marsais","17"],
+  "Migré":["Migré","17"],
+  "Nuaillé":["Nuaillé-sur-Boutonne","17"],
+  "Nuaillé s/B":["Nuaillé-sur-Boutonne","17"],
+  "Néré":["Néré","17"],
+  "Paillé":["Paillé","17"],
+  "Poléon":["Poléon","17"],
+  "Pouzou":["Pouzou","17"],
+  "Puybardon":["Puybardon","17"],
+  "Puymoreau":["Puymoreau","17"],
+  "St Denis du Pin":["Saint-Denis-du-Pin","17"],
+  "Carrefour de St Félix":["Saint-Félix","17"],
+  "St Felix":["Saint-Félix","17"],
+  "St Félix":["Saint-Félix","17"],
+  "St Georges de L":["Saint-Georges-de-Longuepierre","17"],
+  "St Georges de Longuepierre":["Saint-Georges-de-Longuepierre","17"],
+  "St Georges du Bois":["Saint-Georges-du-Bois","17"],
+  "St Léger":["Saint-Léger","17"],
+  "St Mandé":["Saint-Mandé-sur-Brédoire","17"],
+  "St Mandé de Brédoire":["Saint-Mandé-sur-Brédoire","17"],
+  "St Mandé s/Brédoire":["Saint-Mandé-sur-Brédoire","17"],
+  "St Martial":["Saint-Martial","17"],
+  "St Martin de la Coudre":["Saint-Martin-de-la-Coudre","17"],
+  "St Pardoux":["Saint-Pardoux","17"],
+  "St Pierre d'Amilly":["Saint-Pierre-d'Amilly","17"],
+  "St Saturnin du Bois":["Saint-Saturnin-du-Bois","17"],
+  "Saint-Séverin-sur-Boutonne":["Saint-Séverin-sur-Boutonne","17"],
+  "St Séverin":["Saint-Séverin-sur-Boutonne","17"],
+  "Saleignes":["Saleignes","17"],
+  "Salles les Aulnay":["Salles-les-Aulnay","17"],
+  "Surgères":["Surgères","17"],
+  "Tout Y Faut":["Tout-Y-Faut","17"],
+  "Tout y Faut":["Tout-Y-Faut","17"],
+  "Vergné":["Vergné","17"],
+  "Vervant":["Vervant","17"],
+  "Villeneuve la C":["Villeneuve-la-Comtesse","17"],
+  "Villeneuve la Comtesse":["Villeneuve-la-Comtesse","17"],
+  "Villeneuve la Comtessse":["Villeneuve-la-Comtesse","17"],
+  "Villenouvelle":["Villenouvelle","17"],
+  "Vouhé":["Vouhé","17"],
+  "Aiffres":["Aiffres","79"],
+  "Le Bourg d'Aiffres":["Aiffres","79"],
+  "Aigonnay":["Aigonnay","79"],
+  "Amuré":["Amuré","79"],
+  "Arçais":["Arçais","79"],
+  "Asnières":["Asnières-en-Poitou","79"],
+  "Asnières en Poitou":["Asnières-en-Poitou","79"],
+  "Aubigné":["Aubigné","79"],
+  "Bas Mairé":["Bas Mairé","79"],
+  "Basse":["Bassé","79"],
+  "Bassé":["Bassé","79"],
+  "Beaussais":["Beaussais","79"],
+  "Beaussais-Vitré":["Beaussais","79"],
+  "Beauvoir":["Beauvoir-sur-Niort","79"],
+  "Boisserolles":["Boisserolles","79"],
+  "Brieuil s/Chizé":["Brieuil-sur-Chizé","79"],
+  "Brioux":["Brioux-sur-Boutonne","79"],
+  "Brioux s/Boutonne":["Brioux-sur-Boutonne","79"],
+  "Brûlain":["Brûlain","79"],
+  "Carrefour Ste Geneviève":["Carrefour Sainte-Geneviève","79"],
+  "Carrefour de l'Hermitain":["Carrefour de l'Hermitain","79"],
+  "Carville":["Carville","79"],
+  "Celles s/B":["Celles-sur-Belle","79"],
+  "Celles s/Belle":["Celles-sur-Belle","79"],
+  "Celles-sur-Belle":["Celles-sur-Belle","79"],
+  "Celles/Belle":["Celles-sur-Belle","79"],
+  "Chalusson":["Chalusson","79"],
+  "Chalussson":["Chalusson","79"],
+  "Chauray":["Chauray","79"],
+  "Cherves":["Cherves","79"],
+  "Cherveux":["Cherveux","79"],
+  "Chez Morin":["Chez Morin","79"],
+  "Chizé":["Chizé","79"],
+  "Chérigné":["Chérigné","79"],
+  "Coulon":["Coulon","79"],
+  "Coulonges":["Coulonges","79"],
+  "Croué":["Croué","79"],
+  "Crézières":["Crézières","79"],
+  "Douhault":["Douhault","79"],
+  "Ensigné":["Ensigné","79"],
+  "Faye s/Ardin":["Faye-sur-Ardin","79"],
+  "Fleury":["Fleury","79"],
+  "Fontenille":["Fontenille","79"],
+  "Fors":["Fors","79"],
+  "Fressines":["Fressines","79"],
+  "Frontenay":["Frontenay-Rohan-Rohan","79"],
+  "Glandes":["Glandes","79"],
+  "Gd Mauduit":["Grand Mauduit","79"],
+  "Gr Mauduit":["Grand Mauduit","79"],
+  "Le Gd Mauduit":["Grand Mauduit","79"],
+  "Le Grand Mauduit":["Grand Mauduit","79"],
+  "le Gd Mauduit":["Grand Mauduit","79"],
+  "le Grand Mauduit":["Grand Mauduit","79"],
+  "Granzay":["Granzay-Gript","79"],
+  "Gript":["Granzay-Gript","79"],
+  "Irleau":["Irleau","79"],
+  "Juillé":["Juillé","79"],
+  "Juscorps":["Juscorps","79"],
+  "La Blotière":["La Blotière","79"],
+  "la Blotière":["La Blotière","79"],
+  "La Chauvière":["La Chauvière","79"],
+  "la Chauvière":["La Chauvière","79"],
+  "La Chesnay":["La Chesnay","79"],
+  "la Chesnay":["La Chesnay","79"],
+  "La Foye M":["La Foye-Monjault","79"],
+  "La Foye Monjault":["La Foye-Monjault","79"],
+  "La Foye- Monjault":["La Foye-Monjault","79"],
+  "La Foye-M":["La Foye-Monjault","79"],
+  "La Foye-Monjault":["La Foye-Monjault","79"],
+  "La FoyeMonjault":["La Foye-Monjault","79"],
+  "la Foye- Monjault":["La Foye-Monjault","79"],
+  "la Foye-M":["La Foye-Monjault","79"],
+  "la Foye-Monjault":["La Foye-Monjault","79"],
+  "La Garette":["La Garette","79"],
+  "la Garette":["La Garette","79"],
+  "La Grange":["La Grange","79"],
+  "La Maçonne":["La Maçonne","79"],
+  "la Maçonne":["La Maçonne","79"],
+  "La Mirauderie":["La Mirauderie","79"],
+  "La Rochenard":["La Rochénard","79"],
+  "la Rochenard":["La Rochénard","79"],
+  "La Tiffardière":["La Tiffardière","79"],
+  "la Tiffardière":["La Tiffardière","79"],
+  "Le Bourdet":["Le Bourdet","79"],
+  "le Bourdet":["Le Bourdet","79"],
+  "Le Bousseau":["Le Bousseau","79"],
+  "Le Grand Bousseau":["Le Bousseau","79"],
+  "Petit Bousseau":["Le Bousseau","79"],
+  "le Bousseau":["Le Bousseau","79"],
+  "le Grand Bousseau":["Le Bousseau","79"],
+  "Le Fenetreau":["Le Fenetreau","79"],
+  "Le Grand Bois":["Le Grand Bois","79"],
+  "le Grand Bois":["Le Grand Bois","79"],
+  "Le Gué":["Le Gué","79"],
+  "le Gué":["Le Gué","79"],
+  "Le Petit Beauvais":["Le Petit Beauvais","79"],
+  "le Petit Beauvais":["Le Petit Beauvais","79"],
+  "Le Petit Breuil":["Le Petit Breuil","79"],
+  "Le Pontioux":["Le Pontioux","79"],
+  "le Pontioux":["Le Pontioux","79"],
+  "Le Vanneau":["Le Vanneau-Irleau","79"],
+  "le Vanneau":["Le Vanneau-Irleau","79"],
+  "Le Vert":["Le Vert","79"],
+  "Vert":["Le Vert","79"],
+  "le Vert":["Le Vert","79"],
+  "Les Fontenelles":["Les Fontenelles","79"],
+  "les Fontenelles":["Les Fontenelles","79"],
+  "Fosses":["Les Fosses","79"],
+  "Les Fosses":["Les Fosses","79"],
+  "les Fosses":["Les Fosses","79"],
+  "Lezay":["Lezay","79"],
+  "Limouillas":["Limouillas","79"],
+  "Lusseray":["Lusseray","79"],
+  "Magné":["Magné","79"],
+  "Marigny":["Marigny","79"],
+  "Mauzé":["Mauzé-sur-le-Mignon","79"],
+  "Melle":["Melle","79"],
+  "Montaillon":["Montaillon","79"],
+  "Montigné":["Montigné","79"],
+  "Mougon":["Mougon","79"],
+  "Mougon-Thorigné":["Mougon","79"],
+  "Paizay le Chapt":["Paizay-le-Chapt","79"],
+  "Paizay-le-Chapt":["Paizay-le-Chapt","79"],
+  "Paizay le Tort":["Paizay-le-Tort","79"],
+  "Pied Blanc":["Pied-Blanc","79"],
+  "Prahecq":["Prahecq","79"],
+  "Prailles":["Prailles","79"],
+  "Priaires":["Priaires","79"],
+  "Prin-Deyrançon":["Prin-Deyrançon","79"],
+  "Prissé la Charrière":["Prissé-la-Charrière","79"],
+  "Périgné":["Périgné","79"],
+  "Péré":["Péré","79"],
+  "Romans":["Romans","79"],
+  "S Rue":["S Rue","79"],
+  "St Gelais":["Saint-Gelais","79"],
+  "St Georges de Rex":["Saint-Georges-de-Rex","79"],
+  "St Genard":["Saint-Génard","79"],
+  "St Génard":["Saint-Génard","79"],
+  "St Hilaire la P":["Saint-Hilaire-la-Palud","79"],
+  "St Hilaire la Palud":["Saint-Hilaire-la-Palud","79"],
+  "St Martin d'Entraigues":["Saint-Martin-d'Entraigues","79"],
+  "Saint-Martin-de-Bernegoue":["Saint-Martin-de-Bernegoue","79"],
+  "St Martin de Bernegoue":["Saint-Martin-de-Bernegoue","79"],
+  "St Martin les Melle":["Saint-Martin-lès-Melle","79"],
+  "S Maxire":["Saint-Maxire","79"],
+  "St Maxire":["Saint-Maxire","79"],
+  "St Médard":["Saint-Médard","79"],
+  "St Pompain":["Saint-Pompain","79"],
+  "St Roman des Champs":["Saint-Romans-des-Champs","79"],
+  "St Romans des Champs":["Saint-Romans-des-Champs","79"],
+  "St Roman les Melle":["Saint-Romans-lès-Melle","79"],
+  "St Romans les Melle":["Saint-Romans-lès-Melle","79"],
+  "St Rémi":["Saint-Rémy","79"],
+  "St Rémy":["Saint-Rémy","79"],
+  "St Symphorien":["Saint-Symphorien","79"],
+  "Ste Blandine":["Sainte-Blandine","79"],
+  "Ste Néomaye":["Sainte-Néomaye","79"],
+  "Ste Ouenne":["Sainte-Ouenne","79"],
+  "Sansais":["Sansais","79"],
+  "Secondigné":["Secondigné-sur-Belle","79"],
+  "Secondigné-sur-Belle":["Secondigné-sur-Belle","79"],
+  "Sepvret":["Sepvret","79"],
+  "Seligné":["Séligné","79"],
+  "Séligné":["Séligné","79"],
+  "Tauché":["Tauché","79"],
+  "Terre Neuve":["Terre-Neuve","79"],
+  "Thorigny":["Thorigny","79"],
+  "Thorigné":["Thorigné","79"],
+  "Tillou":["Tillou","79"],
+  "Usseau":["Usseau","79"],
+  "Vallans":["Vallans","79"],
+  "Vauballier":["Vauballier","79"],
+  "Vaumoreau":["Vaumoreau","79"],
+  "Vernoux s/B":["Vernoux-sur-Boutonne","79"],
+  "Vernoux s/Boutonne":["Vernoux-sur-Boutonne","79"],
+  "Verrines":["Verrines-sur-Celle","79"],
+  "Verrines s/Celles":["Verrines-sur-Celle","79"],
+  "Villefollet":["Villefollet","79"],
+  "Villiers en Bois":["Villiers-en-Bois","79"],
+  "Villiers en Plaine":["Villiers-en-Plaine","79"],
+  "Villiers S/Chizé":["Villiers-sur-Chizé","79"],
+  "Villiers s/Chizé":["Villiers-sur-Chizé","79"],
+  "Virollet":["Virollet","79"],
+  "Vitré":["Vitré","79"],
+  "Vouillé":["Vouillé","79"],
+  "Echiré":["Échiré","79"],
+  "Epannes":["Épannes","79"],
+  "Ile Bapaume":["Île Bapaume","79"],
+  "Benet":["Benet","85"],
+  "Bouillé-Courdault":["Bouillé-Courdault","85"],
+  "Croix de Maillé":["Croix de Maillé","85"],
+  "Damvix":["Damvix","85"],
+  "Le Mazeau":["Le Mazeau","85"],
+  "le Mazeau":["Le Mazeau","85"],
+  "Nieuil s/l'Autize":["Nieuil-sur-l'Autize","85"],
+};;
+const ST_DEPT_NOMS = { "79": "Deux-Sèvres (79)", "17": "Charente-Maritime (17)", "85": "Vendée (85)", "86": "Vienne (86)", "0": "Département non précisé" };
+function stNormCommune(s){
+  return String(s || "").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/œ/g, "oe")
+    .replace(/\bst\.?\b/g, "saint")
+    .replace(/\bste\.?\b/g, "sainte")
+    .replace(/s\//g, "sur ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim().replace(/\s+/g, " ");
+}
+const STOP_COMMUNE_NORM = (function(){
+  const m = {};
+  Object.keys(STOP_COMMUNE).forEach(function(k){ m[stNormCommune(k)] = STOP_COMMUNE[k]; });
+  return m;
+})();
+function stCommuneInfo(s){
+  const v = STOP_COMMUNE[s] || STOP_COMMUNE_NORM[stNormCommune(s)];
+  if (v) return { n: v[0], d: ST_DEPT_NOMS[v[1]] || ST_DEPT_NOMS["0"] };
+  const nom = String(s || "").trim();
+  return { n: nom, d: ST_DEPT_NOMS["0"] };
+}
 var statsOpen = false;
 var statsPeriode = "A";                    // S = semaine, M = mois, A = année civile, 30 = 30 derniers jours
 var ST_JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
@@ -4152,6 +4491,60 @@ function stJoursLabel(){
   if (!noms.length) return "aucun jour sélectionné";
   if (noms.length === 1) return noms[0];
   return noms.slice(0, -1).join(", ") + " et " + noms[noms.length - 1];
+}
+/* Communes traversées : tous les circuits de la période (avec ou sans effectif),
+   une seule fois par circuit, groupées par département et triées par passages. */
+function stCommunes(p){
+  var r = stRange(p), depts = {}, tot = 0;
+  DATA.forEach(function(ev){
+    if (!ev || ev.date < r.start || ev.date > r.end) return;
+    if (!joursSelectionnes.has(new Date(ev.date + "T12:00:00").getDay())) return;
+    (ev.circuits || []).forEach(function(c){
+      var seen = {};
+      ((c && c.stops) || []).forEach(function(s){
+        var info = stCommuneInfo(s);
+        var k = info.n + "|" + info.d;
+        if (seen[k]) return;                         // une seule fois par circuit
+        seen[k] = 1;
+        var dep = depts[info.d] || (depts[info.d] = { nom: info.d, com: {}, total: 0 });
+        dep.com[info.n] = (dep.com[info.n] || 0) + 1;
+        dep.total++; tot++;
+      });
+    });
+  });
+  var liste = Object.keys(depts).map(function(k){
+    var d = depts[k];
+    d.liste = Object.keys(d.com).map(function(n){ return { n: n, c: d.com[n] }; })
+      .sort(function(a, b){ return b.c - a.c || a.n.localeCompare(b.n, "fr"); });
+    d.nb = d.liste.length;
+    return d;
+  }).sort(function(a, b){ return b.total - a.total || a.nom.localeCompare(b.nom, "fr"); });
+  var nb = liste.reduce(function(s, d){ return s + d.nb; }, 0);
+  return { depts: liste, total: tot, nb: nb };
+}
+function stCommunesHTML(p){
+  var d = stCommunes(p);
+  var head = '<h3>Communes traversées</h3>'
+    + '<p class="st-note">Chaque commune ou lieu-dit est compté une fois par circuit, même si le parcours y passe plusieurs fois. Tous les circuits de la période sont pris en compte, avec ou sans effectif saisi.</p>';
+  if (!d.total){
+    return '<div class="st-panel st-com-panel">' + head
+      + '<p class="st-empty-msg">Aucun circuit sur cette période.</p></div>';
+  }
+  var html = '<div class="st-panel st-com-panel">' + head
+    + '<p class="st-com-tot"><b>' + stNum(d.nb, 0) + '</b> communes et lieux-dits · <b>'
+    + stNum(d.total, 0) + '</b> passages</p>';
+  d.depts.forEach(function(dep){
+    html += '<div class="st-dept"><h4>' + escX(dep.nom)
+      + ' <span>' + stNum(dep.nb, 0) + ' commune' + (dep.nb > 1 ? 's' : '') + ' · '
+      + stNum(dep.total, 0) + ' passage' + (dep.total > 1 ? 's' : '') + '</span></h4>'
+      + '<ul class="st-com-grid">'
+      + dep.liste.map(function(x){
+          return '<li title="' + escX(x.n + " : " + x.c + " passage" + (x.c > 1 ? "s" : "")) + '">'
+            + '<span class="st-com-n">' + escX(x.n) + '</span><span class="st-com-c">' + x.c + '</span></li>';
+        }).join("")
+      + '</ul></div>';
+  });
+  return html + '</div>';
 }
 function stCollecte(p){
   var r = stRange(p), parDate = {}, liste = [], tot = { exos: 0, km: 0, asc: 0, part: 0 };
@@ -4290,7 +4683,7 @@ function renderStats(){
     + (jl ? ' Seuls les jours sélectionnés avec 📅 Jours sont comptés (' + escX(jl) + ').' : '') + '</p>';
   document.getElementById("stBody").innerHTML = kpis
     + '<div class="st-panel"><h3>Calendrier des activités</h3>' + legende + cal + '</div>'
-    + table;
+    + table + stCommunesHTML(p);
 }
 function ouvrirStats(depuisHisto){
   statsOpen = true;

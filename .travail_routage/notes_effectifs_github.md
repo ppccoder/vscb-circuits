@@ -1050,6 +1050,37 @@ secours)                                 (propriétés du script)       (Content
       console. Fermeture par le ✕ testée.
     • HTML md5 8a353585b39e0613990835531052003c ; zip 2 754 382 octets. Seul le HTML
       change (les données effectifs/sorties/parcours sont inchangées).
+    → v142 (07/12) : STATISTIQUES — COMMUNES TRAVERSÉES PAR DÉPARTEMENT.
+    • Demande : dans la vue Statistiques, ajouter les communes traversées par
+      département avec le nombre de passages, en comptant chaque commune une seule
+      fois par circuit même si elle y apparaît plusieurs fois, et en triant par
+      nombre de passages décroissant.
+    • Nouveau panneau « Communes traversées » sous « Détail des exercices » :
+      regroupement par département (Deux-Sèvres, Charente-Maritime, Vendée), tri des
+      départements par total de passages puis des communes par passages décroissants
+      (à égalité, ordre alphabétique). Chaque ligne affiche le nom et une pastille
+      avec le nombre de passages ; le bandeau donne le total des communes/lieux-dits
+      et des passages.
+    • Le calcul porte sur tous les circuits de la période sélectionnée (S, M, A,
+      30 J) et respecte le filtre 📅 Jours, avec ou sans effectif saisi : les
+      effectifs restent réservés au détail des exercices. Une commune présente
+      plusieurs fois sur un même circuit (départ/arrivée, boucle) n'est comptée
+      qu'une fois pour ce circuit.
+    • Les variantes d'écriture des stops (Beauvoir/Beauvoir-sur-Niort,
+      Dampierre s/B/Dampierre-sur-Boutonne, St/St-, s/B, accents, majuscules) sont
+      fusionnées. Les rattachements ont été vérifiés par géocodage inverse des
+      coordonnées des stops : Le Vert, Péré, Fleury, Saint-Léger, Brie, Chabosse,
+      La Chapelle-Bâton, Le Grand Bois, Saint-Pardoux, etc. sont classés dans le bon
+      département ; Asnières rejoint Asnières-en-Poitou, Saint-Séverin rejoint
+      Saint-Séverin-sur-Boutonne et le carrefour Saint-Félix rejoint Saint-Félix.
+    • Vérifié sur ordinateur : année 2026 → 112 communes/lieux-dits, 498 passages
+      (Deux-Sèvres 75/370, Charente-Maritime 35/124, Vendée 2/4) ; semaine → 26/37 ;
+      mois → 64/161 ; 30 J → 69/196 ; décochage du dimanche → 54/82. Sur téléphone
+      390 × 844 : 2 colonnes, aucun débordement horizontal. Mode sombre et
+      impression simulée en clair (3 colonnes, texte noir, fond blanc) vérifiés.
+      Zéro erreur console.
+    • HTML md5 da1733623246179da049fce451d5b636 ; zip 2 758 964 octets. Seul le HTML
+      change (les données effectifs/sorties/parcours sont inchangées).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),
