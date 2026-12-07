@@ -1034,6 +1034,22 @@ secours)                                 (propriétés du script)       (Content
       horizontal, aucune erreur console.
     • HTML md5 b892ae9313569a169562fca73f1254dc ; zip 2 753 916 octets. Seul le HTML
       change (les données effectifs/sorties/parcours sont inchangées).
+    → v141 (07/12) : LA FENÊTRE « VENT » RESTE TOUJOURS FERMABLE SUR TÉLÉPHONE.
+    • Problème : sur mobile, la fenêtre du filtre vent devenait parfois plus haute que
+      la zone réellement visible (barre d'adresse du navigateur, rotation ou zoom) ;
+      le ✕ se retrouvait alors au-dessus de l'écran et la fenêtre ne pouvait plus être
+      fermée.
+    • La hauteur est maintenant bornée à la zone visible : unité dvh (avec repli vh),
+      max-height calculée, et un ajustement JS à l'ouverture, au redimensionnement, à
+      la rotation et au zoom (visualViewport). Le panneau est recentré dans la zone
+      visible et garde 8 px de marge en haut et en bas, donc le ✕ reste accessible.
+    • Vérifié sur ordinateur : panneau de 827 px centré, ✕ visible (haut à 45 px).
+      Sur téléphone 390 × 844 : panneau de 776 px, ✕ visible ; en simulant une zone
+      visible de 700 px : panneau de 684 px, haut à 8 px, ✕ à 17 px, aucun débordement
+      horizontal. En paysage 760 × 360 : panneau de 331 px, ✕ visible, aucune erreur
+      console. Fermeture par le ✕ testée.
+    • HTML md5 8a353585b39e0613990835531052003c ; zip 2 754 382 octets. Seul le HTML
+      change (les données effectifs/sorties/parcours sont inchangées).
    Objectifs : pouvoir REMPLACER
    éventuellement le GPX officiel du circuit et REVOIR les communes traversées
    (analyse de la chaîne réelle). Prévoir : lissage de l'altitude GPS (bruit ±10-20 m),

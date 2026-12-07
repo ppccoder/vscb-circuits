@@ -198,7 +198,11 @@
   @media print{#rbView{display:block !important;max-width:none;border:none;box-shadow:none;margin:0;padding:0}}
   /* Rose des vents — filtre circuits selon le vent */
   #ventBtn.actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
-  #ventPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,430px);height:min(92vh,940px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
+  /* Hauteur bornée à l'écran réellement visible : sur téléphone la barre d'adresse rend
+     « vh » plus grand que la zone visible et le ✕ pouvait sortir par le haut. dvh suit
+     la hauteur visible, et le JS ajuste encore la marge de sécurité à l'ouverture. */
+  #ventPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,430px);height:min(92vh,940px);max-height:calc(100vh - 16px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
+  @supports (height:100dvh){#ventPanel{height:min(92dvh,940px);max-height:calc(100dvh - 16px)}}
   #ventPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
   #ventPanel .note{font-size:.78rem;color:var(--muted);margin:0 0 8px}
   #ventPanel .vfermer{position:absolute;top:8px;right:10px;border:none;background:rgba(255,255,255,.6);border-radius:99px;width:28px;height:28px;font-size:14px;cursor:pointer;color:#33404a}
@@ -3061,6 +3065,17 @@ function ouvrirSelVent(sansHisto){
     if (viewModeVue) renderVue();           // le filtre vent s'applique aux cartes
   };
 })();
+// La fenêtre « vent » ne doit jamais dépasser la zone visible : sur téléphone, la barre
+// d'adresse ou une rotation change la hauteur utile, et un panneau trop haut cacherait le ✕.
+function ajusterVentHauteur(){
+  if (ventPanel.style.display !== "flex") return;
+  const vv = window.visualViewport;
+  const dispo = (vv && vv.height) ? vv.height : window.innerHeight;
+  if (!dispo) return;
+  const haut = (vv && typeof vv.offsetTop === "number") ? vv.offsetTop : 0;
+  ventPanel.style.maxHeight = Math.max(160, Math.round(dispo - 16)) + "px";
+  ventPanel.style.top = Math.round(haut + dispo / 2) + "px";   // centre dans la zone visible
+}
 ventBtn.onclick = () => {
   if (statsOpen) fermerStats();                          // le filtre vent s'applique aux cartes
   if (ventPanel.style.display !== "flex") {              // ouverture du panneau : la sélection en cours reste
@@ -3071,8 +3086,15 @@ ventBtn.onclick = () => {
     majVent();                                           // construit la rose et surligne le vent du jour
   }
   ventPanel.style.display = ventPanel.style.display === "flex" ? "none" : "flex";
+  ajusterVentHauteur();                                  // borne la hauteur avant l'affichage
   ariaOuvre(ventBtn, ventPanel.style.display === "flex");
 };
+window.addEventListener("resize", ajusterVentHauteur);
+window.addEventListener("orientationchange", () => setTimeout(ajusterVentHauteur, 250));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", ajusterVentHauteur);
+  window.visualViewport.addEventListener("scroll", ajusterVentHauteur);
+}
 document.getElementById("ventClose").onclick = () => { ventPanel.style.display = "none"; ariaOuvre(ventBtn, false); };
 majVent();
 
