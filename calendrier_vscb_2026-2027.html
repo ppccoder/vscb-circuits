@@ -241,6 +241,7 @@
   .helpCard .ic{font-size:1.05rem;line-height:1.15;flex:none}
   .helpCard b{display:block;color:var(--accent-ink);font-size:.82rem;margin-bottom:2px}
   .helpCard span{color:#3f4b5e}
+  .helpCard .fabMini{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#1e3a8a;color:#fff;font-size:15px;font-weight:700;line-height:1;flex:none}
   #helpPanel .parcBtns{justify-content:flex-end;border-top:1px solid rgba(15,23,42,.08);padding-top:10px;margin-top:4px}
   #helpPanel .parcBtns .btn{flex:0 0 auto;min-width:110px}
   @media (max-width:600px){
@@ -702,6 +703,7 @@
   html.sombre .overlay{background:rgba(0,0,0,.66)}
   html.sombre .helpCard{background:rgba(30,41,59,.55);border-color:rgba(148,163,184,.16)}
   html.sombre .helpCard span{color:#cbd5e1}
+  html.sombre .helpCard .fabMini{background:#2563eb}
   html.sombre #helpPanel .parcBtns{border-top-color:rgba(148,163,184,.18)}
   /* Roadbook en mode sombre (écran uniquement : l'impression reste en clair) */
   @media screen{
@@ -748,7 +750,7 @@
 
 <div id="joursModal" role="dialog" aria-modal="true" aria-label="Jours de la semaine">
   <div class="modal-content">
-    <h3>📅 Jours de la semaine</h3>
+    <h3>🗓️ Jours de la semaine</h3>
     <div class="jours-liste">
       <label class="jour-case"><input type="checkbox" data-dow="1" checked>Lundi</label>
       <label class="jour-case"><input type="checkbox" data-dow="2" checked>Mardi</label>
@@ -805,12 +807,12 @@
   <div class="toolbar">
     <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)" aria-haspopup="dialog" aria-expanded="false">🔍 Commune</button>
     <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)" aria-haspopup="dialog" aria-expanded="false">🧭 Vent</button>
-    <button class="btn" id="todayBtn" title="Aller à la prochaine sortie">📅 Aujourd'hui</button>
+    <button class="btn" id="todayBtn" title="Aller à la prochaine sortie">📌 Aujourd'hui</button>
     <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">💾 Mes parcours</button>
     <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">👥 Effectifs</button>
     <button class="btn" id="statsBtn" title="Statistiques des sorties : exercices, distance, dénivelé, participants" aria-pressed="false">📊 Stats</button>
     <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-haspopup="dialog" aria-expanded="false">📖 Aide</button>
-    <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">📅 Jours</button>
+    <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">🗓️ Jours</button>
     <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
     <div id="circActions" style="display:none"></div>
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
@@ -3330,15 +3332,15 @@ const helpSections = [
     { i: "🖼️", t: "Les cartes", d: "L'écran principal : une ligne compacte par circuit (mini-tracé, km, D+, orientation, participants, météo). Un clic ouvre la fiche." },
     { i: "🧭", t: "Barre de boutons", d: "Tous les outils sont regroupés sous l'en-tête. Sur téléphone, faites glisser la barre horizontalement." },
     { i: "🌓", t: "Mode sombre", d: "Bascule clair / sombre, mémorisée sur l'appareil. L'impression reste toujours en clair." },
-    { i: "📅", t: "Aujourd'hui", d: "Place la prochaine sortie en haut des cartes." }
+    { i: "📌", t: "Aujourd'hui", d: "Place la prochaine sortie en haut des cartes." }
   ]},
   { t: "Filtrer et chercher", items: [
-    { i: "📅", t: "Jours", d: "N'affiche que les jours de la semaine cochés. Le filtre s'applique aussi aux statistiques." },
+    { i: "🗓️", t: "Jours", d: "N'affiche que les jours de la semaine cochés. Le filtre s'applique aussi aux statistiques." },
     { i: "🧭", t: "Vent", d: "Retient les circuits vent de face à l'aller, vent dans le dos au retour. Jusqu'à 5 circuits sélectionnables." },
     { i: "🔍", t: "Commune", d: "Affiche tous les circuits qui traversent une commune." }
   ]},
   { t: "Ajouter et mettre à jour", items: [
-    { i: "➕", t: "Circuit", d: "Ajoute une sortie : date, libellé, distance, communes, D+, orientation, GPX facultatif. Les sorties du club restent protégées." },
+    { i: '<span class="fabMini">+</span>', t: "Ajouter un circuit", d: "Le bouton + flottant, en bas à droite des cartes, ouvre la fenêtre : date, libellé, distance, communes, D+, orientation et GPX facultatif. Les sorties du club restent protégées." },
     { i: "📥", t: "Importer un GPX", d: "Remplace le tracé par votre parcours réel (GPX / TCX / KML) : km, D+, profil et communes recalculés. ♻️ restaure le tracé du club." },
     { i: "💾", t: "Mes parcours", d: "Liste les GPX importés sur cet appareil et les synchronise via parcours_roules_vscb.json." },
     { i: "👥", t: "Effectifs", d: "Saisissez le nombre de cyclistes par sortie. La mise à jour se fait depuis effectifs.json." }
@@ -4554,7 +4556,7 @@ function stCommunesHTML(p, collecte){
     + '<p class="st-note">Chaque commune ou lieu-dit est compté une fois par circuit, même si le parcours y passe plusieurs fois. Seuls les circuits parcourus (au moins un participant) sur la période et les jours sélectionnés sont pris en compte.</p>';
   if (!d.total){
     var msg = !joursSelectionnes.size
-      ? "Aucun jour n'est sélectionné dans 📅 Jours. Cochez au moins un jour pour afficher les communes traversées."
+      ? "Aucun jour n'est sélectionné dans 🗓️ Jours. Cochez au moins un jour pour afficher les communes traversées."
       : "Aucun circuit parcouru sur cette période"
         + (jl ? " pour les jours sélectionnés (" + escX(jl) + ")" : "")
         + ". Les communes apparaissent dès qu'un effectif est saisi avec 👥 Effectifs.";
@@ -4585,7 +4587,7 @@ function stCollecte(p){
     var h = k.indexOf("#"); if (h < 0) return;
     var iso = k.slice(0, h), label = k.slice(h + 1);
     if (iso < r.start || iso > r.end) return;
-    if (!joursSelectionnes.has(new Date(iso + "T12:00:00").getDay())) return;   // filtre 📅 Jours
+    if (!joursSelectionnes.has(new Date(iso + "T12:00:00").getDay())) return;   // filtre 🗓️ Jours
     var day = byISO[iso] || null, c = null;
     if (day && day.circuits){
       for (var i = 0; i < day.circuits.length; i++)
@@ -4689,7 +4691,7 @@ function renderStats(){
   var table;
   if (!d.liste.length){
     var videMsg = !joursSelectionnes.size
-      ? "Aucun jour n'est sélectionné dans 📅 Jours. Cochez au moins un jour pour afficher les statistiques."
+      ? "Aucun jour n'est sélectionné dans 🗓️ Jours. Cochez au moins un jour pour afficher les statistiques."
       : "Aucun effectif saisi sur cette période"
         + (jl ? " pour les jours sélectionnés (" + escX(jl) + ")" : "")
         + ". Utilisez 👥 Effectifs pour renseigner le nombre de cyclistes présents : les statistiques se mettront à jour automatiquement.";
@@ -4711,7 +4713,7 @@ function renderStats(){
   }
 
   var legende = '<p class="st-note">Un point rouge signale une journée avec au moins un exercice saisi ; sa taille suit le nombre de participants.'
-    + (jl ? ' Seuls les jours sélectionnés avec 📅 Jours sont comptés (' + escX(jl) + ').' : '') + '</p>';
+    + (jl ? ' Seuls les jours sélectionnés avec 🗓️ Jours sont comptés (' + escX(jl) + ').' : '') + '</p>';
   document.getElementById("stBody").innerHTML = kpis
     + '<div class="st-panel"><h3>Calendrier des activités</h3>' + legende + cal + '</div>'
     + table + stCommunesHTML(p, d);
