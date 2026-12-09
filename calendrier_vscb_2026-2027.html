@@ -810,7 +810,7 @@
     <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-label="Mes parcours roulés" aria-haspopup="dialog" aria-expanded="false">💾<span class="lbl"> Mes parcours</span></button>
     <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement" aria-label="Effectifs par sortie" aria-haspopup="dialog" aria-expanded="false">👥<span class="lbl"> Effectifs</span></button>
     <button class="btn" id="statsBtn" title="Statistiques des sorties : exercices, distance, dénivelé, participants" aria-label="Statistiques des sorties" aria-pressed="false">📊<span class="lbl"> Stats</span></button>
-    <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-label="Aide" aria-haspopup="dialog" aria-expanded="false">📖<span class="lbl"> Aide</span></button>
+    <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-label="Aide" aria-haspopup="dialog" aria-expanded="false">❓<span class="lbl"> Aide</span></button>
     <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-label="Filtrer par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">🗓️<span class="lbl"> Jours</span></button>
     <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
     <div id="circActions" style="display:none"></div>
@@ -819,7 +819,7 @@
       <button class="btn" id="triBtn" type="button" title="Tri actuel : Date — cliquer pour changer" aria-label="Trier les sorties" aria-expanded="false" aria-controls="triPanel"><span class="tri-ico">📅</span><span class="fl"></span><span class="lbl"> Tri</span></button>
       <button class="btn" id="printBtn" type="button" title="Imprimer la saison au format compact, dans l'ordre de tri choisi" aria-label="Imprimer / PDF">🖨️<span class="lbl"> Imprimer / PDF</span></button>
       <div id="triPanel" role="group" aria-label="Trier les sorties">
-        <button class="btn chiptri" type="button" data-k="date" aria-pressed="false" title="Ordre chronologique, jour par jour">📅 Date<span class="fl"></span></button>
+        <button class="btn chiptri" type="button" data-k="date" aria-pressed="false" title="Ordre chronologique (re-clic : inverse l'ordre)">📅 Date<span class="fl"></span></button>
         <button class="btn chiptri" type="button" data-k="km" aria-pressed="false" title="Trier par distance (re-clic : inverse l'ordre)">📏 km<span class="fl"></span></button>
         <button class="btn chiptri" type="button" data-k="asc" aria-pressed="false" title="Trier par dénivelé (re-clic : inverse l'ordre)">⛰️ D+<span class="fl"></span></button>
         <button class="btn chiptri" type="button" data-k="ori" aria-pressed="false" title="Trier par orientation (re-clic : inverse l'ordre)">🧭 Orientation<span class="fl"></span></button>
@@ -2967,23 +2967,22 @@ function majTriListe(){
     b.classList.toggle("seltri", sel);
     b.setAttribute("aria-pressed", sel ? "true" : "false");
     const fl = b.querySelector(".fl");
-    if (fl) fl.innerHTML = sel && triListe !== "date" ? flecheTri(triSens) : "";
+    if (fl) fl.innerHTML = sel ? flecheTri(triSens) : "";
   });
   const tb = document.getElementById("triBtn");
   if (tb) {
-    const parDate = triListe === "date";
     const ico = tb.querySelector(".tri-ico");
     if (ico) ico.textContent = TRI_ICO[triListe] || TRI_ICO.date;
     const tfl = tb.querySelector(".fl");
     if (tfl) tfl.innerHTML = flecheTri(triSens);
     const t = "Tri actuel : " + (TRI_COURT[triListe] || "Date")
-      + (parDate ? "" : (triSens === 1 ? " (croissant)" : " (décroissant)"));
+      + (triSens === 1 ? " (croissant)" : " (décroissant)");
     tb.title = t + " — cliquer pour changer";
     tb.setAttribute("aria-label", t);
   }
 }
 document.querySelectorAll("#triPanel .chiptri").forEach(b => b.onclick = () => {
-  if (triListe === b.dataset.k && triListe !== "date") triSens = -triSens;   // re-clic sur le tri actif : inverse l'ordre
+  if (triListe === b.dataset.k) triSens = -triSens;   // re-clic sur le tri actif : inverse l'ordre
   else { triListe = b.dataset.k; triSens = 1; }
   majTriListe();
   if (viewModeVue) renderVue();
@@ -4071,7 +4070,11 @@ function renderVue(){
       items.push({ day: day, c: c, idx: idx, key: key, t: TRACKS[key] || {} });
     });
   });
-  if (triListe !== "date"){
+  if (triListe === "date"){
+    items.sort(function(p, q){
+      return (p.day.date < q.day.date ? -1 : p.day.date > q.day.date ? 1 : 0) * triSens;
+    });
+  } else {
     var valTri = function(it){
       if (triListe === "km") return it.t.km == null ? 1e9 : it.t.km;
       if (triListe === "asc") return it.t.asc == null ? 1e9 : it.t.asc;
@@ -4152,14 +4155,18 @@ function renderVue(){
     };
     return;
   }
-  var triNote = triListe === "date" ? "" : (triSens === 1 ? "" : " décroissant");
+  var triNote = triSens === 1 ? "" : " décroissant";
   var entete = '<div class="vue-print">VSCB 2026-2027 — '
-    + (triListe === "date" ? "calendrier des sorties" : "sorties triées par " + TRI_NOM[triListe] + triNote)
+    + (triListe === "date"
+        ? (triSens === 1 ? "calendrier des sorties" : "sorties de la plus récente à la plus ancienne")
+        : "sorties triées par " + TRI_NOM[triListe] + triNote)
     + '</div>';
   if (triListe !== "date"){
     entete += '<div class="vue-triinfo">Sorties classées selon ' + TRI_MOT[triListe] + ', ordre '
       + (triSens === 1 ? "croissant" : "décroissant")
       + ' — re-cliquez le bouton pour inverser l’ordre.</div>';
+  } else if (triSens === -1){
+    entete += '<div class="vue-triinfo">Sorties de la plus récente à la plus ancienne — re-cliquez le bouton pour revenir à l’ordre chronologique.</div>';
   }
   vv.innerHTML = entete + html;
 
