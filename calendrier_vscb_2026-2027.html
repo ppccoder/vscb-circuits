@@ -131,35 +131,19 @@
   .btn.chiptri .fl{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;margin-left:4px;background:#c0392b;color:#fff;border-radius:99px;text-align:center;vertical-align:-4px}
   .btn.chiptri .fl svg{display:block}
   .btn.chiptri .fl:empty{display:none}
-  #vueActions{position:relative;display:flex;gap:6px;flex-wrap:wrap;align-items:center;
-    max-width:1400px;margin:6px auto 0;padding:0 2px}
-  /* Boutons Tri et Imprimer réduits à leur icône */
+  /* Tri et Imprimer : intégrés aux rangées d'icônes de la barre (2 lignes sur téléphone) */
+  #vueActions{display:contents}
+  #vueActions>*{flex:0 0 auto}
   #vueActions>.btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
   #vueActions>.btn .lbl{display:none}
   #vueActions>.btn .tri-ico{font-size:1.2rem;font-weight:700;line-height:1}
-  #vueActions #printBtn{margin-left:auto}
   /* Panneau de tri vertical, ouvert par le bouton Tri */
-  #triPanel{position:absolute;left:0;top:calc(100% + 6px);z-index:46;display:none;flex-direction:column;gap:4px;min-width:160px;padding:7px;background:rgba(255,255,255,.97);border:1px solid rgba(30,58,138,.28);border-radius:12px;box-shadow:0 12px 26px -10px rgba(20,30,45,.45)}
+  #triPanel{position:absolute;right:10px;top:calc(100% + 6px);z-index:46;display:none;flex-direction:column;gap:4px;min-width:160px;padding:7px;background:rgba(255,255,255,.97);border:1px solid rgba(30,58,138,.28);border-radius:12px;box-shadow:0 12px 26px -10px rgba(20,30,45,.45)}
   #triPanel.open{display:flex}
   #triPanel .btn.chiptri{display:flex;align-items:center;gap:7px;width:100%;margin:0;padding:7px 10px;font-size:.88rem;text-align:left}
   #triPanel .chiptri .fl{margin-left:auto}
   html.sombre #triPanel{background:rgba(15,26,46,.97);border-color:rgba(96,165,250,.4)}
-  /* Vue cartes sur téléphone : la 2e ligne (tri + actions) glisse comme la 1re,
-     pour que la barre de fonctions reste sur 2 lignes au maximum. */
-  @media (pointer:coarse) and (max-width:899px){
-    #vueActions{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
-      -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-behavior:smooth;
-      padding-bottom:3px;scrollbar-width:thin;scrollbar-color:#1e3a8a rgba(30,58,138,.14)}
-    #vueActions>*{flex:0 0 auto}
-    #vueActions.tri-ouvert{overflow:visible}   /* le panneau de tri ne doit pas être rogné */
-    #vueActions #printBtn{margin-left:0}
-    #vueActions::-webkit-scrollbar{height:7px}
-    #vueActions::-webkit-scrollbar-track{background:rgba(30,58,138,.10);border-radius:4px}
-    #vueActions::-webkit-scrollbar-thumb{background:#1e3a8a;border-radius:4px}
-    html.sombre #vueActions{scrollbar-color:#60a5fa rgba(96,165,250,.15)}
-    html.sombre #vueActions::-webkit-scrollbar-track{background:rgba(96,165,250,.12)}
-    html.sombre #vueActions::-webkit-scrollbar-thumb{background:#3b82f6}
-  }
+
   .route{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
   .stop{background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:.82rem;cursor:pointer}
   .stop:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
@@ -194,7 +178,7 @@
   @keyframes pospulse{0%,100%{opacity:1}50%{opacity:.3}}
   .plabel{font-size:.7rem;color:var(--muted)}
   /* Vue circuit plein écran (façon vue cartes) : barre dédiée + fiche intégrée à la page */
-  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #statsBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn{display:none}
+  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #statsBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn, .toolbar.mode-circ #triBtn, .toolbar.mode-circ #printBtn{display:none}
   #circHead{display:none;max-width:960px;margin:2px auto 10px}
   #circHead h2{margin:0 0 2px;font-size:1.15rem}
   #circHead .date-sub{color:var(--muted);font-size:.85rem}
@@ -205,7 +189,7 @@
   #circActions{display:none;gap:6px;flex-wrap:wrap;align-items:center}
   #circActions .csel:first-child{margin-left:8px}
   /* Vue roadbook intégrée (façon vue circuit) : barre dédiée + contenu imprimable dans la page */
-  .toolbar.mode-rb #searchBtn, .toolbar.mode-rb #todayBtn, .toolbar.mode-rb #ventBtn, .toolbar.mode-rb #circActions, .toolbar.mode-rb #parcBtn, .toolbar.mode-rb #helpBtn, .toolbar.mode-rb #effBtn, .toolbar.mode-rb #statsBtn{display:none}
+  .toolbar.mode-rb #searchBtn, .toolbar.mode-rb #todayBtn, .toolbar.mode-rb #ventBtn, .toolbar.mode-rb #circActions, .toolbar.mode-rb #parcBtn, .toolbar.mode-rb #helpBtn, .toolbar.mode-rb #effBtn, .toolbar.mode-rb #statsBtn, .toolbar.mode-rb #triBtn, .toolbar.mode-rb #printBtn{display:none}
   #rbActions{display:none;gap:10px}
   #rbView{display:none;max-width:210mm;margin:6px auto 24px;background:#fff;border:1px solid #e3e8ee;border-radius:10px;padding:16px 18px;box-shadow:0 4px 16px rgba(20,30,45,.10)}
   @media print{#rbView{display:block !important;max-width:none;border:none;box-shadow:none;margin:0;padding:0}}
@@ -829,15 +813,15 @@
     <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
     <div id="circActions" style="display:none"></div>
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
-  </div>
-  <div id="vueActions" style="display:none">
-    <button class="btn" id="triBtn" type="button" title="Tri actuel : Date — cliquer pour changer" aria-label="Trier les sorties" aria-expanded="false" aria-controls="triPanel"><span class="tri-ico">↕️</span><span class="lbl"> Tri</span></button>
-    <button class="btn" id="printBtn" type="button" title="Imprimer la saison au format compact, dans l'ordre de tri choisi" aria-label="Imprimer / PDF">🖨️<span class="lbl"> Imprimer / PDF</span></button>
-    <div id="triPanel" role="group" aria-label="Trier les sorties">
-      <button class="btn chiptri" type="button" data-k="date" aria-pressed="false" title="Ordre chronologique, jour par jour">📅 Date<span class="fl"></span></button>
-      <button class="btn chiptri" type="button" data-k="km" aria-pressed="false" title="Trier par distance (re-clic : inverse l'ordre)">📏 km<span class="fl"></span></button>
-      <button class="btn chiptri" type="button" data-k="asc" aria-pressed="false" title="Trier par dénivelé (re-clic : inverse l'ordre)">⛰️ D+<span class="fl"></span></button>
-      <button class="btn chiptri" type="button" data-k="ori" aria-pressed="false" title="Trier par orientation (re-clic : inverse l'ordre)">🧭 Orientation<span class="fl"></span></button>
+    <div id="vueActions" style="display:none">
+      <button class="btn" id="triBtn" type="button" title="Tri actuel : Date — cliquer pour changer" aria-label="Trier les sorties" aria-expanded="false" aria-controls="triPanel"><span class="tri-ico">↕️</span><span class="lbl"> Tri</span></button>
+      <button class="btn" id="printBtn" type="button" title="Imprimer la saison au format compact, dans l'ordre de tri choisi" aria-label="Imprimer / PDF">🖨️<span class="lbl"> Imprimer / PDF</span></button>
+      <div id="triPanel" role="group" aria-label="Trier les sorties">
+        <button class="btn chiptri" type="button" data-k="date" aria-pressed="false" title="Ordre chronologique, jour par jour">📅 Date<span class="fl"></span></button>
+        <button class="btn chiptri" type="button" data-k="km" aria-pressed="false" title="Trier par distance (re-clic : inverse l'ordre)">📏 km<span class="fl"></span></button>
+        <button class="btn chiptri" type="button" data-k="asc" aria-pressed="false" title="Trier par dénivelé (re-clic : inverse l'ordre)">⛰️ D+<span class="fl"></span></button>
+        <button class="btn chiptri" type="button" data-k="ori" aria-pressed="false" title="Trier par orientation (re-clic : inverse l'ordre)">🧭 Orientation<span class="fl"></span></button>
+      </div>
     </div>
   </div>
   <div class="hint" id="searchHint" style="display:none;margin:2px 0 0;align-items:center;gap:10px;flex-wrap:wrap">
@@ -2998,19 +2982,18 @@ document.querySelectorAll("#triPanel .chiptri").forEach(b => b.onclick = () => {
   majTriListe();
   if (viewModeVue) renderVue();
   window.scrollTo({ top: 0 });
+  fermerTri();                       // le choix fait, le panneau se referme
 });
 // Panneau de tri : ouverture depuis le bouton Tri, fermeture au clic extérieur ou avec Échap
-const triBtnEl = document.getElementById("triBtn"), triPanelEl = document.getElementById("triPanel"), vueActionsEl = document.getElementById("vueActions");
+const triBtnEl = document.getElementById("triBtn"), triPanelEl = document.getElementById("triPanel");
 function fermerTri(){
   triPanelEl.classList.remove("open");
   triBtnEl.setAttribute("aria-expanded", "false");
-  vueActionsEl.classList.remove("tri-ouvert");
 }
 triBtnEl.onclick = e => {
   e.stopPropagation();
   const ouvert = triPanelEl.classList.toggle("open");
   triBtnEl.setAttribute("aria-expanded", ouvert ? "true" : "false");
-  vueActionsEl.classList.toggle("tri-ouvert", ouvert);
 };
 document.addEventListener("click", e => {
   if (triPanelEl.classList.contains("open") && !triPanelEl.contains(e.target) && !triBtnEl.contains(e.target)) fermerTri();
@@ -3969,7 +3952,7 @@ function ouvrirVue(){
   if(cv) cv.style.display = "none";
   if(vv) vv.style.display = "block";
   if(btn){ btn.classList.add("actif"); btn.setAttribute("aria-pressed", "true"); }
-  if(va) va.style.display = "flex";
+  if(va) va.style.display = "contents";
   document.body.classList.add("vue-active");
   try { if (!history.state || history.state.vue !== "vue") history.pushState({ vue: "vue" }, ""); } catch (e) {}
   renderVue();
@@ -3987,7 +3970,7 @@ function demarrerVue(){
   var va = document.getElementById("vueActions");
   if (cv) cv.style.display = "none";
   if (vv) vv.style.display = "block";
-  if (va) va.style.display = "flex";
+  if (va) va.style.display = "contents";
   document.body.classList.add("vue-active");
   try { history.replaceState({ vue: "vue" }, ""); } catch (e) {}
   renderVue();
@@ -4801,7 +4784,7 @@ function fermerStats(){
   if (sv) sv.style.display = "none";
   if (cv) cv.style.display = "none";
   if (vv) vv.style.display = "block";
-  if (va) va.style.display = "flex";
+  if (va) va.style.display = "contents";
   document.body.classList.remove("stats-active");
   document.body.classList.add("vue-active");
   var btn = document.getElementById("statsBtn");
