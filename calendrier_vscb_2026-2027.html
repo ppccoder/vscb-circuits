@@ -131,10 +131,19 @@
   .btn.chiptri.seltri{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
   .btn.chiptri .fl{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;margin-left:4px;background:#c0392b;color:#fff;border-radius:99px;text-align:center;vertical-align:-4px}
   .btn.chiptri .fl svg{display:block}
-  #vueActions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;
+  .btn.chiptri .fl:empty{display:none}
+  #vueActions{position:relative;display:flex;gap:6px;flex-wrap:wrap;align-items:center;
     max-width:1400px;margin:6px auto 0;padding:0 2px}
-  #vueActions .chiptri{margin:0}
+  /* Boutons Tri et Imprimer réduits à leur icône */
+  #vueActions>.btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
+  #vueActions>.btn .lbl{display:none}
   #vueActions #printBtn{margin-left:auto}
+  /* Panneau de tri vertical, ouvert par le bouton Tri */
+  #triPanel{position:absolute;left:0;top:calc(100% + 6px);z-index:46;display:none;flex-direction:column;gap:4px;min-width:160px;padding:7px;background:rgba(255,255,255,.97);border:1px solid rgba(30,58,138,.28);border-radius:12px;box-shadow:0 12px 26px -10px rgba(20,30,45,.45)}
+  #triPanel.open{display:flex}
+  #triPanel .btn.chiptri{display:flex;align-items:center;gap:7px;width:100%;margin:0;padding:7px 10px;font-size:.88rem;text-align:left}
+  #triPanel .chiptri .fl{margin-left:auto}
+  html.sombre #triPanel{background:rgba(15,26,46,.97);border-color:rgba(96,165,250,.4)}
   /* Vue cartes sur téléphone : la 2e ligne (tri + actions) glisse comme la 1re,
      pour que la barre de fonctions reste sur 2 lignes au maximum. */
   @media (pointer:coarse) and (max-width:899px){
@@ -142,6 +151,7 @@
       -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-behavior:smooth;
       padding-bottom:3px;scrollbar-width:thin;scrollbar-color:#1e3a8a rgba(30,58,138,.14)}
     #vueActions>*{flex:0 0 auto}
+    #vueActions.tri-ouvert{overflow:visible}   /* le panneau de tri ne doit pas être rogné */
     #vueActions #printBtn{margin-left:0}
     #vueActions::-webkit-scrollbar{height:7px}
     #vueActions::-webkit-scrollbar-track{background:rgba(30,58,138,.10);border-radius:4px}
@@ -821,11 +831,14 @@
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
   </div>
   <div id="vueActions" style="display:none">
-    <button class="btn chiptri" data-k="date" title="Ordre chronologique, jour par jour">📅 Date</button>
-    <button class="btn chiptri" data-k="km" title="Trier par distance (re-clic : inverse l'ordre)">📏 km</button>
-    <button class="btn chiptri" data-k="asc" title="Trier par dénivelé (re-clic : inverse l'ordre)">⛰️ D+</button>
-    <button class="btn chiptri" data-k="ori" title="Trier par orientation (re-clic : inverse l'ordre)">🧭 Orientation</button>
-    <button class="btn" id="printBtn" title="Imprimer la saison au format compact, dans l'ordre de tri choisi">🖨️ Imprimer / PDF</button>
+    <button class="btn" id="triBtn" type="button" title="Tri actuel : Date — cliquer pour changer" aria-label="Trier les sorties" aria-expanded="false" aria-controls="triPanel">↕️<span class="lbl"> Tri</span></button>
+    <button class="btn" id="printBtn" type="button" title="Imprimer la saison au format compact, dans l'ordre de tri choisi" aria-label="Imprimer / PDF">🖨️<span class="lbl"> Imprimer / PDF</span></button>
+    <div id="triPanel" role="group" aria-label="Trier les sorties">
+      <button class="btn chiptri" type="button" data-k="date" aria-pressed="false" title="Ordre chronologique, jour par jour">📅 Date<span class="fl"></span></button>
+      <button class="btn chiptri" type="button" data-k="km" aria-pressed="false" title="Trier par distance (re-clic : inverse l'ordre)">📏 km<span class="fl"></span></button>
+      <button class="btn chiptri" type="button" data-k="asc" aria-pressed="false" title="Trier par dénivelé (re-clic : inverse l'ordre)">⛰️ D+<span class="fl"></span></button>
+      <button class="btn chiptri" type="button" data-k="ori" aria-pressed="false" title="Trier par orientation (re-clic : inverse l'ordre)">🧭 Orientation<span class="fl"></span></button>
+    </div>
   </div>
   <div class="hint" id="searchHint" style="display:none;margin:2px 0 0;align-items:center;gap:10px;flex-wrap:wrap">
     <span id="searchHintTxt" aria-live="polite"></span>
@@ -2957,24 +2970,48 @@ function runSearch(q){
 // ---- Vue cartes : tri et impression (remplacent l'ancienne vue Liste) ----
 let triListe = "date", triSens = 1;   // tri courant de la vue cartes
 const oriDeg = s => { const d = (s || "").split(" → ")[0]; return COMPASS.indexOf(d) < 0 ? 9999 : COMPASS.indexOf(d) * 22.5; };
-const TRI_LBL = { date: "📅 Date", km: "📏 km", asc: "⛰️ D+", ori: "🧭 Orientation" };
+const TRI_COURT = { date: "Date", km: "km", asc: "D+", ori: "Orientation" };
 const TRI_NOM = { date: "l’ordre chronologique", km: "la distance", asc: "le dénivelé", ori: "l’orientation" };
 const TRI_MOT = { km: "la distance", asc: "le dénivelé", ori: "l’orientation" };
 function majTriListe(){
-  document.querySelectorAll("#vueActions .chiptri").forEach(b => {
+  document.querySelectorAll("#triPanel .chiptri").forEach(b => {
     const sel = b.dataset.k === triListe;
     b.classList.toggle("seltri", sel);
     b.setAttribute("aria-pressed", sel ? "true" : "false");
-    b.innerHTML = TRI_LBL[b.dataset.k] + (sel && triListe !== "date" ? `<span class="fl"><svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="${triSens === 1 ? "M5 9 V1 M1.5 4.5 L5 1 L8.5 4.5" : "M5 1 V9 M1.5 5.5 L5 9 L8.5 5.5"}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>` : "");
+    const fl = b.querySelector(".fl");
+    if (fl) fl.innerHTML = sel && triListe !== "date" ? `<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="${triSens === 1 ? "M5 9 V1 M1.5 4.5 L5 1 L8.5 4.5" : "M5 1 V9 M1.5 5.5 L5 9 L8.5 5.5"}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` : "";
   });
+  const tb = document.getElementById("triBtn");
+  if (tb) {
+    const t = "Tri actuel : " + (TRI_COURT[triListe] || "Date");
+    tb.title = t + " — cliquer pour changer";
+    tb.setAttribute("aria-label", t);
+  }
 }
-document.querySelectorAll("#vueActions .chiptri").forEach(b => b.onclick = () => {
+document.querySelectorAll("#triPanel .chiptri").forEach(b => b.onclick = () => {
   if (triListe === b.dataset.k && triListe !== "date") triSens = -triSens;   // re-clic sur le tri actif : inverse l'ordre
   else { triListe = b.dataset.k; triSens = 1; }
   majTriListe();
   if (viewModeVue) renderVue();
   window.scrollTo({ top: 0 });
 });
+// Panneau de tri : ouverture depuis le bouton Tri, fermeture au clic extérieur ou avec Échap
+const triBtnEl = document.getElementById("triBtn"), triPanelEl = document.getElementById("triPanel"), vueActionsEl = document.getElementById("vueActions");
+function fermerTri(){
+  triPanelEl.classList.remove("open");
+  triBtnEl.setAttribute("aria-expanded", "false");
+  vueActionsEl.classList.remove("tri-ouvert");
+}
+triBtnEl.onclick = e => {
+  e.stopPropagation();
+  const ouvert = triPanelEl.classList.toggle("open");
+  triBtnEl.setAttribute("aria-expanded", ouvert ? "true" : "false");
+  vueActionsEl.classList.toggle("tri-ouvert", ouvert);
+};
+document.addEventListener("click", e => {
+  if (triPanelEl.classList.contains("open") && !triPanelEl.contains(e.target) && !triBtnEl.contains(e.target)) fermerTri();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") fermerTri(); });
 document.getElementById("printBtn").onclick = () => window.print();
 majTriListe();
 // ---- Filtre « vent » : circuits 1re moitié face au vent, 2e sous le vent ----
