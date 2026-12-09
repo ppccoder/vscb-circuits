@@ -65,6 +65,9 @@
   .btn.navbtn svg{display:block}
   .btn{border:1px solid #1e3a8a;background:#fff;border-radius:10px;padding:7px 13px;cursor:pointer;font:inherit;font-size:.85rem;font-weight:600;color:#1e3a8a;transition:.15s}
   .btn:hover{border-color:#1e3a8a;background:#1e3a8a;color:#fff}
+  /* Boutons de la barre réduits à leur icône : le libellé reste dans title et aria-label */
+  #topbar .toolbar>.btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
+  #topbar .toolbar>.btn .lbl{display:none}
   .grid{display:flex;flex-direction:column;gap:6px;padding-bottom:44px}
   #calView{transition:none}
   /* Liste verticale : une ligne par journée */
@@ -805,14 +808,14 @@
 
 <div id="topbar" class="topbar">
   <div class="toolbar">
-    <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)" aria-haspopup="dialog" aria-expanded="false">🔍 Commune</button>
-    <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)" aria-haspopup="dialog" aria-expanded="false">🧭 Vent</button>
-    <button class="btn" id="todayBtn" title="Aller à la prochaine sortie">📌 Aujourd'hui</button>
-    <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">💾 Mes parcours</button>
-    <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement" aria-haspopup="dialog" aria-expanded="false">👥 Effectifs</button>
-    <button class="btn" id="statsBtn" title="Statistiques des sorties : exercices, distance, dénivelé, participants" aria-pressed="false">📊 Stats</button>
-    <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-haspopup="dialog" aria-expanded="false">📖 Aide</button>
-    <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">🗓️ Jours</button>
+    <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)" aria-label="Rechercher une commune" aria-haspopup="dialog" aria-expanded="false">🔍<span class="lbl"> Commune</span></button>
+    <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)" aria-label="Circuits selon le vent" aria-haspopup="dialog" aria-expanded="false">🧭<span class="lbl"> Vent</span></button>
+    <button class="btn" id="todayBtn" title="Aller à la prochaine sortie" aria-label="Aller à la prochaine sortie">📌<span class="lbl"> Aujourd'hui</span></button>
+    <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-label="Mes parcours roulés" aria-haspopup="dialog" aria-expanded="false">💾<span class="lbl"> Mes parcours</span></button>
+    <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement" aria-label="Effectifs par sortie" aria-haspopup="dialog" aria-expanded="false">👥<span class="lbl"> Effectifs</span></button>
+    <button class="btn" id="statsBtn" title="Statistiques des sorties : exercices, distance, dénivelé, participants" aria-label="Statistiques des sorties" aria-pressed="false">📊<span class="lbl"> Stats</span></button>
+    <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-label="Aide" aria-haspopup="dialog" aria-expanded="false">📖<span class="lbl"> Aide</span></button>
+    <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-label="Filtrer par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">🗓️<span class="lbl"> Jours</span></button>
     <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
     <div id="circActions" style="display:none"></div>
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
@@ -3036,7 +3039,11 @@ function majVent(){
   ctxt.textContent = ventOn ? "ON" : "OFF";
   flecheVent();
   ventBtn.classList.toggle("actif", ventOn);
-  ventBtn.textContent = ventOn && ventDir ? `🧭 Vent ${ventDir}` + (ventSel.length ? ` · ${ventSel.length}` : "") : "🧭 Vent";
+  const vTxt = ventOn && ventDir ? `Vent ${ventDir}` + (ventSel.length ? ` · ${ventSel.length}` : "") : "Vent";
+  const vLbl = ventBtn.querySelector(".lbl");
+  if (vLbl) vLbl.textContent = " " + vTxt;
+  ventBtn.title = ventOn && ventDir ? `Circuits selon le vent — ${vTxt}` : "Circuits selon le vent (1re moitié face au vent, 2e sous le vent)";
+  ventBtn.setAttribute("aria-label", ventOn && ventDir ? `Circuits selon le vent : ${vTxt}` : "Circuits selon le vent");
   renderVentList();
 }
 function renderVentList(){
