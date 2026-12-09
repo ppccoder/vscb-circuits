@@ -190,6 +190,9 @@
   #circView .mapholder{position:relative;z-index:1}   /* enferme les calques Leaflet : jamais au-dessus de la barre du haut */
   #circActions{display:none;gap:6px;flex-wrap:wrap;align-items:center}
   #circActions .csel:first-child{margin-left:8px}
+  /* Détail d'un circuit : toutes les actions en icône seule, sauf les noms de circuits */
+  #circActions .btn:not(.csel){display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
+  #circActions .btn:not(.csel) .lbl{display:none}
   /* Vue roadbook intégrée (façon vue circuit) : barre dédiée + contenu imprimable dans la page */
   .toolbar.mode-rb #searchBtn, .toolbar.mode-rb #todayBtn, .toolbar.mode-rb #ventBtn, .toolbar.mode-rb #circActions, .toolbar.mode-rb #parcBtn, .toolbar.mode-rb #helpBtn, .toolbar.mode-rb #effBtn, .toolbar.mode-rb #statsBtn, .toolbar.mode-rb #triBtn, .toolbar.mode-rb #printBtn{display:none}
   #rbActions{display:none;gap:10px}
@@ -1354,6 +1357,15 @@ function cirCarte(){
   const cv = document.getElementById("circView");
   return cv.children[circIdx] || null;
 }
+function majBoutonTexte(btn, texte){        // « 🗺️ Tracé GPX » → icône + libellé masqué
+  const m = /^(\S+)\s*([\s\S]*)$/.exec((texte || "").trim());
+  const ico = m ? m[1] : "", lbl = m ? m[2] : "";
+  const i = btn.querySelector(".ico"), l = btn.querySelector(".lbl");
+  if (i) i.textContent = ico;
+  if (l) l.textContent = lbl ? " " + lbl : "";
+  const nom = lbl || ico;
+  if (nom) { btn.title = nom; btn.setAttribute("aria-label", nom); }
+}
 function majCircBar(){
   const acts = document.getElementById("circActions");
   if (!acts) return;
@@ -1361,8 +1373,8 @@ function majCircBar(){
   const carte = cirCarte(); if (!carte) return;
   const bts = carte.querySelectorAll(".mapbar .mapbtn");
   const m = document.getElementById("cbMap"), p = document.getElementById("cbPos");
-  if (bts[0] && m) m.textContent = bts[0].textContent;   // « 🗺️ Tracé GPX » / « ✖ Masquer le tracé »
-  if (bts[1] && p) p.textContent = bts[1].textContent;   // « 📍 Position » / « ✖ Position »
+  if (bts[0] && m) majBoutonTexte(m, bts[0].textContent);   // « 🗺️ Tracé GPX » / « ✖ Masquer le tracé »
+  if (bts[1] && p) majBoutonTexte(p, bts[1].textContent);   // « 📍 Position » / « ✖ Position »
   const off = document.getElementById("cbOff");          // ♻️ visible seulement si un GPX roulé est actif ici
   const sup = document.getElementById("cbSuppr");        // 🗑 visible seulement pour une sortie ajoutée
   if (off || sup) {
@@ -1378,14 +1390,15 @@ function initCircBar(){
   // (vue jour) comme pile multi-sorties (sélection « Vent ») utilisent la même barre
   let h = [...document.getElementById("circView").children]
     .map((carte, j) => `<button class="btn chiptri csel" data-i="${j}" title="Gérer ce circuit">Circuit ${carte.dataset.lab}</button>`).join("");
-  h += `<button class="btn" id="cbMap">🗺️ Tracé GPX</button><button class="btn" id="cbPos">📍 Position</button>`
-    + `<button class="btn" id="cbRb">🧭 Roadbook</button>`
-    + `<button class="btn" id="cbDl" title="Enregistrer le fichier GPX du circuit dans le dossier de votre choix">⬇ Télécharger GPX</button>`
-    + `<button class="btn" id="cbImp" title="Remplacer ce tracé par un parcours roulé (GPX exporté d'une appli type Strava)">📥 Importer un GPX</button>`
-    + `<button class="btn" id="cbOff" style="display:none" title="Retrouver le GPX officiel du club">♻️ Tracé officiel</button>`
-    + `<button class="btn" id="cbAdd" title="Ajouter un autre circuit à cette date">➕ Circuit</button>`
-    + `<button class="btn" id="cbSuppr" style="display:none;border-color:#c0392b;color:#8f2418" title="Retirer ce circuit ajouté">🗑 Retirer</button>`
-    + `<button class="btn" id="cbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button>`;
+  h += `<button class="btn" id="cbMap" title="Tracé GPX" aria-label="Tracé GPX"><span class="ico">🗺️</span><span class="lbl"> Tracé GPX</span></button>`
+    + `<button class="btn" id="cbPos" title="Position" aria-label="Position"><span class="ico">📍</span><span class="lbl"> Position</span></button>`
+    + `<button class="btn" id="cbRb" title="Roadbook" aria-label="Roadbook"><span class="ico">🧭</span><span class="lbl"> Roadbook</span></button>`
+    + `<button class="btn" id="cbDl" title="Enregistrer le fichier GPX du circuit dans le dossier de votre choix" aria-label="Télécharger GPX"><span class="ico">⬇</span><span class="lbl"> Télécharger GPX</span></button>`
+    + `<button class="btn" id="cbImp" title="Remplacer ce tracé par un parcours roulé (GPX exporté d'une appli type Strava)" aria-label="Importer un GPX"><span class="ico">📥</span><span class="lbl"> Importer un GPX</span></button>`
+    + `<button class="btn" id="cbOff" style="display:none" title="Retrouver le GPX officiel du club" aria-label="Tracé officiel"><span class="ico">♻️</span><span class="lbl"> Tracé officiel</span></button>`
+    + `<button class="btn" id="cbAdd" title="Ajouter un autre circuit à cette date" aria-label="Ajouter un circuit"><span class="ico">➕</span><span class="lbl"> Circuit</span></button>`
+    + `<button class="btn" id="cbSuppr" style="display:none;border-color:#c0392b;color:#8f2418" title="Retirer ce circuit ajouté" aria-label="Retirer ce circuit ajouté"><span class="ico">🗑</span><span class="lbl"> Retirer</span></button>`
+    + `<button class="btn" id="cbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418" title="Retour" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>`;
   acts.innerHTML = h;
   acts.style.display = "flex";
   acts.querySelectorAll(".csel").forEach(b => b.onclick = () => { circIdx = Number(b.dataset.i); majCircBar(); });
