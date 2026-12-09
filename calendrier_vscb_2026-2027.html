@@ -137,6 +137,8 @@
   #vueActions>.btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
   #vueActions>.btn .lbl{display:none}
   #vueActions>.btn .tri-ico{font-size:1.2rem;font-weight:700;line-height:1}
+  #triBtn .fl{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;margin-left:3px;background:#c0392b;border-radius:99px}
+  #triBtn .fl svg{display:block;width:8px;height:8px}
   /* Panneau de tri vertical, ouvert par le bouton Tri */
   #triPanel{position:absolute;right:10px;top:calc(100% + 6px);z-index:46;display:none;flex-direction:column;gap:4px;min-width:160px;padding:7px;background:rgba(255,255,255,.97);border:1px solid rgba(30,58,138,.28);border-radius:12px;box-shadow:0 12px 26px -10px rgba(20,30,45,.45)}
   #triPanel.open{display:flex}
@@ -814,7 +816,7 @@
     <div id="circActions" style="display:none"></div>
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
     <div id="vueActions" style="display:none">
-      <button class="btn" id="triBtn" type="button" title="Tri actuel : Date — cliquer pour changer" aria-label="Trier les sorties" aria-expanded="false" aria-controls="triPanel"><span class="tri-ico">↕️</span><span class="lbl"> Tri</span></button>
+      <button class="btn" id="triBtn" type="button" title="Tri actuel : Date — cliquer pour changer" aria-label="Trier les sorties" aria-expanded="false" aria-controls="triPanel"><span class="tri-ico">📅</span><span class="fl"></span><span class="lbl"> Tri</span></button>
       <button class="btn" id="printBtn" type="button" title="Imprimer la saison au format compact, dans l'ordre de tri choisi" aria-label="Imprimer / PDF">🖨️<span class="lbl"> Imprimer / PDF</span></button>
       <div id="triPanel" role="group" aria-label="Trier les sorties">
         <button class="btn chiptri" type="button" data-k="date" aria-pressed="false" title="Ordre chronologique, jour par jour">📅 Date<span class="fl"></span></button>
@@ -2955,21 +2957,25 @@ function runSearch(q){
 let triListe = "date", triSens = 1;   // tri courant de la vue cartes
 const oriDeg = s => { const d = (s || "").split(" → ")[0]; return COMPASS.indexOf(d) < 0 ? 9999 : COMPASS.indexOf(d) * 22.5; };
 const TRI_COURT = { date: "Date", km: "km", asc: "D+", ori: "Orientation" };
+const TRI_ICO = { date: "📅", km: "📏", asc: "⛰️", ori: "🧭" };
 const TRI_NOM = { date: "l’ordre chronologique", km: "la distance", asc: "le dénivelé", ori: "l’orientation" };
 const TRI_MOT = { km: "la distance", asc: "le dénivelé", ori: "l’orientation" };
+const flecheTri = sens => `<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="${sens === 1 ? "M5 9 V1 M1.5 4.5 L5 1 L8.5 4.5" : "M5 1 V9 M1.5 5.5 L5 9 L8.5 5.5"}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function majTriListe(){
   document.querySelectorAll("#triPanel .chiptri").forEach(b => {
     const sel = b.dataset.k === triListe;
     b.classList.toggle("seltri", sel);
     b.setAttribute("aria-pressed", sel ? "true" : "false");
     const fl = b.querySelector(".fl");
-    if (fl) fl.innerHTML = sel && triListe !== "date" ? `<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="${triSens === 1 ? "M5 9 V1 M1.5 4.5 L5 1 L8.5 4.5" : "M5 1 V9 M1.5 5.5 L5 9 L8.5 5.5"}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` : "";
+    if (fl) fl.innerHTML = sel && triListe !== "date" ? flecheTri(triSens) : "";
   });
   const tb = document.getElementById("triBtn");
   if (tb) {
     const parDate = triListe === "date";
     const ico = tb.querySelector(".tri-ico");
-    if (ico) ico.textContent = parDate ? "↕️" : (triSens === 1 ? "↑" : "↓");
+    if (ico) ico.textContent = TRI_ICO[triListe] || TRI_ICO.date;
+    const tfl = tb.querySelector(".fl");
+    if (tfl) tfl.innerHTML = flecheTri(triSens);
     const t = "Tri actuel : " + (TRI_COURT[triListe] || "Date")
       + (parDate ? "" : (triSens === 1 ? " (croissant)" : " (décroissant)"));
     tb.title = t + " — cliquer pour changer";
