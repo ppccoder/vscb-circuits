@@ -193,6 +193,9 @@
   /* Détail d'un circuit : toutes les actions en icône seule, sauf les noms de circuits */
   #circActions .btn:not(.csel){display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
   #circActions .btn:not(.csel) .lbl{display:none}
+  /* Icônes GPX fournies (noir sur fond transparent, inversées sur fond sombre) */
+  .ico-img{height:17px;width:auto;display:block}
+  html.sombre .ico-img,#circActions .btn:hover .ico-img{filter:invert(1)}
   /* Vue roadbook intégrée (façon vue circuit) : barre dédiée + contenu imprimable dans la page */
   .toolbar.mode-rb #searchBtn, .toolbar.mode-rb #todayBtn, .toolbar.mode-rb #ventBtn, .toolbar.mode-rb #circActions, .toolbar.mode-rb #parcBtn, .toolbar.mode-rb #helpBtn, .toolbar.mode-rb #effBtn, .toolbar.mode-rb #statsBtn, .toolbar.mode-rb #triBtn, .toolbar.mode-rb #printBtn{display:none}
   #rbActions{display:none;gap:10px}
@@ -1393,8 +1396,8 @@ function initCircBar(){
   h += `<button class="btn" id="cbMap" title="Tracé GPX" aria-label="Tracé GPX"><span class="ico">🗺️</span><span class="lbl"> Tracé GPX</span></button>`
     + `<button class="btn" id="cbPos" title="Position" aria-label="Position"><span class="ico">📍</span><span class="lbl"> Position</span></button>`
     + `<button class="btn" id="cbRb" title="Roadbook" aria-label="Roadbook"><span class="ico">🧭</span><span class="lbl"> Roadbook</span></button>`
-    + `<button class="btn" id="cbDl" title="Enregistrer le fichier GPX du circuit dans le dossier de votre choix" aria-label="Télécharger GPX"><span class="ico">⬇</span><span class="lbl"> Télécharger GPX</span></button>`
-    + `<button class="btn" id="cbImp" title="Remplacer ce tracé par un parcours roulé (GPX exporté d'une appli type Strava)" aria-label="Importer un GPX"><span class="ico">📥</span><span class="lbl"> Importer un GPX</span></button>`
+    + `<button class="btn" id="cbDl" title="Enregistrer le fichier GPX du circuit dans le dossier de votre choix" aria-label="Télécharger GPX"><img class="ico-img" src="exporter.ico" alt=""><span class="lbl"> Télécharger GPX</span></button>`
+    + `<button class="btn" id="cbImp" title="Remplacer ce tracé par un parcours roulé (GPX exporté d'une appli type Strava)" aria-label="Importer un GPX"><img class="ico-img" src="importer.ico" alt=""><span class="lbl"> Importer un GPX</span></button>`
     + `<button class="btn" id="cbOff" style="display:none" title="Retrouver le GPX officiel du club" aria-label="Tracé officiel"><span class="ico">♻️</span><span class="lbl"> Tracé officiel</span></button>`
     + `<button class="btn" id="cbAdd" title="Ajouter un autre circuit à cette date" aria-label="Ajouter un circuit"><span class="ico">➕</span><span class="lbl"> Circuit</span></button>`
     + `<button class="btn" id="cbSuppr" style="display:none;border-color:#c0392b;color:#8f2418" title="Retirer ce circuit ajouté" aria-label="Retirer ce circuit ajouté"><span class="ico">🗑</span><span class="lbl"> Retirer</span></button>`
