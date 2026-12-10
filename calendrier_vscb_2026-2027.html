@@ -180,7 +180,7 @@
   @keyframes pospulse{0%,100%{opacity:1}50%{opacity:.3}}
   .plabel{font-size:.7rem;color:var(--muted)}
   /* Vue circuit plein écran (façon vue cartes) : barre dédiée + fiche intégrée à la page */
-  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #statsBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn, .toolbar.mode-circ #triBtn, .toolbar.mode-circ #printBtn{display:none}
+  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #statsBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn, .toolbar.mode-circ #triBtn, .toolbar.mode-circ #themeBtn, .toolbar.mode-circ #printBtn{display:none}
   #circHead{display:none;max-width:960px;margin:2px auto 2px}
   #circHead h2{margin:0 0 2px;font-size:1.15rem}
   #circHead .date-sub{color:var(--muted);font-size:.85rem}
@@ -190,8 +190,7 @@
   #circView .mapholder{position:relative;z-index:1}   /* enferme les calques Leaflet : jamais au-dessus de la barre du haut */
   /* Deux lignes : les boutons Circuit, puis toutes les autres icônes */
   #circActions{display:none;flex-direction:column;gap:5px;align-items:stretch}
-  #circActions .crow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  #circActions .csel:first-child{margin-left:8px}
+  #circActions .crow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
   #circView .route{gap:2px 5px}   /* lignes de communes resserrées */
   #circView .cir{padding-top:8px}
   /* Détail d'un circuit : toutes les actions en icône seule, sauf les noms de circuits */
@@ -1330,7 +1329,7 @@ function openDay(iso, sansHisto){
       : "Départ " + (hiverSortie ? "13 h 30" : "14 h") + " de Beauvoir-sur-Niort")
     + (ev.perpetuel ? " — programme reconduit de la saison 2026-2027 (indicatif, à confirmer par le club)" : "");
   // vue plein écran façon « fiche circuit » : barre dédiée + fiche intégrée à la page ;
-  // le bouton Retour de la barre ramène à l'écran d'où on venait
+  // le retour navigateur ramène à l'écran d'où on venait
   circIdx = 0;
   circRetour = resultsBox.style.display === "block" ? "rech" : "cal";
   circScroll = window.scrollY;
@@ -1362,7 +1361,7 @@ function openDay(iso, sansHisto){
   if (!sansHisto) pousserVue({ vue: "circ", iso });
   window.scrollTo({ top: 0 });
 }
-// ---- Barre du haut en vue circuit : sélection du circuit + Tracé GPX / Position / Roadbook / Retour ----
+// ---- Barre du haut en vue circuit : sélection du circuit + Tracé GPX / Position / Roadbook ----
 function cirCarte(){
   const cv = document.getElementById("circView");
   return cv.children[circIdx] || null;
@@ -1407,8 +1406,7 @@ function initCircBar(){
     + `<button class="btn" id="cbImp" title="Remplacer ce tracé par un parcours roulé (GPX exporté d'une appli type Strava)" aria-label="Importer un GPX"><img class="ico-img" src="importer.ico" alt=""><span class="lbl"> Importer un GPX</span></button>`
     + `<button class="btn" id="cbOff" style="display:none" title="Retrouver le GPX officiel du club" aria-label="Tracé officiel"><span class="ico">♻️</span><span class="lbl"> Tracé officiel</span></button>`
     + `<button class="btn" id="cbAdd" title="Ajouter un autre circuit à cette date" aria-label="Ajouter un circuit"><span class="ico">➕</span><span class="lbl"> Circuit</span></button>`
-    + `<button class="btn" id="cbSuppr" style="display:none;border-color:#c0392b;color:#8f2418" title="Retirer ce circuit ajouté" aria-label="Retirer ce circuit ajouté"><span class="ico">🗑</span><span class="lbl"> Retirer</span></button>`
-    + `<button class="btn" id="cbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418" title="Retour" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button></div>`;
+    + `<button class="btn" id="cbSuppr" style="display:none;border-color:#c0392b;color:#8f2418" title="Retirer ce circuit ajouté" aria-label="Retirer ce circuit ajouté"><span class="ico">🗑</span><span class="lbl"> Retirer</span></button></div>`;
   acts.innerHTML = h;
   acts.style.display = "flex";
   acts.querySelectorAll(".csel").forEach(b => b.onclick = () => { circIdx = Number(b.dataset.i); majCircBar(); });
@@ -1440,9 +1438,6 @@ function initCircBar(){
     const ev = byISO[t.iso];
     if (!ev || !ev.circuits.length) fermerCirc(); else openDay(t.iso, true);
     vueToast("Circuit « " + c.label + " » retiré du " + frDate(t.iso) + ".");
-  };
-  document.getElementById("cbBack").onclick = () => {
-    if (history.state && history.state.vue) history.back(); else fermerCirc();   // ‹ historique → écran précédent
   };
   majCircBar();
 }
@@ -3389,7 +3384,7 @@ const helpPanel = document.getElementById("helpPanel");
 const helpSections = [
   { t: "Prise en main", items: [
     { i: "🖼️", t: "Les cartes", d: "L'écran principal : une ligne compacte par circuit (mini-tracé, km, D+, orientation, participants, météo). Un clic ouvre la fiche." },
-    { i: "🧭", t: "Barre d'icônes", d: "Tous les outils sont sous l'en-tête, en icônes seules : leur nom s'affiche au survol. Sur téléphone, les boutons passent sur deux lignes ; dans la fiche d'un circuit, la barre reste sur une ligne et se fait glisser." },
+    { i: "🧭", t: "Barre d'icônes", d: "Tous les outils sont sous l'en-tête, en icônes seules : leur nom s'affiche au survol. Sur téléphone, les boutons passent sur deux lignes ; dans la fiche d'un circuit, les noms des circuits sont sur la première ligne et les icônes sur la seconde." },
     { i: "🌓", t: "Mode sombre", d: "Bascule clair / sombre, mémorisée sur l'appareil. L'impression reste toujours en clair." },
     { i: "📌", t: "Aujourd'hui", d: "Place la prochaine sortie en haut des cartes." }
   ]},
@@ -3409,7 +3404,7 @@ const helpSections = [
     { i: "👥", t: "Effectifs", d: "Saisissez le nombre de cyclistes par sortie. La mise à jour se fait depuis effectifs.json." }
   ]},
   { t: "Consulter et exporter", items: [
-    { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 🧭 roadbook, export GPX, import GPX, ♻️ tracé du club, ➕ autre circuit, 🗑 retirer, ↩ retour. Le nom de chaque icône s'affiche au survol." },
+    { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 🧭 roadbook, export GPX, import GPX, ♻️ tracé du club, ➕ autre circuit, 🗑 retirer. Le nom de chaque icône s'affiche au survol." },
     { i: '<img src="exporter.ico" alt="">', t: "Télécharger un GPX", d: "L'icône d'export enregistre le tracé du circuit dans le dossier de votre choix. À côté, l'icône d'import remplace le tracé par un parcours roulé." },
     { i: "📊", t: "Stats", d: "Exercices, distance, D+, participants et communes par département, sur S / M / A / 30 J." },
     { i: "🌦️", t: "Météo", d: "Température au départ et vent (direction, vitesse) pour chaque sortie, via meteo.json puis Open-Meteo." },
