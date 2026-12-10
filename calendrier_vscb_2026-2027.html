@@ -225,12 +225,11 @@
   .parcRow .btn{padding:3px 10px;font-size:.8rem}
   .parcBtns{display:flex;gap:8px;margin-top:10px}
   .parcBtns .btn{flex:1}
-  /* Panneau Effectifs (même style que Mes parcours) */
-  #effPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,460px);max-height:min(88vh,760px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
-  #effPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
+  /* Panneau Effectifs — affiché comme l'aide : page + barre dédiée */
+  #effPanel{display:none;max-width:1080px;margin:0 auto;padding:2px 0 44px}
+  #effPanel h3{margin:0 0 2px;font-size:1.05rem}
   #effPanel .note{font-size:.78rem;color:var(--muted);margin:0 0 8px}
-  #effPanel .vfermer{position:absolute;top:8px;right:10px;border:none;background:rgba(255,255,255,.6);border-radius:99px;width:28px;height:28px;font-size:14px;cursor:pointer;color:#33404a}
-  #effListe{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
+  #effListe{min-height:0;padding-right:4px}
   .effRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 6px;border-bottom:1px solid rgba(234,88,12,.15);font-size:.88rem}
   .effRow input{width:44px}
   /* Panneau Aide — affiché comme les statistiques : page + barre dédiée */
@@ -257,6 +256,12 @@
   #helpActions .btn .lbl{display:none}
   .toolbar.mode-help>*:not(#helpActions){display:none!important}
   .toolbar.mode-help>#helpActions{display:flex}
+  /* Barre dédiée des effectifs : imprimer / sauvegarder / charger / retour */
+  #effActions{display:none;gap:6px;align-items:center}
+  #effActions .btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
+  #effActions .btn .lbl{display:none}
+  .toolbar.mode-eff>*:not(#effActions){display:none!important}
+  .toolbar.mode-eff>#effActions{display:flex}
   @media (max-width:600px){
     .helpGrid{grid-template-columns:1fr}
   }
@@ -265,6 +270,7 @@
     #helpPanel h3{font-size:1.02rem}
   }
   body.help-active #helpPanel{display:block}
+  body.eff-active #effPanel{display:block}
   /* Écran de chargement des tracés (circuits_gpx.json) */
   #gpxLoading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:fixed;z-index:1300;inset:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);white-space:pre-line;text-align:center;padding:20px}
   /* Animation d'accueil : le logo VSCB tourne dans un tourbillon, puis est aspiré */
@@ -493,6 +499,11 @@
       box-shadow:none;break-inside:avoid;page-break-inside:avoid}
     body.help-active #helpPanel .helpCard b,
     body.help-active #helpPanel .helpCard span{color:#111 !important}
+    /* Effectifs : seule la liste s'imprime, en clair */
+    body.eff-active #effPanel{display:block !important;max-width:none;margin:0;padding:0}
+    body.eff-active #effPanel h3,body.eff-active #effPanel .note{color:#111 !important}
+    body.eff-active #effPanel .effRow{color:#111 !important;border-bottom-color:#ccc !important;break-inside:avoid;page-break-inside:avoid}
+    body.eff-active #effPanel .effRow input{border:1px solid #999;color:#111;background:#fff}
   }
   /* Résultats de recherche */
   #results{display:none;padding-top:8px}
@@ -699,9 +710,10 @@
   html.sombre .rose .cdt{fill:#0f172a;stroke:#64748b}
   html.sombre .rose text{fill:#cbd5e1}
   html.sombre #ventPanel,html.sombre #rechPanel,
-  html.sombre #parcPanel,html.sombre #effPanel{
+  html.sombre #parcPanel{
     background:rgba(15,23,42,.97);border-color:rgba(148,163,184,.22);color:var(--ink)}
-  html.sombre .vfermer{background:rgba(148,163,184,.16);color:#cbd5e1}
+  html.sombre #effPanel{color:var(--ink)}
+  html.sombre #effPanel .effRow{border-bottom-color:rgba(148,163,184,.25)}  html.sombre .vfermer{background:rgba(148,163,184,.16);color:#cbd5e1}
   html.sombre #gpxLoading{background:rgba(11,18,32,.96)}
   html.sombre #gpxLoading .gmsg{color:#cbd5e1}
   html.sombre #vueToast{background:#1d4ed8}
@@ -833,7 +845,7 @@
     <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)" aria-label="Circuits selon le vent" aria-haspopup="dialog" aria-expanded="false">🧭<span class="lbl"> Vent</span></button>
     <button class="btn" id="todayBtn" title="Aller à la prochaine sortie" aria-label="Aller à la prochaine sortie">📌<span class="lbl"> Aujourd'hui</span></button>
     <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-label="Mes parcours roulés" aria-haspopup="dialog" aria-expanded="false">💾<span class="lbl"> Mes parcours</span></button>
-    <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement" aria-label="Effectifs par sortie" aria-haspopup="dialog" aria-expanded="false">👥<span class="lbl"> Effectifs</span></button>
+    <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, impression, sauvegarde JSON" aria-label="Effectifs par sortie" aria-expanded="false">👥<span class="lbl"> Effectifs</span></button>
     <button class="btn" id="statsBtn" title="Statistiques des sorties : exercices, distance, dénivelé, participants" aria-label="Statistiques des sorties" aria-pressed="false">📊<span class="lbl"> Stats</span></button>
     <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-label="Aide" aria-expanded="false">❓<span class="lbl"> Aide</span></button>
     <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-label="Filtrer par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">🗓️<span class="lbl"> Jours</span></button>
@@ -846,6 +858,12 @@
     <div id="helpActions">
       <button class="btn" id="helpPrint" title="Imprimer ou enregistrer l'aide en PDF" aria-label="Imprimer / PDF"><span class="ico">🖨️</span><span class="lbl"> Imprimer / PDF</span></button>
       <button class="btn" id="helpBack" title="Revenir à l'écran précédent" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>
+    </div>
+    <div id="effActions">
+      <button class="btn" id="effPrint" title="Imprimer ou enregistrer la liste des effectifs en PDF" aria-label="Imprimer / PDF"><span class="ico">🖨️</span><span class="lbl"> Imprimer / PDF</span></button>
+      <button class="btn" id="effExport" title="Enregistrer tous les effectifs dans un fichier JSON" aria-label="Sauvegarder JSON"><span class="ico">⬇</span><span class="lbl"> Sauvegarder JSON</span></button>
+      <button class="btn" id="effCharger" title="Charger des effectifs depuis un fichier JSON (fusion)" aria-label="Charger JSON"><span class="ico">⬆</span><span class="lbl"> Charger JSON</span></button>
+      <button class="btn" id="effBack" title="Revenir à l'écran précédent" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>
     </div>
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
     <div id="vueActions" style="display:none">
@@ -914,15 +932,10 @@
     </div>
   </div>
 
-  <div id="effPanel" role="dialog" aria-modal="true" aria-label="Effectifs des sorties">
-    <button class="vfermer" id="effClose" title="Fermer">✕</button>
+  <div id="effPanel" role="region" aria-label="Effectifs des sorties">
     <h3>👥 Effectifs par sortie</h3>
-    <p class="note">Nombre de cyclistes présents à chaque sortie (mémorisé sur cet appareil) ; les sorties à 0 ne sont pas listées. « Sauvegarder » exporte tous les effectifs dans un fichier JSON ; « Charger » restaure depuis un fichier JSON (fusion avec les vôtres).</p>
+    <p class="note">Nombre de cyclistes présents à chaque sortie (mémorisé sur cet appareil) ; les sorties à 0 ne sont pas listées. « ⬇ » exporte tous les effectifs dans un fichier JSON ; « ⬆ » restaure depuis un fichier JSON (fusion avec les vôtres).</p>
     <div id="effListe"></div>
-    <div class="parcBtns">
-      <button class="btn" id="effExport" title="Enregistre tous les effectifs dans un fichier JSON">⬇ Sauvegarder JSON</button>
-      <button class="btn" id="effCharger" title="Recharge des effectifs depuis un fichier JSON (fusion)">⬆ Charger JSON</button>
-    </div>
   </div>
 
   <div id="helpPanel" role="region" aria-label="Aide — fonctionnalités du calendrier VSCB">
@@ -1484,9 +1497,12 @@ function restaurerVue(s){
   document.body.classList.remove("vue-active");
   document.body.classList.remove("stats-active");
   document.body.classList.remove("help-active");
+  document.body.classList.remove("eff-active");
   const sv0 = document.getElementById("statsView"); if (sv0) sv0.style.display = "none";
   const hp0 = document.getElementById("helpPanel"); if (hp0) hp0.style.display = "none";
+  const ep0 = document.getElementById("effPanel"); if (ep0) ep0.style.display = "none";
   ariaOuvre(document.getElementById("helpBtn"), false);
+  ariaOuvre(document.getElementById("effBtn"), false);
   const sb0 = document.getElementById("statsBtn"); if (sb0) { sb0.classList.remove("actif"); sb0.setAttribute("aria-pressed", "false"); }
   statsOpen = false;
   ventPanel.style.display = "none";
@@ -1502,7 +1518,7 @@ function restaurerVue(s){
   const cvv = document.getElementById("circView"); cvv.style.display = "none";
   const tete = document.getElementById("circHead"); tete.style.display = "none"; tete.innerHTML = "";
   const acts = document.getElementById("circActions"); if (acts) { acts.style.display = "none"; acts.innerHTML = ""; }
-  document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats", "mode-help");
+  document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats", "mode-help", "mode-eff");
   if (s && s.vue === "circ" && byISO[s.iso]) {
     openDay(s.iso, true);
     if (s.depuis === "vue" || VUE_SEULE) {
@@ -1528,6 +1544,8 @@ function restaurerVue(s){
     ouvrirStats(true);
   } else if (s && s.vue === "help") {
     ouvrirAide(true);
+  } else if (s && s.vue === "eff") {
+    ouvrirEffectifs(true);
   } else if (VUE_SEULE) {                           // écran d'accueil unique : les cartes
     ouvrirVue();
   } else {                                          // calendrier (base)
@@ -2065,7 +2083,7 @@ function retirerAjout(key){              // supprime une sortie ajoutée (jamais
   delete EFFETIFS[key];                            // l'effectif de cette sortie n'a plus de sens
   try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
   const p = document.getElementById("effPanel");
-  if (p && p.style.display === "flex" && typeof majEffListe === "function") majEffListe();
+  if (p && document.body.classList.contains("eff-active") && typeof majEffListe === "function") majEffListe();
   return true;
 }
 function fusionneSorties(obj){           // intègre un fichier de sorties ajoutées (sans écraser le local plus récent)
@@ -3382,12 +3400,45 @@ function chargeEffectifsJson(texte){       // ⬆ : fusionne un fichier JSON d'e
   alert("✅ " + n + " effectif(s) chargé(s) depuis le fichier JSON. La page va se recharger.");
   location.reload();
 }
-document.getElementById("effBtn").onclick = () => {
+function ouvrirEffectifs(depuisHisto){
   majEffListe();
-  effPanel.style.display = effPanel.style.display === "flex" ? "none" : "flex";
-  ariaOuvre(document.getElementById("effBtn"), effPanel.style.display === "flex");
+  var sv = document.getElementById("statsView");
+  var vv = document.getElementById("vueView");
+  var cv = document.getElementById("calView");
+  var va = document.getElementById("vueActions");
+  var res = document.getElementById("results");
+  var hint = document.getElementById("searchHint");
+  var hp = document.getElementById("helpPanel");
+  if (cv) cv.style.display = "none";
+  if (vv) vv.style.display = "none";
+  if (va) va.style.display = "none";
+  if (res) res.style.display = "none";
+  if (hint) hint.style.display = "none";
+  if (sv) sv.style.display = "none";
+  if (hp) hp.style.display = "none";
+  effPanel.style.display = "block";
+  document.body.classList.remove("vue-active", "stats-active", "help-active");
+  document.body.classList.add("eff-active");
+  var tb = document.querySelector("#topbar .toolbar");
+  if (tb){ tb.classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats", "mode-help"); tb.classList.add("mode-eff"); }
+  ariaOuvre(document.getElementById("effBtn"), true);
+  if (!depuisHisto){
+    try { if (!history.state || history.state.vue !== "eff") history.pushState({ vue: "eff" }, ""); } catch (e) {}
+  }
+  window.scrollTo({ top: 0 });
+}
+function fermerEffectifs(){
+  effPanel.style.display = "none";
+  document.body.classList.remove("eff-active");
+  var tb = document.querySelector("#topbar .toolbar");
+  if (tb) tb.classList.remove("mode-eff");
+  ariaOuvre(document.getElementById("effBtn"), false);
+}
+document.getElementById("effBtn").onclick = () => ouvrirEffectifs(false);
+document.getElementById("effPrint").onclick = () => window.print();
+document.getElementById("effBack").onclick = () => {
+  if (history.state && history.state.vue === "eff") history.back(); else fermerEffectifs();   // ‹ historique → écran précédent
 };
-document.getElementById("effClose").onclick = () => { effPanel.style.display = "none"; ariaOuvre(document.getElementById("effBtn"), false); };
 document.getElementById("effExport").onclick = exportEffectifs;
 document.getElementById("effCharger").onclick = () => document.getElementById("jsonEffImport").click();
 document.getElementById("jsonEffImport").addEventListener("change", e => {
@@ -3420,7 +3471,7 @@ const helpSections = [
     { i: '<span class="fabMini">+</span>', t: "Ajouter un circuit", d: "Trois accès : le + flottant en bas à droite des cartes, le bouton ➕ de la barre d'un circuit, ou le + d'une journée vide. La fenêtre demande date, libellé, distance, communes, D+ et orientation ; GPX facultatif. Les sorties du club restent protégées." },
     { i: '<img src="importer.ico" alt="">', t: "Importer un GPX", d: "Remplace le tracé par votre parcours réel (GPX / TCX / KML) : km, D+, profil et communes recalculés. ♻️ restaure le tracé du club." },
     { i: "💾", t: "Mes parcours", d: "Liste les GPX importés sur cet appareil et les synchronise via parcours_roules_vscb.json." },
-    { i: "👥", t: "Effectifs", d: "Saisissez le nombre de cyclistes par sortie. La mise à jour se fait depuis effectifs.json." }
+    { i: "👥", t: "Effectifs", d: "Saisissez le nombre de cyclistes par sortie. La barre de la page permet d'imprimer la liste, de sauvegarder (⬇) ou de charger (⬆) le fichier JSON." }
   ]},
   { t: "Consulter et exporter", items: [
     { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 🧭 roadbook, export GPX, import GPX, ♻️ tracé du club, ➕ autre circuit, 🗑 retirer. Le nom de chaque icône s'affiche au survol." },
@@ -4252,7 +4303,7 @@ function renderVue(){
       try { localStorage.setItem("vscb_effectifs", JSON.stringify(EFFETIFS)); } catch (e) {}
       if (statsOpen) renderStats();         // la page Statistiques reste à jour
       var p = document.getElementById("effPanel");
-      if(p && p.style.display === "flex") majEffListe();
+      if(p && document.body.classList.contains("eff-active")) majEffListe();
     });
   });
 
