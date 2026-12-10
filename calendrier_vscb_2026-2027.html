@@ -233,12 +233,11 @@
   #effListe{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
   .effRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 6px;border-bottom:1px solid rgba(234,88,12,.15);font-size:.88rem}
   .effRow input{width:44px}
-  /* Panneau Aide — cartes compactes groupées par thème */
-  #helpPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,760px);max-height:min(calc(100vh - 32px),780px);max-height:min(calc(100dvh - 32px),780px);overflow:hidden;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:20px;box-shadow:0 18px 50px rgba(20,30,45,.3);padding:18px 20px 16px}
+  /* Panneau Aide — affiché comme les statistiques : page + barre dédiée */
+  #helpPanel{display:none;max-width:1080px;margin:0 auto;padding:2px 0 44px}
   #helpPanel h3{margin:0 0 2px;font-size:1.15rem}
   #helpPanel .note{font-size:.75rem;color:var(--muted);margin:0 0 14px}
-  #helpPanel h3, #helpPanel .note, #helpPanel .parcBtns{flex:0 0 auto}
-  #helpListe{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px}
+  #helpListe{min-height:0;padding-right:6px}
   /* Une liste de panneau garde le geste quand elle est en butée : le défilement ne doit pas
      « chaîner » vers la page derrière (cartes, vue, stats). Le JS complète pour les anciens navigateurs. */
   #helpListe, #effListe, #parcListe, #ventRes,
@@ -252,17 +251,20 @@
   .helpCard b{display:block;color:var(--accent-ink);font-size:.82rem;margin-bottom:2px}
   .helpCard span{color:#3f4b5e}
   .helpCard .fabMini{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#1e3a8a;color:#fff;font-size:15px;font-weight:700;line-height:1;flex:none}
-  #helpPanel .parcBtns{justify-content:flex-end;border-top:1px solid rgba(15,23,42,.08);padding-top:10px;margin-top:4px}
-  #helpPanel .parcBtns .btn{flex:0 0 auto;min-width:110px}
+  /* Barre dédiée de l'aide : imprimer / retour, le reste des icônes est masqué */
+  #helpActions{display:none;gap:6px;align-items:center}
+  #helpActions .btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
+  #helpActions .btn .lbl{display:none}
+  .toolbar.mode-help>*:not(#helpActions){display:none!important}
+  .toolbar.mode-help>#helpActions{display:flex}
   @media (max-width:600px){
-    #helpPanel{padding:16px 14px 14px}
     .helpGrid{grid-template-columns:1fr}
   }
   @media (max-height:560px){
-    #helpPanel{padding:12px 14px 10px}
     #helpPanel .note{display:none}
     #helpPanel h3{font-size:1.02rem}
   }
+  body.help-active #helpPanel{display:block}
   /* Écran de chargement des tracés (circuits_gpx.json) */
   #gpxLoading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:fixed;z-index:1300;inset:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);white-space:pre-line;text-align:center;padding:20px}
   /* Animation d'accueil : le logo VSCB tourne dans un tourbillon, puis est aspiré */
@@ -483,6 +485,14 @@
       border-bottom-color:#ddd;break-inside:avoid;page-break-inside:avoid}
     body.stats-active #statsView .st-com-c{background:#eef2f7 !important;color:#111 !important}
     body.stats-active #statsView .st-com-tot,body.stats-active #statsView .st-com-tot b{color:#111 !important}
+    /* Aide : seule la page d'aide s'imprime, en clair */
+    body.help-active #helpPanel{display:block !important;max-width:none;margin:0;padding:0}
+    body.help-active #helpPanel h3,body.help-active #helpPanel .note{color:#111 !important}
+    body.help-active #helpPanel .helpGrp h4{color:#444 !important}
+    body.help-active #helpPanel .helpCard{background:#fff !important;border:1px solid #bbb !important;
+      box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+    body.help-active #helpPanel .helpCard b,
+    body.help-active #helpPanel .helpCard span{color:#111 !important}
   }
   /* Résultats de recherche */
   #results{display:none;padding-top:8px}
@@ -688,7 +698,7 @@
   html.sombre .rose .pale.sel{fill:#ea580c;stroke:#fdba74}
   html.sombre .rose .cdt{fill:#0f172a;stroke:#64748b}
   html.sombre .rose text{fill:#cbd5e1}
-  html.sombre #helpPanel,html.sombre #rechPanel,html.sombre #ventPanel,
+  html.sombre #ventPanel,html.sombre #rechPanel,
   html.sombre #parcPanel,html.sombre #effPanel{
     background:rgba(15,23,42,.97);border-color:rgba(148,163,184,.22);color:var(--ink)}
   html.sombre .vfermer{background:rgba(148,163,184,.16);color:#cbd5e1}
@@ -717,7 +727,8 @@
   html.sombre .helpCard .ic img{filter:invert(1)}
   html.sombre .helpCard span{color:#cbd5e1}
   html.sombre .helpCard .fabMini{background:#2563eb}
-  html.sombre #helpPanel .parcBtns{border-top-color:rgba(148,163,184,.18)}
+  html.sombre #helpPanel .helpCard{background:rgba(30,41,59,.7);border-color:rgba(148,163,184,.18)}
+  html.sombre #helpPanel .helpCard span{color:#cbd5e1}
   /* Roadbook en mode sombre (écran uniquement : l'impression reste en clair) */
   @media screen{
     html.sombre #rbView{color:#e8eef7}
@@ -824,13 +835,17 @@
     <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-label="Mes parcours roulés" aria-haspopup="dialog" aria-expanded="false">💾<span class="lbl"> Mes parcours</span></button>
     <button class="btn" id="effBtn" title="Nombre de cyclistes par sortie : saisie, sauvegarde JSON, chargement" aria-label="Effectifs par sortie" aria-haspopup="dialog" aria-expanded="false">👥<span class="lbl"> Effectifs</span></button>
     <button class="btn" id="statsBtn" title="Statistiques des sorties : exercices, distance, dénivelé, participants" aria-label="Statistiques des sorties" aria-pressed="false">📊<span class="lbl"> Stats</span></button>
-    <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-label="Aide" aria-haspopup="dialog" aria-expanded="false">❓<span class="lbl"> Aide</span></button>
+    <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-label="Aide" aria-expanded="false">❓<span class="lbl"> Aide</span></button>
     <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-label="Filtrer par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">🗓️<span class="lbl"> Jours</span></button>
     <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
     <div id="circActions" style="display:none"></div>
     <div id="statsActions">
       <button class="btn" id="stPrint" title="Imprimer ou enregistrer la page en PDF" aria-label="Imprimer / PDF"><span class="ico">🖨️</span><span class="lbl"> Imprimer / PDF</span></button>
       <button class="btn" id="stBack" title="Revenir aux sorties" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>
+    </div>
+    <div id="helpActions">
+      <button class="btn" id="helpPrint" title="Imprimer ou enregistrer l'aide en PDF" aria-label="Imprimer / PDF"><span class="ico">🖨️</span><span class="lbl"> Imprimer / PDF</span></button>
+      <button class="btn" id="helpBack" title="Revenir à l'écran précédent" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>
     </div>
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
     <div id="vueActions" style="display:none">
@@ -910,13 +925,10 @@
     </div>
   </div>
 
-  <div id="helpPanel" role="dialog" aria-modal="true" aria-label="Aide — fonctionnalités du calendrier VSCB">
+  <div id="helpPanel" role="region" aria-label="Aide — fonctionnalités du calendrier VSCB">
     <h3>📖 Aide</h3>
     <p class="note">L'essentiel en un coup d'œil — calendrier VSCB 2026-2027.</p>
     <div id="helpListe"></div>
-    <div class="parcBtns" style="justify-content:center">
-      <button class="btn" id="helpFermer" title="Fermer l'aide">✅ Fermer</button>
-    </div>
   </div>
 
   <div id="rechPanel" role="dialog" aria-modal="true" aria-label="Rechercher une commune">
@@ -1471,7 +1483,10 @@ function restaurerVue(s){
   // fermer proprement tout ce qui est ouvert, puis rouvrir la vue cible
   document.body.classList.remove("vue-active");
   document.body.classList.remove("stats-active");
+  document.body.classList.remove("help-active");
   const sv0 = document.getElementById("statsView"); if (sv0) sv0.style.display = "none";
+  const hp0 = document.getElementById("helpPanel"); if (hp0) hp0.style.display = "none";
+  ariaOuvre(document.getElementById("helpBtn"), false);
   const sb0 = document.getElementById("statsBtn"); if (sb0) { sb0.classList.remove("actif"); sb0.setAttribute("aria-pressed", "false"); }
   statsOpen = false;
   ventPanel.style.display = "none";
@@ -1487,7 +1502,7 @@ function restaurerVue(s){
   const cvv = document.getElementById("circView"); cvv.style.display = "none";
   const tete = document.getElementById("circHead"); tete.style.display = "none"; tete.innerHTML = "";
   const acts = document.getElementById("circActions"); if (acts) { acts.style.display = "none"; acts.innerHTML = ""; }
-  document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats");
+  document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats", "mode-help");
   if (s && s.vue === "circ" && byISO[s.iso]) {
     openDay(s.iso, true);
     if (s.depuis === "vue" || VUE_SEULE) {
@@ -1511,6 +1526,8 @@ function restaurerVue(s){
     window.scrollTo({ top: 0 });
   } else if (s && s.vue === "stats") {
     ouvrirStats(true);
+  } else if (s && s.vue === "help") {
+    ouvrirAide(true);
   } else if (VUE_SEULE) {                           // écran d'accueil unique : les cartes
     ouvrirVue();
   } else {                                          // calendrier (base)
@@ -3422,12 +3439,43 @@ function majHelpListe(){                    // remplit le panneau d'aide
     ).join("") + `</div></section>`
   ).join("");
 }
-document.getElementById("helpBtn").onclick = () => {
+function ouvrirAide(depuisHisto){
   majHelpListe();
-  helpPanel.style.display = helpPanel.style.display === "flex" ? "none" : "flex";
-  ariaOuvre(document.getElementById("helpBtn"), helpPanel.style.display === "flex");
+  var sv = document.getElementById("statsView");
+  var vv = document.getElementById("vueView");
+  var cv = document.getElementById("calView");
+  var va = document.getElementById("vueActions");
+  var res = document.getElementById("results");
+  var hint = document.getElementById("searchHint");
+  if (cv) cv.style.display = "none";
+  if (vv) vv.style.display = "none";
+  if (va) va.style.display = "none";
+  if (res) res.style.display = "none";
+  if (hint) hint.style.display = "none";
+  if (sv) sv.style.display = "none";
+  helpPanel.style.display = "block";
+  document.body.classList.remove("vue-active", "stats-active");
+  document.body.classList.add("help-active");
+  var tb = document.querySelector("#topbar .toolbar");
+  if (tb){ tb.classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats"); tb.classList.add("mode-help"); }
+  ariaOuvre(document.getElementById("helpBtn"), true);
+  if (!depuisHisto){
+    try { if (!history.state || history.state.vue !== "help") history.pushState({ vue: "help" }, ""); } catch (e) {}
+  }
+  window.scrollTo({ top: 0 });
+}
+function fermerAide(){
+  helpPanel.style.display = "none";
+  document.body.classList.remove("help-active");
+  var tb = document.querySelector("#topbar .toolbar");
+  if (tb) tb.classList.remove("mode-help");
+  ariaOuvre(document.getElementById("helpBtn"), false);
+}
+document.getElementById("helpBtn").onclick = () => ouvrirAide(false);
+document.getElementById("helpPrint").onclick = () => window.print();
+document.getElementById("helpBack").onclick = () => {
+  if (history.state && history.state.vue === "help") history.back(); else fermerAide();   // ‹ historique → écran précédent
 };
-document.getElementById("helpFermer").onclick = () => { helpPanel.style.display = "none"; ariaOuvre(document.getElementById("helpBtn"), false); };
 
 // ---- Défilement : une liste de panneau garde le geste quand elle est en butée ----
 // Le CSS overscroll-behavior:contain suffit sur les navigateurs récents ; ce garde-fou
