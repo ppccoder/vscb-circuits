@@ -34,7 +34,7 @@
     width:100%;max-width:none;
     padding-bottom:0}
   .toolbar>*{flex:0 0 auto}
-  .toolbar #circActions{flex-wrap:nowrap}
+  .toolbar #circActions{flex-wrap:nowrap;flex:1 1 auto;min-width:0;max-width:100%}
   /* barre de défilement fine et visible quand les boutons dépassent (repère surtout utile à la souris) */
   .topbar .toolbar{scrollbar-width:thin;scrollbar-color:#1e3a8a rgba(30,58,138,.14)}
   .topbar .toolbar::-webkit-scrollbar{height:7px}
@@ -161,7 +161,7 @@
   .mapnote{font-size:.72rem;color:var(--muted);margin-top:5px}
   .trackinfo{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.75);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:.8rem;color:var(--ink)}
   .trackinfo b{color:#173b26}
-  .profilbox{margin-top:8px;background:rgba(255,255,255,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.78);border-radius:10px;padding:10px 12px 6px}
+  .profilbox{margin-top:2px;background:rgba(255,255,255,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.78);border-radius:10px;padding:3px 12px 6px}
   .profilbox svg{display:block;width:100%;height:auto;touch-action:pan-y}
   .profilinfo{display:flex;flex-wrap:wrap;gap:3px 16px;align-items:center;font-size:.78rem;color:var(--muted);border-bottom:1px dashed var(--line);margin:0 0 6px;padding:2px 0 5px}
   .profilinfo b{color:var(--accent-ink)}
@@ -181,15 +181,19 @@
   .plabel{font-size:.7rem;color:var(--muted)}
   /* Vue circuit plein écran (façon vue cartes) : barre dédiée + fiche intégrée à la page */
   .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #statsBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn, .toolbar.mode-circ #triBtn, .toolbar.mode-circ #printBtn{display:none}
-  #circHead{display:none;max-width:960px;margin:2px auto 10px}
+  #circHead{display:none;max-width:960px;margin:2px auto 2px}
   #circHead h2{margin:0 0 2px;font-size:1.15rem}
   #circHead .date-sub{color:var(--muted);font-size:.85rem}
   #circView{display:none;max-width:960px;margin:0 auto}
   #circView .cir{background:rgba(255,255,255,.75)}
   #circView .mapbar{display:none}   /* les boutons passent dans la barre du haut */
   #circView .mapholder{position:relative;z-index:1}   /* enferme les calques Leaflet : jamais au-dessus de la barre du haut */
-  #circActions{display:none;gap:6px;flex-wrap:wrap;align-items:center}
+  /* Deux lignes : les boutons Circuit, puis toutes les autres icônes */
+  #circActions{display:none;flex-direction:column;gap:5px;align-items:stretch}
+  #circActions .crow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   #circActions .csel:first-child{margin-left:8px}
+  #circView .route{gap:2px 5px}   /* lignes de communes resserrées */
+  #circView .cir{padding-top:8px}
   /* Détail d'un circuit : toutes les actions en icône seule, sauf les noms de circuits */
   #circActions .btn:not(.csel){display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
   #circActions .btn:not(.csel) .lbl{display:none}
@@ -1394,8 +1398,8 @@ function initCircBar(){
   const acts = document.getElementById("circActions");
   // les boutons Circuit se déduisent des cartes réellement affichées : une seule date
   // (vue jour) comme pile multi-sorties (sélection « Vent ») utilisent la même barre
-  let h = [...document.getElementById("circView").children]
-    .map((carte, j) => `<button class="btn chiptri csel" data-i="${j}" title="Gérer ce circuit">Circuit ${carte.dataset.lab}</button>`).join("");
+  let h = `<div class="crow">` + [...document.getElementById("circView").children]
+    .map((carte, j) => `<button class="btn chiptri csel" data-i="${j}" title="Gérer ce circuit">Circuit ${carte.dataset.lab}</button>`).join("") + `</div><div class="crow">`;
   h += `<button class="btn" id="cbMap" title="Tracé GPX" aria-label="Tracé GPX"><span class="ico">🗺️</span><span class="lbl"> Tracé GPX</span></button>`
     + `<button class="btn" id="cbPos" title="Position" aria-label="Position"><span class="ico">📍</span><span class="lbl"> Position</span></button>`
     + `<button class="btn" id="cbRb" title="Roadbook" aria-label="Roadbook"><span class="ico">🧭</span><span class="lbl"> Roadbook</span></button>`
@@ -1404,7 +1408,7 @@ function initCircBar(){
     + `<button class="btn" id="cbOff" style="display:none" title="Retrouver le GPX officiel du club" aria-label="Tracé officiel"><span class="ico">♻️</span><span class="lbl"> Tracé officiel</span></button>`
     + `<button class="btn" id="cbAdd" title="Ajouter un autre circuit à cette date" aria-label="Ajouter un circuit"><span class="ico">➕</span><span class="lbl"> Circuit</span></button>`
     + `<button class="btn" id="cbSuppr" style="display:none;border-color:#c0392b;color:#8f2418" title="Retirer ce circuit ajouté" aria-label="Retirer ce circuit ajouté"><span class="ico">🗑</span><span class="lbl"> Retirer</span></button>`
-    + `<button class="btn" id="cbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418" title="Retour" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>`;
+    + `<button class="btn" id="cbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418" title="Retour" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button></div>`;
   acts.innerHTML = h;
   acts.style.display = "flex";
   acts.querySelectorAll(".csel").forEach(b => b.onclick = () => { circIdx = Number(b.dataset.i); majCircBar(); });
@@ -2391,7 +2395,7 @@ function toggleMap(btn, iso, i){
     for (let j = 1; j < cumAsc.length; j++) cumAsc[j] *= coefAsc;
   }
   let emin = t.min, emax = t.max; if (emax - emin < 10) { emin -= 5; emax += 5; }
-  const W = 900, H = 150, padL = 44, padR = 12, padT = 12, padB = 22;
+  const W = 900, H = 200, padL = 44, padR = 12, padT = 12, padB = 22;
   const x = d => padL + (d / dmax) * (W - padL - padR);
   const y = e => padT + (1 - (e - emin) / (emax - emin)) * (H - padT - padB);
   const line = pts.map((p, j) => `${x(dist[j]).toFixed(1)},${y(p[2]).toFixed(1)}`).join(" ");
