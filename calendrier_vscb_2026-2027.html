@@ -114,6 +114,10 @@
   /* Modal */
   .overlay{position:fixed;inset:0;background:rgba(15,20,28,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:50}
   .overlay.open{display:flex}
+  /* Fond assombri des fenêtres modales (Mes parcours roulés…) */
+  .panelfond{position:fixed;inset:0;z-index:1190;background:rgba(15,20,28,.45);display:none}
+  .panelfond.open{display:block}
+  body.parc-modal{overflow:hidden}
   .modal{background:rgba(255,255,255,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.8);border-radius:var(--radius);max-width:640px;width:100%;box-shadow:var(--shadow);padding:20px 22px 24px}
   .modal h3{margin:0 0 2px;font-size:1.15rem}
   .modal .date-sub{color:var(--muted);font-size:.85rem;margin-bottom:14px}
@@ -431,7 +435,7 @@
   #vueView .vue-print{display:none}
   @media print{
     body{background:#fff;font-size:11pt}
-    header, #topbar, #vueActions, #calView, #results, #circView, #circHead, #stats, #statsView, .overlay,
+    header, #topbar, #vueActions, #calView, #results, #circView, #circHead, #stats, #statsView, .overlay, .panelfond,
     #ventPanel, #parcPanel, #effPanel, #helpPanel, #rechPanel{display:none !important}
     body.vue-active #vueView{display:block !important;max-width:none;margin:0;padding:0}
     body.vue-active #vueView .vue-print{display:block;margin:0 0 8px;font-size:13pt;font-weight:700;
@@ -735,6 +739,7 @@
   html.sombre .jour-case{color:#e2e8f0}
   html.sombre .jour-case input{accent-color:#fb923c}
   html.sombre .overlay{background:rgba(0,0,0,.66)}
+  html.sombre .panelfond{background:rgba(0,0,0,.66)}
   html.sombre .helpCard{background:rgba(30,41,59,.55);border-color:rgba(148,163,184,.16)}
   html.sombre .helpCard .ic img{filter:invert(1)}
   html.sombre .helpCard span{color:#cbd5e1}
@@ -921,6 +926,7 @@
     <div id="ventRes"></div>
   </div>
 
+  <div id="parcFond" class="panelfond" aria-hidden="true"></div>
   <div id="parcPanel" role="dialog" aria-modal="true" aria-label="Mes parcours roulés importés">
     <button class="vfermer" id="parcClose" title="Fermer">✕</button>
     <h3>💾 Mes parcours roulés</h3>
@@ -1346,7 +1352,7 @@ function routeChain(route, term){
 function frDate(iso){ const [y,m,d] = iso.split("-").map(Number); return `${d} ${MOIS[m-1]} ${y}`; }
 
 let circIdx = 0, circRetour = "cal", circScroll = 0;
-function openDay(iso, sansHisto){
+function openDay(iso, sansHisto, seulIdx){
   const ev = evDe(iso);
   if (!ev.circuits.length) assureCircuitRoule(iso);   // jour sans circuit officiel : fiche « parcours roulé » prête pour l'import
   const moisSortie = Number(iso.slice(5, 7));                    // 1–12
@@ -1369,18 +1375,21 @@ function openDay(iso, sansHisto){
   tete.style.display = "block";
   const cv = document.getElementById("circView");
   cv.dataset.iso = iso;
-  cv.innerHTML = ev.circuits.map((c, i) => carteCircuit(ev, c, i, iso, "")).join("");
+  // seulIdx : fiche unique demandée depuis la vue cartes (ne charge pas les autres circuits du jour)
+  const seul = (seulIdx != null && ev.circuits[seulIdx]) ? seulIdx : null;
+  cv.innerHTML = (seul != null ? [seul] : ev.circuits.map((c, i) => i))
+    .map(i => carteCircuit(ev, ev.circuits[i], i, iso, "")).join("");
   cv.style.display = "block";
   const tb = document.querySelector("#topbar .toolbar");
   tb.classList.remove("mode-vue");
   tb.classList.add("mode-circ");
   initCircBar();
-  // ouvrir automatiquement le tracé GPX du premier circuit si des données géographiques existent
+  // ouvrir automatiquement le tracé GPX du circuit affiché si des données géographiques existent
   const carte0 = cirCarte();
   if (carte0) {
     const b0 = carte0.querySelector(".mapbar .mapbtn");
     const holder0 = carte0.querySelector(".mapholder");
-    const c0 = ev.circuits[0];
+    const c0 = ev.circuits[seul != null ? seul : 0];
     if (b0 && holder0 && holder0.style.display !== "block" && c0 && c0.geo && c0.geo.length) {
       b0.click(); majCircBar();
     }
@@ -1498,11 +1507,15 @@ function restaurerVue(s){
   document.body.classList.remove("stats-active");
   document.body.classList.remove("help-active");
   document.body.classList.remove("eff-active");
+  document.body.classList.remove("parc-modal");
   const sv0 = document.getElementById("statsView"); if (sv0) sv0.style.display = "none";
   const hp0 = document.getElementById("helpPanel"); if (hp0) hp0.style.display = "none";
   const ep0 = document.getElementById("effPanel"); if (ep0) ep0.style.display = "none";
+  const pp0 = document.getElementById("parcPanel"); if (pp0) pp0.style.display = "none";
+  const pf0 = document.getElementById("parcFond"); if (pf0) pf0.classList.remove("open");
   ariaOuvre(document.getElementById("helpBtn"), false);
   ariaOuvre(document.getElementById("effBtn"), false);
+  ariaOuvre(document.getElementById("parcBtn"), false);
   const sb0 = document.getElementById("statsBtn"); if (sb0) { sb0.classList.remove("actif"); sb0.setAttribute("aria-pressed", "false"); }
   statsOpen = false;
   ventPanel.style.display = "none";
@@ -1520,10 +1533,11 @@ function restaurerVue(s){
   const acts = document.getElementById("circActions"); if (acts) { acts.style.display = "none"; acts.innerHTML = ""; }
   document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats", "mode-help", "mode-eff");
   if (s && s.vue === "circ" && byISO[s.iso]) {
-    openDay(s.iso, true);
+    const seul = s.depuis === "vue" ? s.i : null;      // fiche unique si ouverte depuis la vue cartes
+    openDay(s.iso, true, seul);
     if (s.depuis === "vue" || VUE_SEULE) {
       circRetour = "vue";
-      if (s.i) { circIdx = s.i; majCircBar(); }
+      if (seul == null && s.i) { circIdx = s.i; majCircBar(); }
     }
   } else if (s && s.vue === "vue") {
     ouvrirVue();
@@ -3246,6 +3260,7 @@ majVent();
 
 // ---- Mes parcours roulés : liste + sauvegarde / chargement JSON des imports ----
 const parcPanel = document.getElementById("parcPanel");
+const parcFond = document.getElementById("parcFond");
 function majParcListe(){                    // reconstruit la liste des imports mémorisés
   const ul = document.getElementById("parcListe"); if (!ul) return;
   const keys = Object.keys(IMPORTS);
@@ -3341,12 +3356,29 @@ function chargeParcoursJson(texte){         // ⬆ : fusionne un fichier JSON de
   alert("✅ " + n + " parcours chargé(s) depuis le fichier JSON. La page va se recharger.");
   location.reload();
 }
-document.getElementById("parcBtn").onclick = () => {
+function ouvrirParc(){
   majParcListe();
-  parcPanel.style.display = parcPanel.style.display === "flex" ? "none" : "flex";
-  ariaOuvre(document.getElementById("parcBtn"), parcPanel.style.display === "flex");
+  parcPanel.style.display = "flex";
+  if (parcFond) parcFond.classList.add("open");
+  document.body.classList.add("parc-modal");           // bloque le défilement de la page derrière
+  ariaOuvre(document.getElementById("parcBtn"), true);
+  document.getElementById("parcClose").focus();
+}
+function fermerParc(){
+  parcPanel.style.display = "none";
+  if (parcFond) parcFond.classList.remove("open");
+  document.body.classList.remove("parc-modal");
+  ariaOuvre(document.getElementById("parcBtn"), false);
+  document.getElementById("parcBtn").focus();
+}
+document.getElementById("parcBtn").onclick = () => {
+  if (parcPanel.style.display === "flex") fermerParc(); else ouvrirParc();
 };
-document.getElementById("parcClose").onclick = () => { parcPanel.style.display = "none"; ariaOuvre(document.getElementById("parcBtn"), false); };
+document.getElementById("parcClose").onclick = fermerParc;
+if (parcFond) parcFond.onclick = fermerParc;            // clic sur le fond assombri = fermeture
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && parcPanel.style.display === "flex") fermerParc();
+});
 document.getElementById("parcExport").onclick = sauvegardeParcours;
 document.getElementById("parcCharger").onclick = () => document.getElementById("jsonImport").click();
 document.getElementById("jsonImport").addEventListener("change", e => {
@@ -4149,9 +4181,8 @@ function ouvrirCircuitVue(iso, i){
   if(btn){ btn.classList.remove("actif"); btn.setAttribute("aria-pressed", "false"); }
   var vaC = document.getElementById("vueActions"); if(vaC) vaC.style.display = "none";
   document.body.classList.remove("vue-active");
-  openDay(iso);
+  openDay(iso, false, i);
   circRetour = "vue";                       // ↩ Retour ramènera au mode Vue
-  if(i > 0){ circIdx = i; majCircBar(); }
   history.replaceState({ vue: "circ", iso: iso, i: i, depuis: "vue" }, "");
 }
 
