@@ -245,6 +245,7 @@
   .helpGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .helpCard{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(15,23,42,.08);border-radius:12px;background:rgba(248,250,252,.85);font-size:.8rem;line-height:1.38}
   .helpCard .ic{font-size:1.05rem;line-height:1.15;flex:none}
+  .helpCard .ic img{width:24px;height:22px;display:block}
   .helpCard b{display:block;color:var(--accent-ink);font-size:.82rem;margin-bottom:2px}
   .helpCard span{color:#3f4b5e}
   .helpCard .fabMini{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#1e3a8a;color:#fff;font-size:15px;font-weight:700;line-height:1;flex:none}
@@ -708,6 +709,7 @@
   html.sombre .jour-case input{accent-color:#fb923c}
   html.sombre .overlay{background:rgba(0,0,0,.66)}
   html.sombre .helpCard{background:rgba(30,41,59,.55);border-color:rgba(148,163,184,.16)}
+  html.sombre .helpCard .ic img{filter:invert(1)}
   html.sombre .helpCard span{color:#cbd5e1}
   html.sombre .helpCard .fabMini{background:#2563eb}
   html.sombre #helpPanel .parcBtns{border-top-color:rgba(148,163,184,.18)}
@@ -3383,7 +3385,7 @@ const helpPanel = document.getElementById("helpPanel");
 const helpSections = [
   { t: "Prise en main", items: [
     { i: "🖼️", t: "Les cartes", d: "L'écran principal : une ligne compacte par circuit (mini-tracé, km, D+, orientation, participants, météo). Un clic ouvre la fiche." },
-    { i: "🧭", t: "Barre de boutons", d: "Tous les outils sont regroupés sous l'en-tête. Sur téléphone, faites glisser la barre horizontalement." },
+    { i: "🧭", t: "Barre d'icônes", d: "Tous les outils sont sous l'en-tête, en icônes seules : leur nom s'affiche au survol. Sur téléphone, les boutons passent sur deux lignes ; dans la fiche d'un circuit, la barre reste sur une ligne et se fait glisser." },
     { i: "🌓", t: "Mode sombre", d: "Bascule clair / sombre, mémorisée sur l'appareil. L'impression reste toujours en clair." },
     { i: "📌", t: "Aujourd'hui", d: "Place la prochaine sortie en haut des cartes." }
   ]},
@@ -3392,15 +3394,19 @@ const helpSections = [
     { i: "🧭", t: "Vent", d: "Retient les circuits vent de face à l'aller, vent dans le dos au retour. Jusqu'à 5 circuits sélectionnables." },
     { i: "🔍", t: "Commune", d: "Affiche tous les circuits qui traversent une commune." }
   ]},
+  { t: "Trier et imprimer", items: [
+    { i: "📅", t: "Tri", d: "Le bouton affiche le tri en cours (📅 date, 📏 km, ⛰️ D+, 🧭 orientation) et une flèche rouge pour le sens. Un clic ouvre la liste verticale ; choisir un tri la referme, et recliquer sur le tri déjà actif inverse l'ordre (croissant / décroissant)." },
+    { i: "🖨️", t: "Imprimer / PDF", d: "Produit une ligne compacte par sortie, dans l'ordre de tri choisi. La boîte d'impression permet aussi d'enregistrer en PDF." }
+  ]},
   { t: "Ajouter et mettre à jour", items: [
-    { i: '<span class="fabMini">+</span>', t: "Ajouter un circuit", d: "Trois accès : le + flottant en bas à droite des cartes, le bouton + Circuit d'une fiche, ou le + d'une journée vide. La fenêtre demande date, libellé, distance, communes, D+ et orientation ; GPX facultatif. Les sorties du club restent protégées." },
-    { i: "📥", t: "Importer un GPX", d: "Remplace le tracé par votre parcours réel (GPX / TCX / KML) : km, D+, profil et communes recalculés. ♻️ restaure le tracé du club." },
+    { i: '<span class="fabMini">+</span>', t: "Ajouter un circuit", d: "Trois accès : le + flottant en bas à droite des cartes, le bouton ➕ de la barre d'un circuit, ou le + d'une journée vide. La fenêtre demande date, libellé, distance, communes, D+ et orientation ; GPX facultatif. Les sorties du club restent protégées." },
+    { i: '<img src="importer.ico" alt="">', t: "Importer un GPX", d: "Remplace le tracé par votre parcours réel (GPX / TCX / KML) : km, D+, profil et communes recalculés. ♻️ restaure le tracé du club." },
     { i: "💾", t: "Mes parcours", d: "Liste les GPX importés sur cet appareil et les synchronise via parcours_roules_vscb.json." },
     { i: "👥", t: "Effectifs", d: "Saisissez le nombre de cyclistes par sortie. La mise à jour se fait depuis effectifs.json." }
   ]},
   { t: "Consulter et exporter", items: [
-    { i: "📄", t: "Fiche circuit", d: "Tracé GPX, position, roadbook, téléchargement / import GPX, profil altimétrique interactif, + Circuit et 🗑 Retirer." },
-    { i: "🖨️", t: "Tri et impression", d: "Triez par date, km, D+ ou orientation. 🖨️ Imprimer / PDF produit une ligne compacte par sortie." },
+    { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 🧭 roadbook, export GPX, import GPX, ♻️ tracé du club, ➕ autre circuit, 🗑 retirer, ↩ retour. Le nom de chaque icône s'affiche au survol." },
+    { i: '<img src="exporter.ico" alt="">', t: "Télécharger un GPX", d: "L'icône d'export enregistre le tracé du circuit dans le dossier de votre choix. À côté, l'icône d'import remplace le tracé par un parcours roulé." },
     { i: "📊", t: "Stats", d: "Exercices, distance, D+, participants et communes par département, sur S / M / A / 30 J." },
     { i: "🌦️", t: "Météo", d: "Température au départ et vent (direction, vitesse) pour chaque sortie, via meteo.json puis Open-Meteo." },
     { i: "📶", t: "Hors-ligne", d: "Une fois les tracés chargés, l'application fonctionne sans connexion (copie IndexedDB)." }
