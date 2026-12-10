@@ -308,9 +308,12 @@
   .st-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .st-banner h2{margin:0;font-size:1.2rem;letter-spacing:.2px}
   .st-banner .st-sub{font-size:.8rem;opacity:.9;margin-top:2px}
-  .st-actions{display:flex;gap:8px;flex-wrap:wrap}
-  .st-actions .btn{background:rgba(255,255,255,.94);border-color:#fff;color:#1e3a8a}
-  .st-actions .btn:hover{background:#fff;border-color:#fff;color:#0e4a8a}
+  /* Fiche statistiques : barre dédiée (imprimer / retour), le reste des icônes est masqué */
+  #statsActions{display:none;gap:6px;align-items:center}
+  #statsActions .btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
+  #statsActions .btn .lbl{display:none}
+  .toolbar.mode-stats>*:not(#statsActions){display:none!important}
+  .toolbar.mode-stats>#statsActions{display:flex}
   .st-periods{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
   .st-per{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);color:#fff;min-width:52px;padding:6px 12px;border-radius:9px;font-weight:700;letter-spacing:.3px}
   .st-per:hover{background:rgba(255,255,255,.28);border-color:#fff;color:#fff}
@@ -416,7 +419,6 @@
   html.sombre #statsView .st-com-c{background:rgba(14,165,233,.22);color:#bae6fd}
   html.sombre #statsView .st-table .st-date{color:#e2e8f0}
   html.sombre #statsView .st-table .st-date small{color:#94a3b8}
-  html.sombre #statsView .st-actions .btn{background:#172238;border-color:#60a5fa;color:#dbeafe}
   /* Impression : la vue cartes devient une liste compacte, sans les mini-cartes */
   #vueView .vue-print{display:none}
   @media print{
@@ -826,6 +828,10 @@
     <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-label="Filtrer par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">🗓️<span class="lbl"> Jours</span></button>
     <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
     <div id="circActions" style="display:none"></div>
+    <div id="statsActions">
+      <button class="btn" id="stPrint" title="Imprimer ou enregistrer la page en PDF" aria-label="Imprimer / PDF"><span class="ico">🖨️</span><span class="lbl"> Imprimer / PDF</span></button>
+      <button class="btn" id="stBack" title="Revenir aux sorties" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>
+    </div>
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
     <div id="vueActions" style="display:none">
       <button class="btn" id="triBtn" type="button" title="Tri actuel : Date — cliquer pour changer" aria-label="Trier les sorties" aria-expanded="false" aria-controls="triPanel"><span class="tri-ico">📅</span><span class="fl"></span><span class="lbl"> Tri</span></button>
@@ -861,10 +867,6 @@
         <div>
           <h2>📊 Statistiques des sorties</h2>
           <div class="st-sub" id="stSub"></div>
-        </div>
-        <div class="st-actions st-no-print">
-          <button class="btn" id="stPrint" title="Imprimer ou enregistrer la page en PDF">🖨️ Imprimer / PDF</button>
-          <button class="btn" id="stBack" title="Revenir aux sorties">↩ Toutes les sorties</button>
         </div>
       </div>
       <div class="st-periods st-no-print" role="group" aria-label="Période des statistiques">
@@ -1485,7 +1487,7 @@ function restaurerVue(s){
   const cvv = document.getElementById("circView"); cvv.style.display = "none";
   const tete = document.getElementById("circHead"); tete.style.display = "none"; tete.innerHTML = "";
   const acts = document.getElementById("circActions"); if (acts) { acts.style.display = "none"; acts.innerHTML = ""; }
-  document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb");
+  document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats");
   if (s && s.vue === "circ" && byISO[s.iso]) {
     openDay(s.iso, true);
     if (s.depuis === "vue" || VUE_SEULE) {
@@ -3406,7 +3408,7 @@ const helpSections = [
   { t: "Consulter et exporter", items: [
     { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 🧭 roadbook, export GPX, import GPX, ♻️ tracé du club, ➕ autre circuit, 🗑 retirer. Le nom de chaque icône s'affiche au survol." },
     { i: '<img src="exporter.ico" alt="">', t: "Télécharger un GPX", d: "L'icône d'export enregistre le tracé du circuit dans le dossier de votre choix. À côté, l'icône d'import remplace le tracé par un parcours roulé." },
-    { i: "📊", t: "Stats", d: "Exercices, distance, D+, participants et communes par département, sur S / M / A / 30 J." },
+    { i: "📊", t: "Stats", d: "Exercices, distance, D+, participants et communes par département, sur S / M / A / 30 J. Dans la page Statistiques, la barre du haut se réduit à 🖨️ Imprimer / PDF et ↩ Retour." },
     { i: "🌦️", t: "Météo", d: "Température au départ et vent (direction, vitesse) pour chaque sortie, via meteo.json puis Open-Meteo." },
     { i: "📶", t: "Hors-ligne", d: "Une fois les tracés chargés, l'application fonctionne sans connexion (copie IndexedDB)." }
   ]}
@@ -4801,6 +4803,8 @@ function ouvrirStats(depuisHisto){
   if (sv) sv.style.display = "block";
   document.body.classList.remove("vue-active");
   document.body.classList.add("stats-active");
+  var tb = document.querySelector("#topbar .toolbar");
+  if (tb){ tb.classList.remove("mode-vue", "mode-circ", "mode-rb"); tb.classList.add("mode-stats"); }
   var btn = document.getElementById("statsBtn");
   if (btn){ btn.classList.add("actif"); btn.setAttribute("aria-pressed", "true"); }
   renderStats();
@@ -4822,6 +4826,8 @@ function fermerStats(){
   if (va) va.style.display = "contents";
   document.body.classList.remove("stats-active");
   document.body.classList.add("vue-active");
+  var tb = document.querySelector("#topbar .toolbar");
+  if (tb) tb.classList.remove("mode-stats");
   var btn = document.getElementById("statsBtn");
   if (btn){ btn.classList.remove("actif"); btn.setAttribute("aria-pressed", "false"); }
   viewModeVue = true;
@@ -4833,7 +4839,9 @@ function fermerStats(){
   var btn = document.getElementById("statsBtn");
   if (btn) btn.onclick = function(){ if (statsOpen) fermerStats(); else ouvrirStats(false); };
   var back = document.getElementById("stBack");
-  if (back) back.onclick = fermerStats;
+  if (back) back.onclick = function(){
+    if (history.state && history.state.vue === "stats") history.back(); else fermerStats();   // ‹ historique → écran précédent
+  };
   var pr = document.getElementById("stPrint");
   if (pr) pr.onclick = function(){ window.print(); };
   document.querySelectorAll("#statsView .st-per").forEach(function(b){
