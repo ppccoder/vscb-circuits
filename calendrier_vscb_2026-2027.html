@@ -543,6 +543,7 @@
   /* Masquage des jours non sélectionnés */
   .jour-cache{display:none !important}
   /* Modale sélection jours */
+  body.jours-active{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   #joursModal{display:none;position:fixed;z-index:1300;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center}
   #joursModal .modal-content{background:#fff;border-radius:12px;padding:20px;min-width:300px;max-width:90vw;max-height:80vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
   #joursModal h3{margin-top:0;margin-bottom:15px;font-size:1.1rem}
@@ -4029,14 +4030,31 @@ joursBtn.onclick = () => {
     c.checked = joursSelectionnes.has(Number(c.dataset.dow));
   });
   majJoursTout();
-  joursModal.style.display = "flex";
-  ariaOuvre(joursBtn, true);
+  ouvrirJours();
 };
 
-joursAnnuler.onclick = () => {
+// Vraie modale : le fond ne défile plus et la fenêtre reste centrée,
+// même si la page était défilée très bas (le verrouillage du scroll évite
+// aussi un défaut de rendu de la couche fixe au-dessus de la barre d'outils).
+let joursScrollY = 0;
+function ouvrirJours(){
+  joursScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  document.body.style.top = -joursScrollY + "px";
+  document.body.classList.add("jours-active");
+  joursModal.style.display = "flex";
+  ariaOuvre(joursBtn, true);
+  const premier = joursModal.querySelector("input[type='checkbox']");
+  if (premier) { try { premier.focus({ preventScroll: true }); } catch (e) { premier.focus(); } }
+}
+function fermerJours(){
   joursModal.style.display = "none";
+  document.body.classList.remove("jours-active");
+  document.body.style.top = "";
+  window.scrollTo(0, joursScrollY);           // la page retrouve sa position
   ariaOuvre(joursBtn, false);
-};
+}
+
+joursAnnuler.onclick = fermerJours;
 
 joursOk.onclick = () => {
   const checks = joursModal.querySelectorAll("input[type='checkbox']");
@@ -4044,8 +4062,7 @@ joursOk.onclick = () => {
   checks.forEach(cb => {
     if (cb.checked) joursSelectionnes.add(Number(cb.dataset.dow));
   });
-  joursModal.style.display = "none";
-  ariaOuvre(joursBtn, false);
+  fermerJours();
   renderMonth();                              // recharger le calendrier avec le filtre
   if(viewModeVue) renderVue();                // et la vue Carte si elle est affichée
   if(statsOpen) renderStats();                // et les statistiques si elles sont ouvertes
@@ -4053,7 +4070,18 @@ joursOk.onclick = () => {
 
 // Fermer en cliquant à l'extérieur de la modale
 joursModal.addEventListener("click", e => {
-  if (e.target === joursModal) joursModal.style.display = "none";
+  if (e.target === joursModal) fermerJours();
+});
+
+// Échap ferme la modale, Tab reste piégé à l'intérieur
+joursModal.addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.preventDefault(); fermerJours(); return; }
+  if (e.key !== "Tab") return;
+  const f = [...joursModal.querySelectorAll("input, button")].filter(el => !el.disabled);
+  if (!f.length) return;
+  const premier = f[0], dernier = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+  else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
 });
 
 
