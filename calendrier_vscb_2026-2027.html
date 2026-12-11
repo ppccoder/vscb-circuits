@@ -59,6 +59,14 @@
   .ville:hover{background:var(--accent-soft);border-color:var(--accent)}
   .ville.act{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
   .ville.act mark{background:#fff;color:var(--accent-ink)}
+  .ville.sel{border-color:var(--accent);background:rgba(253,186,116,.35)}
+  .ville.act.sel{box-shadow:inset 0 0 0 2px #fff}
+  .ville .vsel{font-weight:800;color:#15803d}
+  .ville.act .vsel{color:#fff}
+  .rech-sel{display:none;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:.8rem}
+  .vchip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--accent);border-radius:99px;background:var(--accent-soft);color:var(--accent-ink);font-size:.78rem;font-weight:650;padding:1px 3px 1px 8px}
+  .vchip-x{border:0;background:none;color:inherit;font:inherit;font-size:.95rem;line-height:1;padding:0 4px 2px;cursor:pointer;border-radius:99px}
+  .vchip-x:hover{background:rgba(0,0,0,.12)}
   .rechmsg{margin:0 0 10px;font-size:.8rem;line-height:1.35;color:#8f2418;background:#fdecea;border:1px solid rgba(192,57,43,.4);border-radius:10px;padding:8px 10px}
   /* Barre dédiée de la recherche : zone de saisie + retour, le reste des icônes est masqué */
   #rechActions{display:none;gap:8px;align-items:center;flex:1 1 auto;min-width:0}
@@ -731,6 +739,9 @@
   html.sombre .ville{color:var(--ink)}
   html.sombre .ville:hover{background:rgba(234,88,12,.24);border-color:#fb923c}
   html.sombre .ville.act{background:#ea580c;border-color:#ea580c;color:#fff}
+  html.sombre .ville.sel{background:rgba(234,88,12,.28);border-color:#fb923c}
+  html.sombre .ville .vsel{color:#86efac}
+  html.sombre .vchip{background:rgba(234,88,12,.3);border-color:#fb923c;color:#fed7aa}
   html.sombre #effPanel{color:var(--ink)}
   html.sombre #effPanel .effRow{border-bottom-color:rgba(148,163,184,.25)}  html.sombre .vfermer{background:rgba(148,163,184,.16);color:#cbd5e1}
   html.sombre #gpxLoading{background:rgba(11,18,32,.96)}
@@ -903,6 +914,7 @@
   </div>
   <div class="hint" id="searchHint" style="display:none;margin:2px 0 0;align-items:center;gap:10px;flex-wrap:wrap">
     <span id="searchHintTxt" aria-live="polite"></span>
+    <span id="searchHintVilles" class="rech-sel" role="group" aria-label="Communes retenues"></span>
     <button class="btn" id="resBack" title="Fermer les résultats et revenir aux cartes">↩ Toutes les sorties</button>
   </div>
 </div>
@@ -971,7 +983,8 @@
 
   <div id="rechPanel" role="region" aria-label="Rechercher une commune">
     <h3>🔍 Rechercher une commune</h3>
-    <p class="note">Tapez les premières lettres d'une ville : la première correspondance s'affiche en surbrillance. Appuyez sur <b>Entrée</b> (ou cliquez une ville) pour voir les circuits qui la traversent.</p>
+    <p class="note">Tapez les premières lettres d'une ville : la première correspondance s'affiche en surbrillance. Appuyez sur <b>Entrée</b> (ou cliquez une ville) pour ne garder que les circuits qui la traversent. Rouvrez la recherche pour ajouter une autre commune : seuls les circuits passant par <b>toutes</b> les communes retenues restent affichés. La croix × retire une commune.</p>
+    <div id="rechSel" class="rech-sel" role="group" aria-label="Communes retenues"></div>
     <div id="rechMsg" class="rechmsg" style="display:none" role="alert"></div>
     <div id="rechVilles"></div>
   </div>
@@ -2983,9 +2996,10 @@ function rendreVilles(q){                // q déjà sans accent et en minuscule
   if (q) premier = villesRech.find(v => norm(v).startsWith(q)) || villesRech.find(v => norm(v).includes(q)) || null;
   rechVilles.innerHTML = villesRech.map(v => {
     const idx = q ? norm(v).indexOf(q) : -1;
+    const sel = villesFiltre.some(x => norm(x) === norm(v));
     let html = esc(v);
     if (idx >= 0) html = esc(v.slice(0, idx)) + "<mark>" + esc(v.slice(idx, idx + q.length)) + "</mark>" + esc(v.slice(idx + q.length));
-    return `<button type="button" class="ville${v === premier ? " act" : ""}" data-ville="${escX(v)}">${html}</button>`;
+    return `<button type="button" class="ville${v === premier ? " act" : ""}${sel ? " sel" : ""}" data-ville="${escX(v)}">${sel ? '<span class="vsel" aria-hidden="true">✓</span> ' : ""}${html}</button>`;
   }).join("");
   if (premier) {                         // la première correspondance reste visible, sans déplacer la page
     const b = rechVilles.querySelector(".ville.act");
@@ -3001,24 +3015,64 @@ function premiereVille(q){
   return villesRech.find(v => sansAccent(v).toLowerCase().startsWith(nq))
       || villesRech.find(v => sansAccent(v).toLowerCase().includes(nq)) || null;
 }
-let villeFiltre = null;                  // commune retenue : la vue cartes ne garde que ses circuits
-function circuitTraverseVille(c, ville){
-  const nv = sansAccent(ville).toLowerCase();
-  return (c.route || "").split(/\s[–-]\s/).some(v => sansAccent(v.trim()).toLowerCase() === nv);
+let villesFiltre = [];                   // communes retenues : seuls les circuits qui les traversent toutes restent affichés
+function memeVille(a, b){ return sansAccent(a).toLowerCase() === sansAccent(b).toLowerCase(); }
+function circuitTraverseVilles(c, villes){
+  if (!villes.length) return true;
+  const noms = (c.route || "").split(/\s[–-]\s/).map(v => sansAccent(v.trim()).toLowerCase());
+  return villes.every(ville => noms.indexOf(sansAccent(ville).toLowerCase()) >= 0);
 }
-function majHintVille(){                 // bandeau de rappel du filtre, sous la barre
+function listeVilles(villes){            // « Chizé, Coulon et Beauvoir »
+  if (villes.length < 2) return villes.join("");
+  return villes.slice(0, -1).join(", ") + " et " + villes[villes.length - 1];
+}
+function compterCircuitsVilles(villes){
+  var n = 0;
+  DATA.forEach(ev => ev.circuits.forEach(c => { if (circuitTraverseVilles(c, villes)) n++; }));
+  return n;
+}
+function chipVille(v){
+  return '<span class="vchip">' + esc(v)
+    + '<button type="button" class="vchip-x" data-ville="' + escX(v) + '" title="Retirer ' + escX(v)
+    + '" aria-label="Retirer ' + escX(v) + '">×</button></span>';
+}
+function majRechSel(){                   // communes déjà retenues, en tête de la page de recherche
+  const box = document.getElementById("rechSel");
+  if (!box) return;
+  box.innerHTML = villesFiltre.length
+    ? '<span>Communes retenues :</span>' + villesFiltre.map(chipVille).join("")
+    : "";
+  box.style.display = villesFiltre.length ? "flex" : "none";
+}
+function retirerVille(v){                // croix × : la commune ne filtre plus
+  villesFiltre = villesFiltre.filter(x => !memeVille(x, v));
+  const rm = document.getElementById("rechMsg");
+  if (rm){ rm.style.display = "none"; rm.textContent = ""; }
+  majHintVille(); majRechSel();
+  if (rechPanel && rechPanel.style.display === "block") rendreVilles(sansAccent(rechInput.value.trim()).toLowerCase());
+  if (viewModeVue) renderVue();
+}
+function majHintVille(){                 // bandeau de rappel des filtres, sous la barre
   const sh = document.getElementById("searchHint");
   if (!sh) return;
-  if (villeFiltre){
-    document.getElementById("searchHintTxt").textContent = `Sorties traversant « ${villeFiltre} »`;
+  const box = document.getElementById("searchHintVilles");
+  if (villesFiltre.length){
+    document.getElementById("searchHintTxt").textContent = villesFiltre.length === 1
+      ? "Sorties traversant"
+      : "Sorties traversant ces " + villesFiltre.length + " communes :";
+    if (box){ box.innerHTML = villesFiltre.map(chipVille).join(""); box.style.display = "inline-flex"; }
     sh.style.display = "flex";
   } else {
+    if (box){ box.innerHTML = ""; box.style.display = "none"; }
+    document.getElementById("searchHintTxt").textContent = "";
     sh.style.display = "none";
   }
 }
 function ouvrirRech(depuisHisto){
   villesDeData();
   rendreVilles("");
+  majRechSel();
+  rechInput.value = "";                  // nouvelle saisie : la liste complète reste visible
   rechVilles.scrollTop = 0;
   rechMsg.style.display = "none"; rechMsg.textContent = "";
   var sv = document.getElementById("statsView");
@@ -3073,10 +3127,16 @@ function validerRech(){
     messageRech("Aucune commune trouvée pour « " + q + " ». Vérifiez l'orthographe (ex. Chizé, Coulon, Beauvoir…).");
     return;
   }
-  if (!DATA.some(ev => ev.circuits.some(c => circuitTraverseVille(c, v)))) {
-    messageRech("Aucun circuit ne traverse « " + v + " »."); return;
+  if (villesFiltre.some(x => memeVille(x, v))) {
+    messageRech("« " + v + " » est déjà retenue. Saisissez une autre commune, ou cliquez sa croix × pour la retirer.");
+    return;
   }
-  villeFiltre = v;                       // filtre de la vue cartes, comme un tri
+  const essai = villesFiltre.concat(v);  // intersection : les circuits doivent passer par toutes les communes
+  if (!compterCircuitsVilles(essai)) {
+    messageRech("Aucun circuit ne passe par " + listeVilles(essai) + ". Retirez une commune (croix ×) ou choisissez-en une autre.");
+    return;
+  }
+  villesFiltre = essai;                  // filtre cumulatif de la vue cartes, comme un tri
   fermerRech();
   vueCarteCourante = null;               // on repart du haut de la vue
   ouvrirVue();
@@ -3088,13 +3148,19 @@ document.getElementById("searchBtn").onclick = () => {
   if (rechPanel.style.display === "block") revenirRech(); else ouvrirRech(false);
 };
 document.getElementById("rechBack").onclick = revenirRech;
-document.getElementById("resBack").onclick = () => {       // ↩ retire le filtre de commune
-  villeFiltre = null;
+document.getElementById("resBack").onclick = () => {       // ↩ retire toutes les communes retenues
+  villesFiltre = [];
   majHintVille();
   if (viewModeVue) renderVue();
   else ouvrirVue();
   window.scrollTo({ top: 0 });
 };
+document.addEventListener("click", e => {                  // croix × d'une commune retenue
+  const b = e.target.closest(".vchip-x");
+  if (!b) return;
+  e.preventDefault();
+  retirerVille(b.dataset.ville);
+});
 rechInput.addEventListener("input", () => {
   rechMsg.style.display = "none"; rechMsg.textContent = "";
   rendreVilles(sansAccent(rechInput.value.trim()).toLowerCase());
@@ -3103,9 +3169,15 @@ rechInput.addEventListener("keydown", e => {
   if (e.key === "Enter") { e.preventDefault(); validerRech(); }
   else if (e.key === "Escape") { e.preventDefault(); revenirRech(); }
 });
-rechVilles.addEventListener("click", e => {          // suggestion cliquée : recherche immédiate
+rechVilles.addEventListener("click", e => {          // suggestion cliquée : ajoute (ou retire) la commune
   const b = e.target.closest(".ville"); if (!b) return;
-  rechInput.value = b.dataset.ville;
+  const v = b.dataset.ville;
+  if (villesFiltre.some(x => memeVille(x, v))) {     // déjà retenue : le clic la retire
+    retirerVille(v);
+    rechMsg.style.display = "none"; rechMsg.textContent = "";
+    return;
+  }
+  rechInput.value = v;
   validerRech();
 });
 
@@ -3580,7 +3652,7 @@ const helpSections = [
   { t: "Filtrer et chercher", items: [
     { i: "🗓️", t: "Jours", d: "N'affiche que les jours de la semaine cochés. Le filtre s'applique aussi aux statistiques." },
     { i: "🧭", t: "Vent", d: "Retient les circuits vent de face à l'aller, vent dans le dos au retour. Jusqu'à 5 circuits sélectionnables." },
-    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Tapez les premières lettres, la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. « Toutes les sorties » retire ce filtre." }
+    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Tapez les premières lettres, la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. Rouvrez la recherche pour ajouter une 2ᵉ, 3ᵉ… commune : seuls les circuits passant par toutes les communes retenues restent affichés, et un message prévient si aucun ne convient. La croix × retire une commune, « Toutes les sorties » les retire toutes." }
   ]},
   { t: "Trier et imprimer", items: [
     { i: "📅", t: "Tri", d: "Le bouton affiche le tri en cours (📅 date, 📏 km, ⛰️ D+, 🧭 orientation) et une flèche rouge pour le sens. Un clic ouvre la liste verticale ; choisir un tri la referme, et recliquer sur le tri déjà actif inverse l'ordre (croissant / décroissant)." },
@@ -4310,7 +4382,7 @@ function renderVue(){
     day.circuits.forEach(function(c, idx){
       var key = tk(day.date, c);
       if(ventSet && !ventSet[key]) return;
-      if(villeFiltre && !circuitTraverseVille(c, villeFiltre)) return;   // filtre de recherche de commune
+      if(!circuitTraverseVilles(c, villesFiltre)) return;   // filtre de recherche de communes (intersection)
       items.push({ day: day, c: c, idx: idx, key: key, t: TRACKS[key] || {} });
     });
   });
@@ -4389,14 +4461,14 @@ function renderVue(){
       motifs.push(jn.length ? "jours cochés : " + jn.join(", ") : "aucun jour coché");
     }
     if(ventSet) motifs.push("vent " + ventDir);
-    if(villeFiltre) motifs.push("commune : " + villeFiltre);
+    if(villesFiltre.length) motifs.push("communes : " + villesFiltre.join(", "));
     vv.innerHTML = '<div class="vue-vide-msg"><p>Aucun circuit à afficher'
       + (motifs.length ? " — " + motifs.join(" · ") : "") + '.</p>'
       + '<button class="btn" id="vueTout" type="button">Afficher toutes les sorties</button></div>';
     var vt = document.getElementById("vueTout");
     if (vt) vt.onclick = function(){
       joursSelectionnes = new Set([0,1,2,3,4,5,6]); ventOn = false; ventDir = null; ventSel = [];
-      villeFiltre = null; majHintVille();
+      villesFiltre = []; majHintVille();
       majVent(); renderVue();
     };
     return;
@@ -4406,11 +4478,12 @@ function renderVue(){
     + (triListe === "date"
         ? (triSens === 1 ? "calendrier des sorties" : "sorties de la plus récente à la plus ancienne")
         : "sorties triées par " + TRI_NOM[triListe] + triNote)
-    + (villeFiltre ? " — sorties traversant " + escX(villeFiltre) : "")
+    + (villesFiltre.length ? " — sorties traversant " + escX(listeVilles(villesFiltre)) : "")
     + '</div>';
-  if (villeFiltre){
-    entete += '<div class="vue-triinfo">Sorties traversant « ' + escX(villeFiltre)
-      + ' » — « Toutes les sorties » retire ce filtre.</div>';
+  if (villesFiltre.length){
+    entete += '<div class="vue-triinfo">Sorties traversant '
+      + (villesFiltre.length === 1 ? "« " + escX(villesFiltre[0]) + " »" : "les communes " + escX(listeVilles(villesFiltre)))
+      + ' — « Toutes les sorties » retire ce filtre.</div>';
   }
   if (triListe !== "date"){
     entete += '<div class="vue-triinfo">Sorties classées selon ' + TRI_MOT[triListe] + ', ordre '
