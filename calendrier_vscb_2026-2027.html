@@ -230,8 +230,8 @@
   /* Hauteur bornée à l'écran réellement visible : sur téléphone la barre d'adresse rend
      « vh » plus grand que la zone visible et le ✕ pouvait sortir par le haut. dvh suit
      la hauteur visible, et le JS ajuste encore la marge de sécurité à l'ouverture. */
-  #ventPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,430px);height:min(92vh,940px);max-height:calc(100vh - 16px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
-  @supports (height:100dvh){#ventPanel{height:min(92dvh,940px);max-height:calc(100dvh - 16px)}}
+  #ventPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,430px);max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
+  @supports (height:100dvh){#ventPanel{max-height:calc(100dvh - 16px)}}
   #ventPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
   #ventPanel .note{font-size:.78rem;color:var(--muted);margin:0 0 8px}
   #ventPanel .vfermer{position:absolute;top:8px;right:10px;border:none;background:rgba(255,255,255,.6);border-radius:99px;width:28px;height:28px;font-size:14px;cursor:pointer;color:#33404a}
@@ -259,7 +259,7 @@
   #helpListe{min-height:0;padding-right:6px}
   /* Une liste de panneau garde le geste quand elle est en butée : le défilement ne doit pas
      « chaîner » vers la page derrière (cartes, vue, stats). Le JS complète pour les anciens navigateurs. */
-  #helpListe, #effListe, #parcListe, #ventRes,
+  #helpListe, #effListe, #parcListe,
   #joursModal .modal-content, #ajoutModal .modal-content{overscroll-behavior:contain}
   .helpGrp{margin:0 0 16px}
   .helpGrp h4{margin:0 0 7px;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -329,10 +329,11 @@
   .rose .cdt{cursor:pointer;fill:#fff;stroke:#7c8b83;stroke-width:2;transition:.15s}
   .rose .cdt.on{fill:#f0a500;stroke:#c2410c}
   .rose text{font-weight:700;font-size:11px;fill:#33404a;pointer-events:none}
+  .rose .pale:focus-visible, .rose .cdt:focus-visible{outline:2px solid #1e3a8a;outline-offset:2px}
   #ventEtat{text-align:center;margin:0 0 10px}
-  #ventRes{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
   #ventPanel h3, #ventPanel .note, .rose, #ventEtat{flex-shrink:0}
-  #ventRes .rvh{font-size:.78rem;color:var(--muted);margin-top:2px}
+  .ventBtns{display:flex;justify-content:flex-end;gap:10px;margin-top:2px}
+  .ventBtns .btn{min-width:96px}
   /* ---- Statistiques (bouton 📊 Stats) ---- */
   #statsView{display:none;max-width:1080px;margin:0 auto;padding:2px 0 44px}
   .st-banner{background:linear-gradient(135deg,rgba(30,58,138,.96),rgba(14,165,233,.86));color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 6px 18px -8px rgba(30,58,138,.55);margin-bottom:12px}
@@ -534,16 +535,12 @@
   .res:hover{border-color:var(--accent)}
   .res .rd{font-weight:650;font-size:.9rem}
   .res .rc{color:var(--muted);font-size:.85rem;margin-top:2px}
-  /* Sélection « Vent » : survol et état retenu des résultats */
-  #ventRes .res:hover{background:var(--accent-soft);border-color:var(--accent)}
-  #ventRes .res.selv{background:var(--accent-soft);border-color:var(--accent)}
-  .selbadge{background:var(--accent);color:#fff;border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:600;margin-left:6px;vertical-align:1px}
   mark{background:#ffe9a8;border-radius:3px;padding:0 1px}
 
   /* Masquage des jours non sélectionnés */
   .jour-cache{display:none !important}
   /* Modale sélection jours */
-  body.jours-active{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+  body.jours-active,body.vent-active{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   #joursModal{display:none;position:fixed;z-index:1300;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center}
   #joursModal .modal-content{background:#fff;border-radius:12px;padding:20px;min-width:300px;max-width:90vw;max-height:80vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
   #joursModal h3{margin-top:0;margin-bottom:15px;font-size:1.1rem}
@@ -949,13 +946,17 @@
     <div id="stBody"></div>
   </div>
   <div id="rbView"></div>
+  <div id="ventFond" class="panelfond" aria-hidden="true"></div>
   <div id="ventPanel" role="dialog" aria-modal="true" aria-label="Filtre circuits selon le vent">
-    <button class="vfermer" id="ventClose" title="Fermer">✕</button>
+    <button class="vfermer" id="ventClose" title="Annuler et fermer">✕</button>
     <h3>🧭 Filtre « vent »</h3>
-    <p class="note">La direction choisie indique <b>d'où vient le vent</b>. Sont retenus les circuits dont la <b>1<sup>re</sup> moitié se fait face au vent</b> (on part vers le vent) et la <b>2<sup>e</sup> sous le vent</b> (on revient avec le vent). Le bouton central active / désactive le filtre.</p>
+    <p class="note">La direction choisie indique <b>d'où vient le vent</b>. Sont retenus les circuits dont la <b>1<sup>re</sup> moitié se fait face au vent</b> (on part vers le vent) et la <b>2<sup>e</sup> sous le vent</b> (on revient avec le vent). Choisissez une direction, puis <b>OK</b> : les circuits filtrés apparaissent une fois la fenêtre fermée. Le bouton central est sur ON dès qu'une direction est choisie ; un clic sur ON valide, sur OFF annule.</p>
     <svg class="rose" id="rose" viewBox="0 0 200 200"></svg>
-    <div id="ventEtat" class="note"></div>
-    <div id="ventRes"></div>
+    <div id="ventEtat" class="note" aria-live="polite"></div>
+    <div class="ventBtns">
+      <button class="btn" id="ventAnnuler" type="button">Annuler</button>
+      <button class="btn btn-vert" id="ventOk" type="button">OK</button>
+    </div>
   </div>
 
   <div id="parcFond" class="panelfond" aria-hidden="true"></div>
@@ -1549,6 +1550,10 @@ function restaurerVue(s){
   const sb0 = document.getElementById("statsBtn"); if (sb0) { sb0.classList.remove("actif"); sb0.setAttribute("aria-pressed", "false"); }
   statsOpen = false;
   ventPanel.style.display = "none";
+  document.body.classList.remove("vent-active");
+  if (!document.body.classList.contains("jours-active")) document.body.style.top = "";
+  const vf0 = document.getElementById("ventFond"); if (vf0) vf0.classList.remove("open");
+  ventAvant = null;
   if (rechPanel) rechPanel.style.display = "none";      // page de recherche de commune
   calView.style.display = "none";
   resultsBox.style.display = "none";
@@ -1571,8 +1576,6 @@ function restaurerVue(s){
     }
   } else if (s && s.vue === "vue") {
     ouvrirVue();
-  } else if (s && s.vue === "pile" && ventSel.length) {
-    ouvrirSelVent(true);
   } else if (s && s.vue === "rb" && byISO[s.iso]) {
     buildRoadbook(s.iso, s.i, true);
   } else if (s && s.vue === "rech" && document.getElementById("results").children.length) {
@@ -3241,7 +3244,8 @@ const VENT_FLECHE = { N:"↑", NE:"↗", E:"→", SE:"↘", S:"↓", SO:"↙", O
 const ventPanel = document.getElementById("ventPanel");
 const ventBtn = document.getElementById("ventBtn");
 let ventDir = null, ventOn = false;
-let ventSel = [];                          // dates retenues dans la liste du vent (max 5) : seules celles-ci restent dans les cartes
+let ventTmpOn = false, ventTmpDir = null;     // brouillon de la fenêtre, appliqué seulement par OK / le centre ON
+let ventAvant = null, ventScrollY = 0;        // état du filtre avant ouverture (Annuler / OFF)
 const ventCache = {};                     // caps moyens par moitié, calculés une fois par circuit
 const brgVent = (x, y) => { let a = Math.atan2(x, y) * 180 / Math.PI; return (a + 360) % 360; };
 function ventsMoitie(iso, c){
@@ -3267,9 +3271,10 @@ function ventsMoitie(iso, c){
 }
 const dir8 = brg => VENT_DIRS[Math.round(brg / 45) % 8];
 const diffAng = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
-function circuitsVent(){
-  if (!ventOn || !ventDir) return [];
-  const from = VENT_DIRS.indexOf(ventDir) * 45;
+function circuitsVent(dir){
+  dir = dir || (ventOn ? ventDir : null);
+  if (!dir) return [];
+  const from = VENT_DIRS.indexOf(dir) * 45;
   const out = [];
   DATA.forEach(ev => ev.circuits.forEach(c => {
     const m = ventsMoitie(ev.date, c);
@@ -3279,110 +3284,81 @@ function circuitsVent(){
   out.sort((p, q) => p.d1 - q.d1 || (p.ev.date < q.ev.date ? -1 : 1));   // les plus « face au vent » d'abord
   return out;
 }
-function flecheVent(){
+function flecheVent(){                    // flèche du brouillon en cours dans la fenêtre
   const g = document.getElementById("ventFleche");
   if (!g) return;
-  if (!ventOn || !ventDir) { g.innerHTML = ""; return; }
-  const a = (VENT_DIRS.indexOf(ventDir) * 45 - 90) * Math.PI / 180;   // N en haut
+  if (!ventTmpOn || !ventTmpDir) { g.innerHTML = ""; return; }
+  const a = (VENT_DIRS.indexOf(ventTmpDir) * 45 - 90) * Math.PI / 180;   // N en haut
   const cx = 100, cy = 100, x1 = cx + 70*Math.cos(a), y1 = cy + 70*Math.sin(a);
   const x2 = cx + 32*Math.cos(a), y2 = cy + 32*Math.sin(a);           // pointe vers le centre : le vent arrive de la direction choisie
   const ux = (x2-x1) / Math.hypot(x2-x1, y2-y1), uy = (y2-y1) / Math.hypot(x2-x1, y2-y1);
   g.innerHTML = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#c0392b" stroke-width="3"/>`
     + `<path d="M${x2.toFixed(1)},${y2.toFixed(1)} L${(x2-8*ux+5*(-uy)).toFixed(1)},${(y2-8*uy+5*ux).toFixed(1)} L${(x2-8*ux-5*(-uy)).toFixed(1)},${(y2-8*uy-5*ux).toFixed(1)} Z" fill="#c0392b"/>`;
 }
-function majVent(){
-  document.querySelectorAll("#rose .pale").forEach(p => p.classList.toggle("sel", ventOn && p.dataset.dir === ventDir));
-  const cdt = document.getElementById("roseCentre"), ctxt = document.getElementById("roseCtxt");
-  cdt.classList.toggle("on", ventOn);
-  ctxt.textContent = ventOn ? "ON" : "OFF";
-  flecheVent();
-  ventBtn.classList.toggle("actif", ventOn);
-  const vTxt = ventOn && ventDir ? `Vent ${ventDir}` + (ventSel.length ? ` · ${ventSel.length}` : "") : "Vent";
+function majVentBouton(){                 // état du filtre réellement appliqué (barre d'outils)
+  const on = !!(ventOn && ventDir);
+  ventBtn.classList.toggle("actif", on);
+  const vTxt = on ? `Vent ${ventDir}` : "Vent";
   const vLbl = ventBtn.querySelector(".lbl");
   if (vLbl) vLbl.textContent = " " + vTxt;
-  ventBtn.title = ventOn && ventDir ? `Circuits selon le vent — ${vTxt}` : "Circuits selon le vent (1re moitié face au vent, 2e sous le vent)";
-  ventBtn.setAttribute("aria-label", ventOn && ventDir ? `Circuits selon le vent : ${vTxt}` : "Circuits selon le vent");
-  renderVentList();
+  ventBtn.title = on ? `Circuits selon le vent — vent du ${ventDir}` : "Circuits selon le vent (1re moitié face au vent, 2e sous le vent)";
+  ventBtn.setAttribute("aria-label", on ? `Circuits selon le vent : vent du ${ventDir}` : "Circuits selon le vent");
 }
-function renderVentList(){
-  const res = document.getElementById("ventRes"), etat = document.getElementById("ventEtat");
-  if (!ventDir) { etat.textContent = "Choisissez une direction sur la rose : elle indique d'où vient le vent."; res.innerHTML = ""; return; }
-  if (!ventOn) { etat.textContent = `Vent du ${ventDir} retenu — filtre désactivé (cliquez le centre pour l'activer).`; res.innerHTML = ""; return; }
-  const liste = circuitsVent();
-  const nRet = ventSel.length;
-  etat.textContent = `Vent du ${ventDir} · ${liste.length} circuit${liste.length > 1 ? "s" : ""} dont la 1re moitié se fait face au vent`
-    + ` — ${nRet}/5 retenu${nRet > 1 ? "s" : ""} : cliquez pour retenir ou ôter.`
-    + (nRet ? " Les cartes ne gardent que les circuits retenus." : " Sans sélection, toutes les cartes correspondantes s'affichent.");
-  res.innerHTML = liste.map(({ ev, c, b1, b2 }) => {
-    const sel = ventSel.includes(ev.date);
-    return `<div class="res${sel ? " selv" : ""}" data-iso="${ev.date}"
-        title="${sel ? "Ôter ce circuit de la sélection (la carte correspondante disparaît)" : "Retenir ce circuit : les cartes ne garderont que la sélection (max 5)"}">
-       <div class="rd">${nomCircuit(c)} · ${c.km} km${c.reversed ? " (à l'envers)" : ""}${sel ? ` <span class="selbadge">✓ retenu</span>` : ""}</div>
-       <div class="rc rvh">${ev.weekday} ${frDate(ev.date)} — 1re moitié ${VENT_FLECHE[dir8(b1)]} ${dir8(b1)} · 2e moitié ${VENT_FLECHE[dir8(b2)]} ${dir8(b2)}</div>
-     </div>`;
-  }).join("")
-    || `<p class="note">Aucun circuit de la saison ne correspond — essayez une autre direction.</p>`;
-  res.querySelectorAll(".res").forEach(r => r.onclick = () => {
-    const iso = r.dataset.iso, k = ventSel.indexOf(iso);
-    if (k >= 0) ventSel.splice(k, 1);                      // déjà retenu : on l'ôte
-    else if (ventSel.length >= 5) {
-      etat.textContent = "Maximum 5 circuits retenus — cliquez un circuit « ✓ retenu » pour en libérer la place.";
-      return;
-    } else ventSel.push(iso);
-    majVent();                                             // rafraîchit la liste (badge ✓, compteur)
-    if (viewModeVue) renderVue();                          // les cartes ne gardent que la sélection
+function majVent(){                       // rose et message de la fenêtre (brouillon avant validation)
+  const on = !!(ventTmpOn && ventTmpDir);
+  document.querySelectorAll("#rose .pale").forEach(p => {
+    const sel = on && p.dataset.dir === ventTmpDir;
+    p.classList.toggle("sel", sel);
+    p.setAttribute("aria-pressed", sel ? "true" : "false");
   });
-}
-// ---- Vue « Sélection Vent » : les jours retenus (max 5) affichés en pile de fiches, ----
-//      chaque carte portant sa propre date (identité par data-iso / data-i)
-function ouvrirSelVent(sansHisto){
-  const cvv = document.getElementById("circView");
-  if (!ventSel.length) {
-    if (cvv.style.display === "block" && !cvv.dataset.iso) fermerCirc();   // pile affichée et devenue vide
-    return;
+  const cdt = document.getElementById("roseCentre"), ctxt = document.getElementById("roseCtxt");
+  if (cdt) {
+    cdt.classList.toggle("on", on);
+    cdt.setAttribute("aria-pressed", on ? "true" : "false");
+    cdt.setAttribute("aria-label", on ? "Filtre activé — valider (OK)" : "Filtre désactivé — annuler et fermer");
   }
-  circIdx = 0; circRetour = VUE_SEULE ? "vue" : "cal"; circScroll = window.scrollY;
-  document.body.classList.remove("vue-active");
-  calView.style.display = "none"; resultsBox.style.display = "none";
-  document.getElementById("searchHint").style.display = "none";
-  var va2 = document.getElementById("vueActions"); if (va2) va2.style.display = "none";
-  const tete = document.getElementById("circHead");
-  tete.innerHTML = `<h2>🧭 Sélection « Vent » — ${ventSel.length} sortie${ventSel.length > 1 ? "s" : ""} (max 5)</h2>`
-    + `<div class="date-sub">Vent du ${ventDir} · les fiches s'ajoutent ou s'ôteront selon vos clics dans le panneau Vent.</div>`;
-  tete.style.display = "block";
-  cvv.dataset.iso = "";
-  cvv.innerHTML = ventSel.map(iso => {
-    const ev = byISO[iso];
-    return ev.circuits.map((c, i) => carteCircuit(ev, c, i, iso, true)).join("");
-  }).join("");
-  cvv.style.display = "block";
-  const tb = document.querySelector("#topbar .toolbar");
-  tb.classList.remove("mode-vue");
-  tb.classList.add("mode-circ");
-  initCircBar();
-  if (!sansHisto) pousserVue({ vue: "pile" });
-  window.scrollTo({ top: 0 });
+  if (ctxt) ctxt.textContent = on ? "ON" : "OFF";
+  flecheVent();
+  const etat = document.getElementById("ventEtat");
+  if (etat){
+    if (!ventTmpDir) etat.textContent = "Choisissez une direction sur la rose : elle indique d'où vient le vent.";
+    else if (on) {
+      const n = circuitsVent(ventTmpDir).length;
+      etat.textContent = `Vent du ${ventTmpDir} · ${n} circuit${n > 1 ? "s" : ""} retenu${n > 1 ? "s" : ""} — ils s'afficheront après validation.`;
+    }
+    else etat.textContent = `Vent du ${ventTmpDir} — OFF : « OK » ne filtre rien, « Annuler » ferme sans rien changer.`;
+  }
+  majVentBouton();
 }
+// ---- Vue « Sélection Vent » supprimée : la fenêtre ne montre plus de liste, elle filtre les cartes après validation ----
 (function buildRose(){
   const cx = 100, cy = 100, RT = 78, RB = 26, RI = 9;
   let html = "";
   VENT_DIRS.forEach((d, i) => {
     const a = (i*45 - 90) * Math.PI/180, ag = a + 21*Math.PI/180, ad = a - 21*Math.PI/180;
-    html += `<path class="pale" data-dir="${d}" d="M${(cx+RT*Math.cos(a)).toFixed(1)},${(cy+RT*Math.sin(a)).toFixed(1)} L${(cx+RB*Math.cos(ag)).toFixed(1)},${(cy+RB*Math.sin(ag)).toFixed(1)} L${(cx+RI*Math.cos(a)).toFixed(1)},${(cy+RI*Math.sin(a)).toFixed(1)} L${(cx+RB*Math.cos(ad)).toFixed(1)},${(cy+RB*Math.sin(ad)).toFixed(1)} Z"/>`;
+    html += `<path class="pale" data-dir="${d}" role="button" tabindex="0" aria-label="Vent du ${d}" aria-pressed="false" d="M${(cx+RT*Math.cos(a)).toFixed(1)},${(cy+RT*Math.sin(a)).toFixed(1)} L${(cx+RB*Math.cos(ag)).toFixed(1)},${(cy+RB*Math.sin(ag)).toFixed(1)} L${(cx+RI*Math.cos(a)).toFixed(1)},${(cy+RI*Math.sin(a)).toFixed(1)} L${(cx+RB*Math.cos(ad)).toFixed(1)},${(cy+RB*Math.sin(ad)).toFixed(1)} Z"/>`;
     const al = (i*45 - 90) * Math.PI/180;
     html += `<text x="${(cx+95*Math.cos(al)).toFixed(1)}" y="${(cy+95*Math.sin(al)+4).toFixed(1)}" text-anchor="middle">${d}</text>`;
   });
-  html += `<circle id="roseCentre" class="cdt" cx="${cx}" cy="${cy}" r="17"/><text id="roseCtxt" x="${cx}" y="${cy + 3.5}" text-anchor="middle">OFF</text>`;
+  html += `<circle id="roseCentre" class="cdt" role="button" tabindex="0" aria-label="Activer le filtre (OK)" cx="${cx}" cy="${cy}" r="17"/><text id="roseCtxt" x="${cx}" y="${cy + 3.5}" text-anchor="middle">OFF</text>`;
   html += `<g id="ventFleche" pointer-events="none"></g>`;
   document.getElementById("rose").innerHTML = html;
-  document.querySelectorAll("#rose .pale").forEach(p => p.onclick = () => {
-    ventSel = [];                                       // tout clic sur la rose annule la sélection précédente
-    ventDir = p.dataset.dir; ventOn = true;
-    majVent();
-    if (viewModeVue) renderVue();                       // le filtre vent s'applique aux cartes
+  const choisir = d => {
+    if (ventTmpOn && ventTmpDir === d) ventTmpOn = false;   // re-clic sur la flèche retenue → OFF
+    else { ventTmpDir = d; ventTmpOn = true; }              // une flèche choisie → ON
+    majVent();                                              // rien ne s'applique avant validation
+  };
+  document.querySelectorAll("#rose .pale").forEach(p => {
+    p.onclick = () => choisir(p.dataset.dir);
+    p.onkeydown = e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choisir(p.dataset.dir); }
+    };
   });
-  document.getElementById("roseCentre").onclick = () => { ventOn = !ventOn; majVent(); if (!ventOn) ventPanel.style.display = "none";
-    if (viewModeVue) renderVue();           // le filtre vent s'applique aux cartes
+  const centre = document.getElementById("roseCentre");
+  const basculer = () => { if (ventTmpOn) validerVent(); else fermerVent(true); };   // ON = OK, OFF = Annuler
+  centre.onclick = basculer;
+  centre.onkeydown = e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); basculer(); }
   };
 })();
 // La fenêtre « vent » ne doit jamais dépasser la zone visible : sur téléphone, la barre
@@ -3396,18 +3372,49 @@ function ajusterVentHauteur(){
   ventPanel.style.maxHeight = Math.max(160, Math.round(dispo - 16)) + "px";
   ventPanel.style.top = Math.round(haut + dispo / 2) + "px";   // centre dans la zone visible
 }
-ventBtn.onclick = () => {
-  if (statsOpen) fermerStats();                          // le filtre vent s'applique aux cartes
-  if (ventPanel.style.display !== "flex") {              // ouverture du panneau : la sélection en cours reste
-    // caler la rose sur le vent du jour si aucune direction n'a encore été choisie
-    if (!ventDir && METEO[todayISO] && typeof METEO[todayISO].d === "number") {
-      ventDir = dir8(METEO[todayISO].d);                 // direction d'où vient le vent (N, NE, E…)
-    }
-    majVent();                                           // construit la rose et surligne le vent du jour
+// Modale : le fond ne défile plus, la fenêtre reste centrée et la page retrouve sa position.
+function ouvrirVent(){
+  if (statsOpen) fermerStats();
+  ventAvant = { on: ventOn, dir: ventDir };
+  ventTmpOn = ventOn; ventTmpDir = ventDir;
+  ventScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  document.body.style.top = -ventScrollY + "px";
+  document.body.classList.add("vent-active");
+  const fond = document.getElementById("ventFond"); if (fond) fond.classList.add("open");
+  ventPanel.style.display = "flex";
+  majVent();
+  ajusterVentHauteur();
+  ariaOuvre(ventBtn, true);
+  const ok = document.getElementById("ventOk");
+  if (ok) { try { ok.focus({ preventScroll: true }); } catch (e) { ok.focus(); } }   // Échap/Tab restent dans la fenêtre
+}
+function fermerVent(annuler){
+  const avant = ventAvant;
+  if (annuler && avant){ ventOn = avant.on; ventDir = avant.dir; }   // Annuler : on restaure le filtre d'avant
+  ventPanel.style.display = "none";
+  const fond = document.getElementById("ventFond"); if (fond) fond.classList.remove("open");
+  document.body.classList.remove("vent-active");
+  document.body.style.top = "";
+  window.scrollTo(0, ventScrollY);
+  ventAvant = null;
+  ventTmpOn = ventOn; ventTmpDir = ventDir;   // le brouillon revient sur le filtre réellement appliqué
+  majVent();
+  if (viewModeVue && (!avant || avant.on !== ventOn || avant.dir !== ventDir)) renderVue();   // cartes filtrées après fermeture
+  ariaOuvre(ventBtn, false);
+  try { ventBtn.focus({ preventScroll: true }); } catch (e) {}
+}
+function validerVent(){                      // OK / centre ON : applique la direction choisie
+  if (!ventTmpDir){
+    const etat = document.getElementById("ventEtat");
+    if (etat) etat.textContent = "Choisissez d'abord une direction sur la rose, puis validez.";
+    return;
   }
-  ventPanel.style.display = ventPanel.style.display === "flex" ? "none" : "flex";
-  ajusterVentHauteur();                                  // borne la hauteur avant l'affichage
-  ariaOuvre(ventBtn, ventPanel.style.display === "flex");
+  ventOn = !!ventTmpOn; ventDir = ventTmpDir;
+  fermerVent(false);
+}
+ventBtn.onclick = () => {
+  if (ventPanel.style.display === "flex") fermerVent(true);   // relance sur l'icône = Annuler
+  else ouvrirVent();
 };
 window.addEventListener("resize", ajusterVentHauteur);
 window.addEventListener("orientationchange", () => setTimeout(ajusterVentHauteur, 250));
@@ -3415,7 +3422,19 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", ajusterVentHauteur);
   window.visualViewport.addEventListener("scroll", ajusterVentHauteur);
 }
-document.getElementById("ventClose").onclick = () => { ventPanel.style.display = "none"; ariaOuvre(ventBtn, false); };
+document.getElementById("ventClose").onclick = () => fermerVent(true);
+document.getElementById("ventAnnuler").onclick = () => fermerVent(true);
+document.getElementById("ventOk").onclick = validerVent;
+document.getElementById("ventFond").onclick = () => fermerVent(true);
+ventPanel.addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.preventDefault(); fermerVent(true); return; }
+  if (e.key !== "Tab") return;
+  const f = [...ventPanel.querySelectorAll("button, .pale, .cdt, [tabindex]")].filter(el => !el.disabled && el.getAttribute("aria-hidden") !== "true");
+  if (!f.length) return;
+  const premier = f[0], dernier = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+  else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
+});
 majVent();
 
 // ---- Mes parcours roulés : liste + sauvegarde / chargement JSON des imports ----
@@ -3652,7 +3671,7 @@ const helpSections = [
   ]},
   { t: "Filtrer et chercher", items: [
     { i: "🗓️", t: "Jours", d: "N'affiche que les jours de la semaine cochés. Le filtre s'applique aussi aux statistiques." },
-    { i: "🧭", t: "Vent", d: "Retient les circuits vent de face à l'aller, vent dans le dos au retour. Jusqu'à 5 circuits sélectionnables." },
+    { i: "🧭", t: "Vent", d: "Ouvre une fenêtre modale : choisissez sur la rose la direction d'où vient le vent (les circuits retenus ont leur 1re moitié face au vent et la 2e sous le vent). Le bouton central passe sur ON dès qu'une flèche est choisie ; cliquez-le sur ON (ou « OK ») pour valider, sur OFF (ou « Annuler ») pour tout annuler. Les cartes filtrées ne s'affichent qu'après fermeture de la fenêtre ; re-cliquer la flèche déjà choisie remet le centre sur OFF." },
     { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Tapez les premières lettres, la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. Rouvrez la recherche pour ajouter une 2ᵉ, 3ᵉ… commune : seuls les circuits passant par toutes les communes retenues restent affichés, et un message prévient si aucun ne convient. La croix × retire une commune, « Toutes les sorties » les retire toutes." }
   ]},
   { t: "Trier et imprimer", items: [
@@ -3724,7 +3743,7 @@ document.getElementById("helpBack").onclick = () => {
 // Le CSS overscroll-behavior:contain suffit sur les navigateurs récents ; ce garde-fou
 // couvre les anciens (iOS < 16, Firefox/Chrome anciens) où le geste « chaîne » vers la page.
 (function(){
-  const zones = document.querySelectorAll("#helpListe, #effListe, #parcListe, #ventRes, #joursModal .modal-content, #ajoutModal .modal-content");
+  const zones = document.querySelectorAll("#helpListe, #effListe, #parcListe, #joursModal .modal-content, #ajoutModal .modal-content");
   for (const el of zones) {
     const enButée = dy => {               // dy > 0 : on veut descendre ; dy < 0 : monter
       if (el.scrollHeight <= el.clientHeight + 1) return false;   // liste trop courte : rien à bloquer
@@ -4381,12 +4400,11 @@ function renderVue(){
   if(!vv) return;
 
   var nbJours = joursSelectionnes.size;
-  // filtre « Vent » : mêmes circuits que la sélection du panneau Vent (s'il est actif)
+  // filtre « Vent » : mêmes circuits que le filtre vent validé (s'il est actif)
   var ventSet = null;
   if(ventOn && ventDir){
     ventSet = {};
     circuitsVent().forEach(function(x){
-      if(ventSel.length && ventSel.indexOf(x.ev.date) < 0) return;   // sélection : seuls les jours retenus
       ventSet[tk(x.ev.date, x.c)] = 1;
     });
   }
@@ -4495,7 +4513,7 @@ function renderVue(){
       + '<button class="btn" id="vueTout" type="button">Afficher toutes les sorties</button></div>';
     var vt = document.getElementById("vueTout");
     if (vt) vt.onclick = function(){
-      joursSelectionnes = new Set([0,1,2,3,4,5,6]); ventOn = false; ventDir = null; ventSel = [];
+      joursSelectionnes = new Set([0,1,2,3,4,5,6]); ventOn = false; ventDir = null; ventTmpOn = false; ventTmpDir = null;
       villesFiltre = []; majHintVille();
       majVent(); renderVue();
     };
