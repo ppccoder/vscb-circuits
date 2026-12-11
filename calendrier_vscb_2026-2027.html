@@ -54,7 +54,7 @@
   #rechPanel{display:none;max-width:1080px;margin:0 auto;padding:2px 0 44px}
   #rechPanel h3{margin:0 0 2px;font-size:1.15rem}
   #rechPanel .note{font-size:.78rem;color:var(--muted);margin:0 0 10px}
-  #rechVilles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:3px 8px}
+  #rechVilles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:3px 8px;max-height:calc(100vh - 250px);max-height:calc(100dvh - 250px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
   .ville{border:1px solid transparent;border-radius:8px;background:none;padding:4px 7px;text-align:left;font:inherit;font-size:.86rem;color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ville:hover{background:var(--accent-soft);border-color:var(--accent)}
   .ville.act{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
@@ -284,6 +284,8 @@
   body.help-active #helpPanel{display:block}
   body.eff-active #effPanel{display:block}
   body.rech-active #rechPanel{display:block}
+  body.rech-active #vueView,body.rech-active #calView,body.rech-active #results,
+  body.rech-active #statsView,body.rech-active #helpPanel,body.rech-active #effPanel{display:none!important}
   /* Écran de chargement des tracés (circuits_gpx.json) */
   #gpxLoading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:fixed;z-index:1300;inset:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);white-space:pre-line;text-align:center;padding:20px}
   /* Animation d'accueil : le logo VSCB tourne dans un tourbillon, puis est aspiré */
@@ -2985,9 +2987,13 @@ function rendreVilles(q){                // q déjà sans accent et en minuscule
     if (idx >= 0) html = esc(v.slice(0, idx)) + "<mark>" + esc(v.slice(idx, idx + q.length)) + "</mark>" + esc(v.slice(idx + q.length));
     return `<button type="button" class="ville${v === premier ? " act" : ""}" data-ville="${escX(v)}">${html}</button>`;
   }).join("");
-  if (premier) {                         // la première correspondance reste visible
+  if (premier) {                         // la première correspondance reste visible, sans déplacer la page
     const b = rechVilles.querySelector(".ville.act");
-    if (b) { try { b.scrollIntoView({ block: "center" }); } catch (e) {} }
+    if (b) {
+      const br = b.getBoundingClientRect(), cr = rechVilles.getBoundingClientRect();
+      if (br.top < cr.top) rechVilles.scrollTop -= (cr.top - br.top);
+      else if (br.bottom > cr.bottom) rechVilles.scrollTop += (br.bottom - cr.bottom);
+    }
   }
 }
 function premiereVille(q){
@@ -2995,9 +3001,25 @@ function premiereVille(q){
   return villesRech.find(v => sansAccent(v).toLowerCase().startsWith(nq))
       || villesRech.find(v => sansAccent(v).toLowerCase().includes(nq)) || null;
 }
+let villeFiltre = null;                  // commune retenue : la vue cartes ne garde que ses circuits
+function circuitTraverseVille(c, ville){
+  const nv = sansAccent(ville).toLowerCase();
+  return (c.route || "").split(/\s[–-]\s/).some(v => sansAccent(v.trim()).toLowerCase() === nv);
+}
+function majHintVille(){                 // bandeau de rappel du filtre, sous la barre
+  const sh = document.getElementById("searchHint");
+  if (!sh) return;
+  if (villeFiltre){
+    document.getElementById("searchHintTxt").textContent = `Sorties traversant « ${villeFiltre} »`;
+    sh.style.display = "flex";
+  } else {
+    sh.style.display = "none";
+  }
+}
 function ouvrirRech(depuisHisto){
   villesDeData();
   rendreVilles("");
+  rechVilles.scrollTop = 0;
   rechMsg.style.display = "none"; rechMsg.textContent = "";
   var sv = document.getElementById("statsView");
   var vv = document.getElementById("vueView");
@@ -3051,16 +3073,28 @@ function validerRech(){
     messageRech("Aucune commune trouvée pour « " + q + " ». Vérifiez l'orthographe (ex. Chizé, Coulon, Beauvoir…).");
     return;
   }
-  const n = runSearch(v);
-  if (!n) { messageRech("Aucun circuit ne traverse « " + v + " »."); return; }
+  if (!DATA.some(ev => ev.circuits.some(c => circuitTraverseVille(c, v)))) {
+    messageRech("Aucun circuit ne traverse « " + v + " »."); return;
+  }
+  villeFiltre = v;                       // filtre de la vue cartes, comme un tri
   fermerRech();
-  if (history.state && history.state.vue === "rechpage") history.replaceState({ vue: "rech" }, "");   // ‹ revient à l'écran précédent
+  vueCarteCourante = null;               // on repart du haut de la vue
+  ouvrirVue();
+  majHintVille();
+  window.scrollTo({ top: 0 });
+  if (history.state && history.state.vue === "rechpage") history.replaceState({ vue: "vue" }, "");
 }
 document.getElementById("searchBtn").onclick = () => {
   if (rechPanel.style.display === "block") revenirRech(); else ouvrirRech(false);
 };
 document.getElementById("rechBack").onclick = revenirRech;
-document.getElementById("resBack").onclick = () => runSearch("");   // ↩ retour au calendrier complet
+document.getElementById("resBack").onclick = () => {       // ↩ retire le filtre de commune
+  villeFiltre = null;
+  majHintVille();
+  if (viewModeVue) renderVue();
+  else ouvrirVue();
+  window.scrollTo({ top: 0 });
+};
 rechInput.addEventListener("input", () => {
   rechMsg.style.display = "none"; rechMsg.textContent = "";
   rendreVilles(sansAccent(rechInput.value.trim()).toLowerCase());
@@ -3074,53 +3108,6 @@ rechVilles.addEventListener("click", e => {          // suggestion cliquée : re
   rechInput.value = b.dataset.ville;
   validerRech();
 });
-
-function runSearch(q){
-  q = (q || "").trim();
-  if (statsOpen) fermerStats();                 // une recherche quitte la page Statistiques
-  const sh = document.getElementById("searchHint");
-  if (!q) { resultsBox.style.display = "none"; resultsBox.innerHTML = ""; sh.style.display = "none";
-    if (VUE_SEULE) {
-      if (history.state && history.state.vue === "rech") history.back();   // restaurerVue ramène aux cartes
-      else ouvrirVue();
-    } else {
-      calView.style.display = ""; document.getElementById("stats").textContent = statsText;
-      if (history.state && history.state.vue === "rech") history.back();
-    }
-    return 0; }
-  const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "i");
-  const etaitCache = resultsBox.style.display !== "block";   // pour une seule entrée d'historique par recherche
-  let n = 0;
-  const html = DATA.filter(ev => ev.circuits.length && ev.circuits.some(c => rx.test(c.route)))
-    .map(ev => {
-      const items = ev.circuits.filter(c => rx.test(c.route)).map(c => {
-        n++;
-        return `<div class="res" data-iso="${ev.date}">
-          <div class="rd">${nomCircuit(c)} · ${c.km} km${c.reversed ? " (à l'envers)" : ""}</div>
-          <div class="rc">${ev.weekday} ${frDate(ev.date)} — ${routeChain(c.route, q)}</div>
-        </div>`;
-      }).join("");
-      return items;
-    }).join("");
-  if (!n) return 0;                          // aucune commune : les cartes restent affichées
-  if (viewModeVue) {                         // les résultats remplacent les cartes
-    viewModeVue = false;
-    var vvR0 = document.getElementById("vueView"); if (vvR0) vvR0.style.display = "none";
-    var vaR0 = document.getElementById("vueActions"); if (vaR0) vaR0.style.display = "none";
-    document.body.classList.remove("vue-active");
-  }
-  calView.style.display = "none";
-  resultsBox.style.display = "block";
-  sh.style.display = "flex";
-  document.getElementById("searchHintTxt").textContent = `${n} circuit${n>1?"s":""} traversant « ${q} » — cliquez pour voir le détail :`;
-  resultsBox.innerHTML = html;
-  resultsBox.querySelectorAll(".res").forEach(r => r.onclick = () => openDay(r.dataset.iso));
-  if (etaitCache) pousserVue({ vue: "rech" });          // une seule entrée d'historique par session de recherche
-  document.getElementById("stats").textContent = "";
-  window.scrollTo({ top: 0 });                          // la liste commence sous la barre de boutons
-  return n;
-}
-
 
 // ---- Vue cartes : tri et impression (remplacent l'ancienne vue Liste) ----
 let triListe = "date", triSens = 1;   // tri courant de la vue cartes
@@ -3593,7 +3580,7 @@ const helpSections = [
   { t: "Filtrer et chercher", items: [
     { i: "🗓️", t: "Jours", d: "N'affiche que les jours de la semaine cochés. Le filtre s'applique aussi aux statistiques." },
     { i: "🧭", t: "Vent", d: "Retient les circuits vent de face à l'aller, vent dans le dos au retour. Jusqu'à 5 circuits sélectionnables." },
-    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Tapez les premières lettres, la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) affiche les circuits qui la traversent." }
+    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Tapez les premières lettres, la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. « Toutes les sorties » retire ce filtre." }
   ]},
   { t: "Trier et imprimer", items: [
     { i: "📅", t: "Tri", d: "Le bouton affiche le tri en cours (📅 date, 📏 km, ⛰️ D+, 🧭 orientation) et une flèche rouge pour le sens. Un clic ouvre la liste verticale ; choisir un tri la referme, et recliquer sur le tri déjà actif inverse l'ordre (croissant / décroissant)." },
@@ -4216,6 +4203,7 @@ function ouvrirVue(){
   document.body.classList.add("vue-active");
   try { if (!history.state || history.state.vue !== "vue") history.pushState({ vue: "vue" }, ""); } catch (e) {}
   renderVue();
+  majHintVille();
   if (!viewModeVue) return;                                // la vue s'est refermée (aucun circuit)
   if (iso) defileVue(iso, cle);
   else if (vueCarteCourante) window.scrollTo({ top: vueCarteCourante.y });   // retour d'une fiche : même position
@@ -4224,6 +4212,7 @@ function ouvrirVue(){
 // Écran d'accueil : la vue cartes, sans passer par le calendrier
 function demarrerVue(){
   if (statsOpen) return;                        // les statistiques ont été ouvertes pendant le chargement
+  if (document.body.classList.contains("rech-active")) return;   // la page de recherche est ouverte
   viewModeVue = true;
   var vv = document.getElementById("vueView");
   var cv = document.getElementById("calView");
@@ -4321,6 +4310,7 @@ function renderVue(){
     day.circuits.forEach(function(c, idx){
       var key = tk(day.date, c);
       if(ventSet && !ventSet[key]) return;
+      if(villeFiltre && !circuitTraverseVille(c, villeFiltre)) return;   // filtre de recherche de commune
       items.push({ day: day, c: c, idx: idx, key: key, t: TRACKS[key] || {} });
     });
   });
@@ -4399,12 +4389,14 @@ function renderVue(){
       motifs.push(jn.length ? "jours cochés : " + jn.join(", ") : "aucun jour coché");
     }
     if(ventSet) motifs.push("vent " + ventDir);
+    if(villeFiltre) motifs.push("commune : " + villeFiltre);
     vv.innerHTML = '<div class="vue-vide-msg"><p>Aucun circuit à afficher'
       + (motifs.length ? " — " + motifs.join(" · ") : "") + '.</p>'
       + '<button class="btn" id="vueTout" type="button">Afficher toutes les sorties</button></div>';
     var vt = document.getElementById("vueTout");
     if (vt) vt.onclick = function(){
       joursSelectionnes = new Set([0,1,2,3,4,5,6]); ventOn = false; ventDir = null; ventSel = [];
+      villeFiltre = null; majHintVille();
       majVent(); renderVue();
     };
     return;
@@ -4414,7 +4406,12 @@ function renderVue(){
     + (triListe === "date"
         ? (triSens === 1 ? "calendrier des sorties" : "sorties de la plus récente à la plus ancienne")
         : "sorties triées par " + TRI_NOM[triListe] + triNote)
+    + (villeFiltre ? " — sorties traversant " + escX(villeFiltre) : "")
     + '</div>';
+  if (villeFiltre){
+    entete += '<div class="vue-triinfo">Sorties traversant « ' + escX(villeFiltre)
+      + ' » — « Toutes les sorties » retire ce filtre.</div>';
+  }
   if (triListe !== "date"){
     entete += '<div class="vue-triinfo">Sorties classées selon ' + TRI_MOT[triListe] + ', ordre '
       + (triSens === 1 ? "croissant" : "décroissant")
