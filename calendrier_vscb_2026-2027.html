@@ -50,14 +50,22 @@
   /* Barre fixe (recherche + boutons + libellé de résultat) — sous l'en-tête */
   /* Barre de boutons : pleine largeur de l'écran, quel que soit l'appareil */
   .topbar{position:sticky;top:var(--hdrH,72px);z-index:40;width:100%;background:rgba(255,255,255,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.65);padding:10px 12px 6px;box-shadow:0 8px 14px -10px rgba(20,30,45,.22);margin-bottom:4px}
-  /* Recherche de commune : bouton loupe + fenêtre de saisie */
-  #rechPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,430px);background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
-  #rechPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
+  /* Recherche de commune : page + barre de saisie dédiée */
+  #rechPanel{display:none;max-width:1080px;margin:0 auto;padding:2px 0 44px}
+  #rechPanel h3{margin:0 0 2px;font-size:1.15rem}
   #rechPanel .note{font-size:.78rem;color:var(--muted);margin:0 0 10px}
-  #rechPanel .vfermer{position:absolute;top:8px;right:10px;border:none;background:rgba(255,255,255,.6);border-radius:99px;width:28px;height:28px;font-size:14px;cursor:pointer;color:#33404a}
-  #rechInput{width:100%;padding:10px 12px;border:1px solid rgba(234,88,12,.35);border-radius:10px;font:inherit;background:#fff;color:#1f2d38}
+  #rechVilles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:3px 8px}
+  .ville{border:1px solid transparent;border-radius:8px;background:none;padding:4px 7px;text-align:left;font:inherit;font-size:.86rem;color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ville:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .ville.act{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
+  .ville.act mark{background:#fff;color:var(--accent-ink)}
+  .rechmsg{margin:0 0 10px;font-size:.8rem;line-height:1.35;color:#8f2418;background:#fdecea;border:1px solid rgba(192,57,43,.4);border-radius:10px;padding:8px 10px}
+  /* Barre dédiée de la recherche : zone de saisie + retour, le reste des icônes est masqué */
+  #rechActions{display:none;gap:8px;align-items:center;flex:1 1 auto;min-width:0}
+  #rechActions #rechInput{flex:1 1 auto;min-width:0;padding:8px 11px;border:1px solid rgba(234,88,12,.35);border-radius:10px;font:inherit;font-size:.9rem;background:#fff;color:#1f2d38}
   #rechInput:focus{outline:2px solid var(--accent);outline-offset:1px}
-  .rechmsg{margin-top:9px;font-size:.8rem;line-height:1.35;color:#8f2418;background:#fdecea;border:1px solid rgba(192,57,43,.4);border-radius:10px;padding:8px 10px}
+  .toolbar.mode-rech>*:not(#rechActions){display:none!important}
+  .toolbar.mode-rech>#rechActions{display:flex}
   .legend{display:none}
   .btn.navbtn{width:46px;height:46px;padding:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffffff,#eef1f5);border:4px solid #1e3a8a;color:#1e3a8a;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 3px 8px rgba(20,30,45,.28),inset 0 2px 2px rgba(255,255,255,.5);transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
   .btn.navbtn:hover{transform:scale(1.08);border-color:#1e3a8a;color:#1e3a8a;background:radial-gradient(circle at 32% 28%,#ffffff,#eef1f5);box-shadow:0 4px 10px rgba(20,30,45,.32),inset 0 2px 2px rgba(255,255,255,.5)}
@@ -275,6 +283,7 @@
   }
   body.help-active #helpPanel{display:block}
   body.eff-active #effPanel{display:block}
+  body.rech-active #rechPanel{display:block}
   /* Écran de chargement des tracés (circuits_gpx.json) */
   #gpxLoading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:fixed;z-index:1300;inset:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);white-space:pre-line;text-align:center;padding:20px}
   /* Animation d'accueil : le logo VSCB tourne dans un tourbillon, puis est aspiré */
@@ -713,9 +722,13 @@
   html.sombre .rose .pale.sel{fill:#ea580c;stroke:#fdba74}
   html.sombre .rose .cdt{fill:#0f172a;stroke:#64748b}
   html.sombre .rose text{fill:#cbd5e1}
-  html.sombre #ventPanel,html.sombre #rechPanel,
+  html.sombre #ventPanel,
   html.sombre #parcPanel{
     background:rgba(15,23,42,.97);border-color:rgba(148,163,184,.22);color:var(--ink)}
+  html.sombre #rechPanel{color:var(--ink)}
+  html.sombre .ville{color:var(--ink)}
+  html.sombre .ville:hover{background:rgba(234,88,12,.24);border-color:#fb923c}
+  html.sombre .ville.act{background:#ea580c;border-color:#ea580c;color:#fff}
   html.sombre #effPanel{color:var(--ink)}
   html.sombre #effPanel .effRow{border-bottom-color:rgba(148,163,184,.25)}  html.sombre .vfermer{background:rgba(148,163,184,.16);color:#cbd5e1}
   html.sombre #gpxLoading{background:rgba(11,18,32,.96)}
@@ -846,7 +859,7 @@
 
 <div id="topbar" class="topbar">
   <div class="toolbar">
-    <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)" aria-label="Rechercher une commune" aria-haspopup="dialog" aria-expanded="false">🔍<span class="lbl"> Commune</span></button>
+    <button class="btn" id="searchBtn" title="Rechercher une commune (ex. Coulon, Chizé…)" aria-label="Rechercher une commune" aria-expanded="false">🔍<span class="lbl"> Commune</span></button>
     <button class="btn" id="ventBtn" title="Circuits selon le vent (1re moitié face au vent, 2e sous le vent)" aria-label="Circuits selon le vent" aria-haspopup="dialog" aria-expanded="false">🧭<span class="lbl"> Vent</span></button>
     <button class="btn" id="todayBtn" title="Aller à la prochaine sortie" aria-label="Aller à la prochaine sortie">📌<span class="lbl"> Aujourd'hui</span></button>
     <button class="btn" id="parcBtn" title="Vos parcours roulés importés : liste, sauvegarde JSON, chargement" aria-label="Mes parcours roulés" aria-haspopup="dialog" aria-expanded="false">💾<span class="lbl"> Mes parcours</span></button>
@@ -869,6 +882,10 @@
       <button class="btn" id="effExport" title="Enregistrer tous les effectifs dans un fichier JSON" aria-label="Sauvegarder JSON"><span class="ico">⬇</span><span class="lbl"> Sauvegarder JSON</span></button>
       <button class="btn" id="effCharger" title="Charger des effectifs depuis un fichier JSON (fusion)" aria-label="Charger JSON"><span class="ico">⬆</span><span class="lbl"> Charger JSON</span></button>
       <button class="btn" id="effBack" title="Revenir à l'écran précédent" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>
+    </div>
+    <div id="rechActions">
+      <input id="rechInput" type="search" placeholder="Rechercher une ville…" autocomplete="off" enterkeyhint="search" aria-label="Nom de la ville">
+      <button class="btn" id="rechBack" title="Revenir à l'écran précédent" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>
     </div>
     <div id="rbActions" style="display:none"><button class="btn" id="rbPrint">🖨️ Imprimer / PDF</button><button class="btn" id="rbBack" style="border-color:#c0392b;background:#fdecea;color:#8f2418">↩ Retour</button></div>
     <div id="vueActions" style="display:none">
@@ -950,16 +967,11 @@
     <div id="helpListe"></div>
   </div>
 
-  <div id="rechPanel" role="dialog" aria-modal="true" aria-label="Rechercher une commune">
-    <button class="vfermer" id="rechClose" title="Fermer">✕</button>
+  <div id="rechPanel" role="region" aria-label="Rechercher une commune">
     <h3>🔍 Rechercher une commune</h3>
-    <p class="note">Tapez le nom d'une commune (ex. Coulon, Chizé, Beauvoir…) puis <b>OK</b> : la liste des circuits qui la traversent s'affiche.</p>
-    <input id="rechInput" type="search" placeholder="Nom de la commune…" autocomplete="off" enterkeyhint="search">
+    <p class="note">Tapez les premières lettres d'une ville : la première correspondance s'affiche en surbrillance. Appuyez sur <b>Entrée</b> (ou cliquez une ville) pour voir les circuits qui la traversent.</p>
     <div id="rechMsg" class="rechmsg" style="display:none" role="alert"></div>
-    <div class="parcBtns">
-      <button class="btn" id="rechOk" title="Lancer la recherche">✅ OK</button>
-      <button class="btn" id="rechAnnuler" title="Fermer sans rechercher" style="border-color:#c0392b;background:#fdecea;color:#8f2418">✖ Annuler</button>
-    </div>
+    <div id="rechVilles"></div>
   </div>
 
   <div id="gpxLoading" role="dialog" aria-label="Chargement des tracés">
@@ -1507,6 +1519,7 @@ function restaurerVue(s){
   document.body.classList.remove("stats-active");
   document.body.classList.remove("help-active");
   document.body.classList.remove("eff-active");
+  document.body.classList.remove("rech-active");
   document.body.classList.remove("parc-modal");
   const sv0 = document.getElementById("statsView"); if (sv0) sv0.style.display = "none";
   const hp0 = document.getElementById("helpPanel"); if (hp0) hp0.style.display = "none";
@@ -1516,10 +1529,11 @@ function restaurerVue(s){
   ariaOuvre(document.getElementById("helpBtn"), false);
   ariaOuvre(document.getElementById("effBtn"), false);
   ariaOuvre(document.getElementById("parcBtn"), false);
+  ariaOuvre(document.getElementById("searchBtn"), false);
   const sb0 = document.getElementById("statsBtn"); if (sb0) { sb0.classList.remove("actif"); sb0.setAttribute("aria-pressed", "false"); }
   statsOpen = false;
   ventPanel.style.display = "none";
-  if (rechPanel) rechPanel.style.display = "none";      // fenêtre de recherche de commune
+  if (rechPanel) rechPanel.style.display = "none";      // page de recherche de commune
   calView.style.display = "none";
   resultsBox.style.display = "none";
   document.getElementById("searchHint").style.display = "none";
@@ -1531,7 +1545,7 @@ function restaurerVue(s){
   const cvv = document.getElementById("circView"); cvv.style.display = "none";
   const tete = document.getElementById("circHead"); tete.style.display = "none"; tete.innerHTML = "";
   const acts = document.getElementById("circActions"); if (acts) { acts.style.display = "none"; acts.innerHTML = ""; }
-  document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats", "mode-help", "mode-eff");
+  document.querySelector("#topbar .toolbar").classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats", "mode-help", "mode-eff", "mode-rech");
   if (s && s.vue === "circ" && byISO[s.iso]) {
     const seul = s.depuis === "vue" ? s.i : null;      // fiche unique si ouverte depuis la vue cartes
     openDay(s.iso, true, seul);
@@ -1554,6 +1568,8 @@ function restaurerVue(s){
     document.getElementById("searchHint").style.display = "flex";
     document.getElementById("stats").textContent = "";
     window.scrollTo({ top: 0 });
+  } else if (s && s.vue === "rechpage") {
+    ouvrirRech(true);
   } else if (s && s.vue === "stats") {
     ouvrirStats(true);
   } else if (s && s.vue === "help") {
@@ -2941,38 +2957,122 @@ document.getElementById("todayBtn").onclick = () => {
   if (cible) defileSousBarre(cible);
 };
 
-// ---- Recherche : bouton loupe → fenêtre de saisie → liste des circuits ----
+// ---- Recherche : page de saisie → liste alphabétique des villes → circuits ----
 const rechPanel = document.getElementById("rechPanel");
 const rechInput = document.getElementById("rechInput");
 const rechMsg = document.getElementById("rechMsg");
-function ouvrirRech(){
-  rechMsg.style.display = "none"; rechMsg.textContent = "";
-  rechPanel.style.display = "flex";
-  ariaOuvre(document.getElementById("searchBtn"), true);
-  setTimeout(() => { try { rechInput.focus(); rechInput.select(); } catch (e) {} }, 40);
+const rechVilles = document.getElementById("rechVilles");
+let villesRech = [];                     // villes uniques traversées par les circuits
+function sansAccent(s){ return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s; }
+function villesDeData(){                 // relit les circuits (routes importées comprises)
+  const vues = new Map();
+  DATA.forEach(ev => ev.circuits.forEach(c => {
+    (c.route || "").split(/\s[–-]\s/).forEach(v => {
+      v = v.trim(); if (!v) return;
+      const k = sansAccent(v).toLowerCase();
+      if (!vues.has(k)) vues.set(k, v);
+    });
+  }));
+  villesRech = [...vues.values()].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
 }
-function fermerRech(){ rechPanel.style.display = "none"; ariaOuvre(document.getElementById("searchBtn"), false); }
+function rendreVilles(q){                // q déjà sans accent et en minuscules
+  const norm = v => sansAccent(v).toLowerCase();
+  let premier = null;
+  if (q) premier = villesRech.find(v => norm(v).startsWith(q)) || villesRech.find(v => norm(v).includes(q)) || null;
+  rechVilles.innerHTML = villesRech.map(v => {
+    const idx = q ? norm(v).indexOf(q) : -1;
+    let html = esc(v);
+    if (idx >= 0) html = esc(v.slice(0, idx)) + "<mark>" + esc(v.slice(idx, idx + q.length)) + "</mark>" + esc(v.slice(idx + q.length));
+    return `<button type="button" class="ville${v === premier ? " act" : ""}" data-ville="${escX(v)}">${html}</button>`;
+  }).join("");
+  if (premier) {                         // la première correspondance reste visible
+    const b = rechVilles.querySelector(".ville.act");
+    if (b) { try { b.scrollIntoView({ block: "center" }); } catch (e) {} }
+  }
+}
+function premiereVille(q){
+  const nq = sansAccent(q).toLowerCase();
+  return villesRech.find(v => sansAccent(v).toLowerCase().startsWith(nq))
+      || villesRech.find(v => sansAccent(v).toLowerCase().includes(nq)) || null;
+}
+function ouvrirRech(depuisHisto){
+  villesDeData();
+  rendreVilles("");
+  rechMsg.style.display = "none"; rechMsg.textContent = "";
+  var sv = document.getElementById("statsView");
+  var vv = document.getElementById("vueView");
+  var cv = document.getElementById("calView");
+  var va = document.getElementById("vueActions");
+  var res = document.getElementById("results");
+  var hint = document.getElementById("searchHint");
+  var hp = document.getElementById("helpPanel");
+  var ep = document.getElementById("effPanel");
+  if (cv) cv.style.display = "none";
+  if (vv) vv.style.display = "none";
+  if (va) va.style.display = "none";
+  if (res) res.style.display = "none";
+  if (hint) hint.style.display = "none";
+  if (sv) sv.style.display = "none";
+  if (hp) hp.style.display = "none";
+  if (ep) ep.style.display = "none";
+  rechPanel.style.display = "block";
+  document.body.classList.remove("vue-active", "stats-active", "help-active", "eff-active");
+  document.body.classList.add("rech-active");
+  var tb = document.querySelector("#topbar .toolbar");
+  if (tb){ tb.classList.remove("mode-vue", "mode-circ", "mode-rb", "mode-stats", "mode-help", "mode-eff"); tb.classList.add("mode-rech"); }
+  ariaOuvre(document.getElementById("searchBtn"), true);
+  if (!depuisHisto){
+    try { if (!history.state || history.state.vue !== "rechpage") history.pushState({ vue: "rechpage" }, ""); } catch (e) {}
+  }
+  setTimeout(() => { try { rechInput.focus(); rechInput.select(); } catch (e) {} }, 40);
+  window.scrollTo({ top: 0 });
+}
+function fermerRech(){
+  rechPanel.style.display = "none";
+  document.body.classList.remove("rech-active");
+  var tb = document.querySelector("#topbar .toolbar");
+  if (tb) tb.classList.remove("mode-rech");
+  ariaOuvre(document.getElementById("searchBtn"), false);
+}
+function revenirRech(){                  // ↩ / Échap : retour à l'écran précédent
+  if (history.state && history.state.vue === "rechpage") history.back();
+  else {
+    fermerRech();
+    if (VUE_SEULE) ouvrirVue();
+    else { calView.style.display = ""; document.getElementById("stats").textContent = statsText; }
+  }
+}
 function messageRech(t){ rechMsg.textContent = "⚠️ " + t; rechMsg.style.display = "block"; }
 function validerRech(){
   const q = rechInput.value.trim();
   if (!q) { messageRech("Saisissez le nom d'une commune avant de valider."); return; }
-  const n = runSearch(q);
-  if (!n) {                                  // aucune commune : message d'anomalie, la fenêtre reste ouverte
+  const v = premiereVille(q);            // la ville en surbrillance (ou la première correspondance)
+  if (!v) {                              // aucune ville : message d'anomalie, la page reste ouverte
     messageRech("Aucune commune trouvée pour « " + q + " ». Vérifiez l'orthographe (ex. Chizé, Coulon, Beauvoir…).");
     return;
   }
+  const n = runSearch(v);
+  if (!n) { messageRech("Aucun circuit ne traverse « " + v + " »."); return; }
   fermerRech();
+  if (history.state && history.state.vue === "rechpage") history.replaceState({ vue: "rech" }, "");   // ‹ revient à l'écran précédent
 }
 document.getElementById("searchBtn").onclick = () => {
-  if (rechPanel.style.display === "flex") fermerRech(); else ouvrirRech();
+  if (rechPanel.style.display === "block") revenirRech(); else ouvrirRech(false);
 };
-document.getElementById("rechClose").onclick = fermerRech;
-document.getElementById("rechAnnuler").onclick = fermerRech;
-document.getElementById("rechOk").onclick = validerRech;
+document.getElementById("rechBack").onclick = revenirRech;
 document.getElementById("resBack").onclick = () => runSearch("");   // ↩ retour au calendrier complet
+rechInput.addEventListener("input", () => {
+  rechMsg.style.display = "none"; rechMsg.textContent = "";
+  rendreVilles(sansAccent(rechInput.value.trim()).toLowerCase());
+});
 rechInput.addEventListener("keydown", e => {
   if (e.key === "Enter") { e.preventDefault(); validerRech(); }
-  else if (e.key === "Escape") { e.preventDefault(); fermerRech(); }
+  else if (e.key === "Escape") { e.preventDefault(); revenirRech(); }
+});
+rechVilles.addEventListener("click", e => {          // suggestion cliquée : recherche immédiate
+  const b = e.target.closest(".ville"); if (!b) return;
+  rechInput.value = b.dataset.ville;
+  validerRech();
 });
 
 function runSearch(q){
@@ -3493,7 +3593,7 @@ const helpSections = [
   { t: "Filtrer et chercher", items: [
     { i: "🗓️", t: "Jours", d: "N'affiche que les jours de la semaine cochés. Le filtre s'applique aussi aux statistiques." },
     { i: "🧭", t: "Vent", d: "Retient les circuits vent de face à l'aller, vent dans le dos au retour. Jusqu'à 5 circuits sélectionnables." },
-    { i: "🔍", t: "Commune", d: "Affiche tous les circuits qui traversent une commune." }
+    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Tapez les premières lettres, la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) affiche les circuits qui la traversent." }
   ]},
   { t: "Trier et imprimer", items: [
     { i: "📅", t: "Tri", d: "Le bouton affiche le tri en cours (📅 date, 📏 km, ⛰️ D+, 🧭 orientation) et une flèche rouge pour le sens. Un clic ouvre la liste verticale ; choisir un tri la referme, et recliquer sur le tri déjà actif inverse l'ordre (croissant / décroissant)." },
