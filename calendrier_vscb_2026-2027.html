@@ -325,12 +325,17 @@
   .rose{display:block;width:190px;height:190px;margin:0 auto}
   .rose .pale{cursor:pointer;fill:#dfe8e2;stroke:#9fb3a8;stroke-width:1;transition:fill .15s}
   .rose .pale:hover{fill:#c9d9d0}
-  .rose .pale.sel{fill:var(--accent);stroke:#173b26}
+  .rose .pale.sel{fill:#3b82f6;stroke:#1e40af}
   .rose .cdt{cursor:pointer;fill:#fff;stroke:#7c8b83;stroke-width:2;transition:.15s}
-  .rose .cdt.on{fill:#f0a500;stroke:#c2410c}
+  .rose .cdt.on{fill:#1d4ed8;stroke:#1e3a8a}
+  .rose #roseCentre.on + #roseCtxt{fill:#fff}
   .rose text{font-weight:700;font-size:11px;fill:#33404a;pointer-events:none}
-  .rose .pale:focus-visible, .rose .cdt:focus-visible{outline:2px solid #1e3a8a;outline-offset:2px}
+  .rose .pale:focus, .rose .cdt:focus{outline:none}
+  .rose .pale:focus-visible, .rose .cdt:focus-visible{outline:none;filter:drop-shadow(0 0 3px rgba(37,99,235,.9))}
+  .rose .vf-line{stroke:#1d4ed8}
+  .rose .vf-head{fill:#1d4ed8}
   #ventEtat{text-align:center;margin:0 0 10px}
+  #ventPanel :focus-visible{outline-color:#2563eb}
   #ventPanel h3, #ventPanel .note, .rose, #ventEtat{flex-shrink:0}
   .ventBtns{display:flex;justify-content:flex-end;gap:10px;margin-top:2px}
   .ventBtns .btn{min-width:96px}
@@ -727,8 +732,13 @@
   html.sombre mark{background:#a16207;color:#fff}
   html.sombre .rose .pale{fill:#1e293b;stroke:#475569}
   html.sombre .rose .pale:hover{fill:#334155}
-  html.sombre .rose .pale.sel{fill:#ea580c;stroke:#fdba74}
+  html.sombre .rose .pale.sel{fill:#3b82f6;stroke:#bfdbfe}
   html.sombre .rose .cdt{fill:#0f172a;stroke:#64748b}
+  html.sombre .rose .cdt.on{fill:#1e40af;stroke:#93c5fd}
+  html.sombre .rose .pale:focus-visible, html.sombre .rose .cdt:focus-visible{filter:drop-shadow(0 0 3px rgba(147,197,253,.95))}
+  html.sombre .rose .vf-line{stroke:#60a5fa}
+  html.sombre .rose .vf-head{fill:#60a5fa}
+  html.sombre #ventPanel :focus-visible{outline-color:#60a5fa}
   html.sombre .rose text{fill:#cbd5e1}
   html.sombre #ventPanel,
   html.sombre #parcPanel{
@@ -1464,7 +1474,8 @@ function initCircBar(){
   // (vue jour) comme pile multi-sorties (sélection « Vent ») utilisent la même barre
   let h = `<div class="crow">` + [...document.getElementById("circView").children]
     .map((carte, j) => `<button class="btn chiptri csel" data-i="${j}" title="Gérer ce circuit">Circuit ${carte.dataset.lab}</button>`).join("") + `</div><div class="crow">`;
-  h += `<button class="btn" id="cbMap" title="Tracé GPX" aria-label="Tracé GPX"><span class="ico">🗺️</span><span class="lbl"> Tracé GPX</span></button>`
+  h += `<button class="btn" id="cbRetour" title="Revenir à l'écran précédent" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>`
+    + `<button class="btn" id="cbMap" title="Tracé GPX" aria-label="Tracé GPX"><span class="ico">🗺️</span><span class="lbl"> Tracé GPX</span></button>`
     + `<button class="btn" id="cbPos" title="Position" aria-label="Position"><span class="ico">📍</span><span class="lbl"> Position</span></button>`
     + `<button class="btn" id="cbRb" title="Roadbook" aria-label="Roadbook"><span class="ico">🧭</span><span class="lbl"> Roadbook</span></button>`
     + `<button class="btn" id="cbDl" title="Enregistrer le fichier GPX du circuit dans le dossier de votre choix" aria-label="Télécharger GPX"><img class="ico-img" src="exporter.ico" alt=""><span class="lbl"> Télécharger GPX</span></button>`
@@ -1474,6 +1485,9 @@ function initCircBar(){
   acts.innerHTML = h;
   acts.style.display = "flex";
   acts.querySelectorAll(".csel").forEach(b => b.onclick = () => { circIdx = Number(b.dataset.i); majCircBar(); });
+  document.getElementById("cbRetour").onclick = () => {
+    if (history.state && history.state.vue === "circ") history.back(); else fermerCirc();   // ‹ historique → écran précédent
+  };
   document.getElementById("cbMap").onclick = () => {
     const b = cirCarte() && cirCarte().querySelector(".mapbar .mapbtn");
     if (b) { b.click(); majCircBar(); }
@@ -3290,8 +3304,8 @@ function flecheVent(){                    // flèche du brouillon en cours dans 
   const cx = 100, cy = 100, x1 = cx + 70*Math.cos(a), y1 = cy + 70*Math.sin(a);
   const x2 = cx + 32*Math.cos(a), y2 = cy + 32*Math.sin(a);           // pointe vers le centre : le vent arrive de la direction choisie
   const ux = (x2-x1) / Math.hypot(x2-x1, y2-y1), uy = (y2-y1) / Math.hypot(x2-x1, y2-y1);
-  g.innerHTML = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#c0392b" stroke-width="3"/>`
-    + `<path d="M${x2.toFixed(1)},${y2.toFixed(1)} L${(x2-8*ux+5*(-uy)).toFixed(1)},${(y2-8*uy+5*ux).toFixed(1)} L${(x2-8*ux-5*(-uy)).toFixed(1)},${(y2-8*uy-5*ux).toFixed(1)} Z" fill="#c0392b"/>`;
+  g.innerHTML = `<line class="vf-line" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke-width="3"/>`
+    + `<path class="vf-head" d="M${x2.toFixed(1)},${y2.toFixed(1)} L${(x2-8*ux+5*(-uy)).toFixed(1)},${(y2-8*uy+5*ux).toFixed(1)} L${(x2-8*ux-5*(-uy)).toFixed(1)},${(y2-8*uy-5*ux).toFixed(1)} Z"/>`;
 }
 function majVentBouton(){                 // état du filtre réellement appliqué (barre d'outils)
   const on = !!(ventOn && ventDir);
@@ -3683,7 +3697,7 @@ const helpSections = [
     { i: "👥", t: "Effectifs", d: "Saisissez le nombre de cyclistes par sortie. La barre de la page permet d'imprimer la liste, de sauvegarder (⬇) ou de charger (⬆) le fichier JSON." }
   ]},
   { t: "Consulter et exporter", items: [
-    { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 🧭 roadbook, export GPX, import GPX, ♻️ tracé du club, 🗑 retirer. Le nom de chaque icône s'affiche au survol. L'ajout d'un circuit reste possible depuis les cartes ou le calendrier, pas depuis cette fiche." },
+    { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : ↩ retour, les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 🧭 roadbook, export GPX, import GPX, ♻️ tracé du club, 🗑 retirer. Le nom de chaque icône s'affiche au survol. L'ajout d'un circuit reste possible depuis les cartes ou le calendrier, pas depuis cette fiche." },
     { i: '<img src="exporter.ico" alt="">', t: "Télécharger un GPX", d: "L'icône d'export enregistre le tracé du circuit dans le dossier de votre choix. À côté, l'icône d'import remplace le tracé par un parcours roulé." },
     { i: "📊", t: "Stats", d: "Exercices, distance, D+, participants et communes par département, sur S / M / A / 30 J. Dans la page Statistiques, la barre du haut se réduit à 🖨️ Imprimer / PDF et ↩ Retour." },
     { i: "🌦️", t: "Météo", d: "Température au départ et vent (direction, vitesse) pour chaque sortie, via meteo.json puis Open-Meteo." },
