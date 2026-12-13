@@ -1479,7 +1479,7 @@ function initCircBar(){
   h += `<button class="btn" id="cbRetour" title="Revenir à l'écran précédent" aria-label="Retour"><span class="ico">↩</span><span class="lbl"> Retour</span></button>`
     + `<button class="btn" id="cbMap" title="Tracé GPX" aria-label="Tracé GPX"><span class="ico">🗺️</span><span class="lbl"> Tracé GPX</span></button>`
     + `<button class="btn" id="cbPos" title="Position" aria-label="Position"><span class="ico">📍</span><span class="lbl"> Position</span></button>`
-    + `<button class="btn" id="cbRb" title="Roadbook" aria-label="Roadbook"><span class="ico">🧭</span><span class="lbl"> Roadbook</span></button>`
+    + `<button class="btn" id="cbRb" title="Roadbook" aria-label="Roadbook"><span class="ico">📋</span><span class="lbl"> Roadbook</span></button>`
     + `<button class="btn" id="cbDl" title="Enregistrer le fichier GPX du circuit dans le dossier de votre choix" aria-label="Télécharger GPX"><img class="ico-img" src="exporter.ico" alt=""><span class="lbl"> Télécharger GPX</span></button>`
     + `<button class="btn" id="cbImp" title="Remplacer ce tracé par un parcours roulé (GPX exporté d'une appli type Strava)" aria-label="Importer un GPX"><img class="ico-img" src="importer.ico" alt=""><span class="lbl"> Importer un GPX</span></button>`
     + `<button class="btn" id="cbOff" style="display:none" title="Retrouver le GPX officiel du club" aria-label="Tracé officiel"><span class="ico">♻️</span><span class="lbl"> Tracé officiel</span></button>`
@@ -1631,7 +1631,7 @@ function carteCircuit(ev, c, i, iso, avecDate){
       <div class="mapbar">
         ${c.geo && c.geo.length ? `<button class="mapbtn" onclick="toggleMap(this, '${iso}', ${i})">🗺️ Tracé GPX</button>
         <button class="mapbtn" onclick="showPosition(this)">📍 Position</button>
-        <button class="mapbtn" onclick="buildRoadbook('${iso}', ${i})">🧭 Roadbook</button>` : ""}
+        <button class="mapbtn" onclick="buildRoadbook('${iso}', ${i})">📋 Roadbook</button>` : ""}
       </div>
       <div class="mapholder" data-iso="${iso}" data-i="${i}" style="display:none"></div>
     </div>`;
@@ -3716,7 +3716,7 @@ const helpSections = [
     { i: "👥", t: "Effectifs", d: "Saisissez le nombre de cyclistes par sortie. La barre de la page permet d'imprimer la liste, de sauvegarder (⬇) ou de charger (⬆) le fichier JSON." }
   ]},
   { t: "Consulter et exporter", items: [
-    { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : ↩ retour, les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 🧭 roadbook, export GPX, import GPX, ♻️ tracé du club, 🗑 retirer. Le nom de chaque icône s'affiche au survol. L'ajout d'un circuit reste possible depuis les cartes ou le calendrier, pas depuis cette fiche." },
+    { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : ↩ retour, les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 📋 roadbook, export GPX, import GPX, ♻️ tracé du club, 🗑 retirer. Le nom de chaque icône s'affiche au survol. L'ajout d'un circuit reste possible depuis les cartes ou le calendrier, pas depuis cette fiche." },
     { i: '<img src="exporter.ico" alt="">', t: "Télécharger un GPX", d: "L'icône d'export enregistre le tracé du circuit dans le dossier de votre choix. À côté, l'icône d'import remplace le tracé par un parcours roulé." },
     { i: "📊", t: "Stats", d: "Exercices, distance, D+, participants et communes par département, sur S / M / A / 30 J. Dans la page Statistiques, la barre du haut se réduit à 🖨️ Imprimer / PDF et ↩ Retour." },
     { i: "🌦️", t: "Météo", d: "Température au départ et vent (direction, vitesse) pour chaque sortie, via meteo.json puis Open-Meteo." },
