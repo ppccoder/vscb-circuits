@@ -1470,7 +1470,6 @@ function initCircBar(){
     + `<button class="btn" id="cbDl" title="Enregistrer le fichier GPX du circuit dans le dossier de votre choix" aria-label="Télécharger GPX"><img class="ico-img" src="exporter.ico" alt=""><span class="lbl"> Télécharger GPX</span></button>`
     + `<button class="btn" id="cbImp" title="Remplacer ce tracé par un parcours roulé (GPX exporté d'une appli type Strava)" aria-label="Importer un GPX"><img class="ico-img" src="importer.ico" alt=""><span class="lbl"> Importer un GPX</span></button>`
     + `<button class="btn" id="cbOff" style="display:none" title="Retrouver le GPX officiel du club" aria-label="Tracé officiel"><span class="ico">♻️</span><span class="lbl"> Tracé officiel</span></button>`
-    + `<button class="btn" id="cbAdd" title="Ajouter un autre circuit à cette date" aria-label="Ajouter un circuit"><span class="ico">➕</span><span class="lbl"> Circuit</span></button>`
     + `<button class="btn" id="cbSuppr" style="display:none;border-color:#c0392b;color:#8f2418" title="Retirer ce circuit ajouté" aria-label="Retirer ce circuit ajouté"><span class="ico">🗑</span><span class="lbl"> Retirer</span></button></div>`;
   acts.innerHTML = h;
   acts.style.display = "flex";
@@ -1491,7 +1490,6 @@ function initCircBar(){
   document.getElementById("cbDl").onclick = () => { const t = cible(); downloadGpx(t.iso, t.i); };
   document.getElementById("cbImp").onclick = () => { const t = cible(); importerGpx(t.iso, t.i); };
   document.getElementById("cbOff").onclick = () => { const t = cible(); annuleImport(t.iso, t.i); };
-  document.getElementById("cbAdd").onclick = () => { const t = cible(); ouvrirAjout(t.iso); };
   document.getElementById("cbSuppr").onclick = () => {
     const t = cible(), c = byISO[t.iso] && byISO[t.iso].circuits[t.i];
     if (!c || !c.ajoute) return;
@@ -3679,13 +3677,13 @@ const helpSections = [
     { i: "🖨️", t: "Imprimer / PDF", d: "Produit une ligne compacte par sortie, dans l'ordre de tri choisi. La boîte d'impression permet aussi d'enregistrer en PDF." }
   ]},
   { t: "Ajouter et mettre à jour", items: [
-    { i: '<span class="fabMini">+</span>', t: "Ajouter un circuit", d: "Trois accès : le + flottant en bas à droite des cartes, le bouton ➕ de la barre d'un circuit, ou le + d'une journée vide. La fenêtre demande date, libellé, distance, communes, D+ et orientation ; GPX facultatif. Les sorties du club restent protégées." },
+    { i: '<span class="fabMini">+</span>', t: "Ajouter un circuit", d: "Deux accès : le + flottant en bas à droite des cartes, ou le + d'une journée du calendrier. La fenêtre demande date, libellé, distance, communes, D+ et orientation ; GPX facultatif. Les sorties du club restent protégées." },
     { i: '<img src="importer.ico" alt="">', t: "Importer un GPX", d: "Remplace le tracé par votre parcours réel (GPX / TCX / KML) : km, D+, profil et communes recalculés. ♻️ restaure le tracé du club." },
     { i: "💾", t: "Mes parcours", d: "Liste les GPX importés sur cet appareil et les synchronise via parcours_roules_vscb.json." },
     { i: "👥", t: "Effectifs", d: "Saisissez le nombre de cyclistes par sortie. La barre de la page permet d'imprimer la liste, de sauvegarder (⬇) ou de charger (⬆) le fichier JSON." }
   ]},
   { t: "Consulter et exporter", items: [
-    { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 🧭 roadbook, export GPX, import GPX, ♻️ tracé du club, ➕ autre circuit, 🗑 retirer. Le nom de chaque icône s'affiche au survol." },
+    { i: "🧭", t: "Fiche circuit", d: "Tracé GPX, position, roadbook et profil altimétrique interactif. Sa barre d'actions est en icônes : les puces « Circuit … » choisissent le circuit, puis 🗺️ tracé, 📍 position, 🧭 roadbook, export GPX, import GPX, ♻️ tracé du club, 🗑 retirer. Le nom de chaque icône s'affiche au survol. L'ajout d'un circuit reste possible depuis les cartes ou le calendrier, pas depuis cette fiche." },
     { i: '<img src="exporter.ico" alt="">', t: "Télécharger un GPX", d: "L'icône d'export enregistre le tracé du circuit dans le dossier de votre choix. À côté, l'icône d'import remplace le tracé par un parcours roulé." },
     { i: "📊", t: "Stats", d: "Exercices, distance, D+, participants et communes par département, sur S / M / A / 30 J. Dans la page Statistiques, la barre du haut se réduit à 🖨️ Imprimer / PDF et ↩ Retour." },
     { i: "🌦️", t: "Météo", d: "Température au départ et vent (direction, vitesse) pour chaque sortie, via meteo.json puis Open-Meteo." },
