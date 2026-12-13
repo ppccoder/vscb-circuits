@@ -228,6 +228,7 @@
   @media print{#rbView{display:block !important;max-width:none;border:none;box-shadow:none;margin:0;padding:0}}
   /* Rose des vents — filtre circuits selon le vent */
   #ventBtn.actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+  #searchBtn.actif, #joursBtn.actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
   /* Hauteur bornée à l'écran réellement visible : sur téléphone la barre d'adresse rend
      « vh » plus grand que la zone visible et le ✕ pouvait sortir par le haut. dvh suit
      la hauteur visible, et le JS ajuste encore la marge de sécurité à l'ouverture. */
@@ -700,7 +701,7 @@
   html.sombre .topbar .toolbar::-webkit-scrollbar-thumb{background:#3b82f6}
   html.sombre .btn,html.sombre .mapbtn{background:#172238;border-color:#3b82f6;color:#dbeafe}
   html.sombre .btn:hover,html.sombre .mapbtn:hover{background:#1e3a8a;border-color:#60a5fa;color:#fff}
-  html.sombre .btn.chiptri.seltri,html.sombre #vueBtn.actif,html.sombre #ventBtn.actif,html.sombre #statsBtn.actif,html.sombre #triBtn.tri-actif{background:#2563eb;border-color:#60a5fa;color:#fff}
+  html.sombre .btn.chiptri.seltri,html.sombre #vueBtn.actif,html.sombre #ventBtn.actif,html.sombre #statsBtn.actif,html.sombre #triBtn.tri-actif,html.sombre #searchBtn.actif,html.sombre #joursBtn.actif{background:#2563eb;border-color:#60a5fa;color:#fff}
   html.sombre .drow,html.sombre .cell,html.sombre .res,html.sombre .cir,
   html.sombre .trackinfo,html.sombre .profilbox,html.sombre .modal,html.sombre .modal-content,
   html.sombre #rbView,html.sombre .stop,html.sombre .effRow,html.sombre .parcRow{
@@ -3069,7 +3070,21 @@ function retirerVille(v){                // croix × : la commune ne filtre plus
   if (rechPanel && rechPanel.style.display === "block") rendreVilles(sansAccent(rechInput.value.trim()).toLowerCase());
   if (viewModeVue) renderVue();
 }
+function majFiltresActifs(){             // boutons de la barre sur fond bleu quand leur filtre agit
+  const sb = document.getElementById("searchBtn"), jb = document.getElementById("joursBtn");
+  if (sb){
+    const on = villesFiltre.length > 0;
+    sb.classList.toggle("actif", on);
+    sb.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  if (jb){
+    const on = joursSelectionnes.size < 7;
+    jb.classList.toggle("actif", on);
+    jb.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
 function majHintVille(){                 // bandeau de rappel des filtres, sous la barre
+  majFiltresActifs();
   const sh = document.getElementById("searchHint");
   if (!sh) return;
   const box = document.getElementById("searchHintVilles");
@@ -3686,9 +3701,9 @@ const helpSections = [
     { i: "📌", t: "Aujourd'hui", d: "Place la prochaine sortie en haut des cartes." }
   ]},
   { t: "Filtrer et chercher", items: [
-    { i: "🗓️", t: "Jours", d: "N'affiche que les jours de la semaine cochés. Le filtre s'applique aussi aux statistiques." },
+    { i: "🗓️", t: "Jours", d: "N'affiche que les jours de la semaine cochés. Le filtre s'applique aussi aux statistiques. Le bouton de la barre passe sur fond bleu tant que certains jours sont décochés, et redevient blanc quand les sept jours sont cochés." },
     { i: "🧭", t: "Vent", d: "Ouvre une fenêtre modale : choisissez sur la rose la direction d'où vient le vent (les circuits retenus ont leur 1re moitié face au vent et la 2e sous le vent). Le bouton central passe sur ON dès qu'une flèche est choisie ; cliquez-le sur ON (ou « OK ») pour valider, sur OFF (ou « Annuler ») pour tout annuler. Les cartes filtrées ne s'affichent qu'après fermeture de la fenêtre ; re-cliquer la flèche déjà choisie remet le centre sur OFF." },
-    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Tapez les premières lettres, la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. Rouvrez la recherche pour ajouter une 2ᵉ, 3ᵉ… commune : seuls les circuits passant par toutes les communes retenues restent affichés, et un message prévient si aucun ne convient. La croix × retire une commune, « Toutes les sorties » les retire toutes." }
+    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Tapez les premières lettres, la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. Rouvrez la recherche pour ajouter une 2ᵉ, 3ᵉ… commune : seuls les circuits passant par toutes les communes retenues restent affichés, et un message prévient si aucun ne convient. La croix × retire une commune, « Toutes les sorties » les retire toutes. Le bouton de la barre passe sur fond bleu tant qu'au moins une commune filtre l'affichage, et redevient blanc quand le filtre est retiré." }
   ]},
   { t: "Trier et imprimer", items: [
     { i: "📅", t: "Tri", d: "Le bouton affiche le tri en cours (📅 date, 📏 km, ⛰️ D+, 🧭 orientation) et une flèche rouge pour le sens. Il passe sur fond bleu dès qu'un tri autre que le tri chronologique par défaut est actif, et redevient blanc quand on revient à l'ordre chronologique. Un clic ouvre la liste verticale ; choisir un tri la referme, et recliquer sur le tri déjà actif inverse l'ordre (croissant / décroissant)." },
@@ -4058,6 +4073,7 @@ joursTout.onclick = () => {
 };
 joursModal.querySelectorAll("input[type='checkbox']").forEach(c => c.addEventListener("change", majJoursTout));
 majJoursTout();
+majFiltresActifs();                       // état initial des boutons de filtre
 
 joursBtn.onclick = () => {
   // la modale reflète toujours le filtre réellement appliqué
@@ -4098,6 +4114,7 @@ joursOk.onclick = () => {
     if (cb.checked) joursSelectionnes.add(Number(cb.dataset.dow));
   });
   fermerJours();
+  majFiltresActifs();
   renderMonth();                              // recharger le calendrier avec le filtre
   if(viewModeVue) renderVue();                // et la vue Carte si elle est affichée
   if(statsOpen) renderStats();                // et les statistiques si elles sont ouvertes
