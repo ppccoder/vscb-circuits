@@ -158,6 +158,7 @@
   #vueActions>.btn .lbl{display:none}
   #vueActions>.btn .tri-ico{font-size:1.2rem;font-weight:700;line-height:1}
   #triBtn .fl{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;margin-left:3px;background:#c0392b;border-radius:99px}
+  #triBtn.tri-actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
   #triBtn .fl svg{display:block;width:8px;height:8px}
   /* Panneau de tri vertical, ouvert par le bouton Tri */
   #triPanel{position:absolute;right:10px;top:calc(100% + 6px);z-index:46;display:none;flex-direction:column;gap:4px;min-width:160px;padding:7px;background:rgba(255,255,255,.97);border:1px solid rgba(30,58,138,.28);border-radius:12px;box-shadow:0 12px 26px -10px rgba(20,30,45,.45)}
@@ -699,7 +700,7 @@
   html.sombre .topbar .toolbar::-webkit-scrollbar-thumb{background:#3b82f6}
   html.sombre .btn,html.sombre .mapbtn{background:#172238;border-color:#3b82f6;color:#dbeafe}
   html.sombre .btn:hover,html.sombre .mapbtn:hover{background:#1e3a8a;border-color:#60a5fa;color:#fff}
-  html.sombre .btn.chiptri.seltri,html.sombre #vueBtn.actif,html.sombre #ventBtn.actif,html.sombre #statsBtn.actif{background:#2563eb;border-color:#60a5fa;color:#fff}
+  html.sombre .btn.chiptri.seltri,html.sombre #vueBtn.actif,html.sombre #ventBtn.actif,html.sombre #statsBtn.actif,html.sombre #triBtn.tri-actif{background:#2563eb;border-color:#60a5fa;color:#fff}
   html.sombre .drow,html.sombre .cell,html.sombre .res,html.sombre .cir,
   html.sombre .trackinfo,html.sombre .profilbox,html.sombre .modal,html.sombre .modal-content,
   html.sombre #rbView,html.sombre .stop,html.sombre .effRow,html.sombre .parcRow{
@@ -3215,6 +3216,9 @@ function majTriListe(){
   });
   const tb = document.getElementById("triBtn");
   if (tb) {
+    const actif = triListe !== "date" || triSens !== 1;   // tri autre que le tri chronologique par défaut
+    tb.classList.toggle("tri-actif", actif);
+    tb.setAttribute("aria-pressed", actif ? "true" : "false");
     const ico = tb.querySelector(".tri-ico");
     if (ico) ico.textContent = TRI_ICO[triListe] || TRI_ICO.date;
     const tfl = tb.querySelector(".fl");
@@ -3687,7 +3691,7 @@ const helpSections = [
     { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Tapez les premières lettres, la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. Rouvrez la recherche pour ajouter une 2ᵉ, 3ᵉ… commune : seuls les circuits passant par toutes les communes retenues restent affichés, et un message prévient si aucun ne convient. La croix × retire une commune, « Toutes les sorties » les retire toutes." }
   ]},
   { t: "Trier et imprimer", items: [
-    { i: "📅", t: "Tri", d: "Le bouton affiche le tri en cours (📅 date, 📏 km, ⛰️ D+, 🧭 orientation) et une flèche rouge pour le sens. Un clic ouvre la liste verticale ; choisir un tri la referme, et recliquer sur le tri déjà actif inverse l'ordre (croissant / décroissant)." },
+    { i: "📅", t: "Tri", d: "Le bouton affiche le tri en cours (📅 date, 📏 km, ⛰️ D+, 🧭 orientation) et une flèche rouge pour le sens. Il passe sur fond bleu dès qu'un tri autre que le tri chronologique par défaut est actif, et redevient blanc quand on revient à l'ordre chronologique. Un clic ouvre la liste verticale ; choisir un tri la referme, et recliquer sur le tri déjà actif inverse l'ordre (croissant / décroissant)." },
     { i: "🖨️", t: "Imprimer / PDF", d: "Produit une ligne compacte par sortie, dans l'ordre de tri choisi. La boîte d'impression permet aussi d'enregistrer en PDF." }
   ]},
   { t: "Ajouter et mettre à jour", items: [
