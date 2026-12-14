@@ -157,6 +157,25 @@
   #vueActions>.btn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;padding:6px 9px;font-size:1.15rem;line-height:1}
   #vueActions>.btn .lbl{display:none}
   #vueActions>.btn .tri-ico{font-size:1.2rem;font-weight:700;line-height:1}
+  /* Téléphone, écran principal (cartes) : deux lignes d'icônes dans un ordre fixe —
+     1re ligne : prochaine sortie, parcours, effectifs, stats, imprimer, sombre, aide ;
+     2e ligne : commune, vent, jours, tri. */
+  @media (max-width:760px){
+    body.vue-active #topbar .toolbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:stretch}
+    body.vue-active #topbar .toolbar>.btn,
+    body.vue-active #topbar #vueActions>.btn{width:100%;min-width:0;padding:7px 0}
+    body.vue-active #todayBtn{order:1}
+    body.vue-active #parcBtn{order:2}
+    body.vue-active #effBtn{order:3}
+    body.vue-active #statsBtn{order:4}
+    body.vue-active #printBtn{order:5}
+    body.vue-active #themeBtn{order:6}
+    body.vue-active #helpBtn{order:7}
+    body.vue-active #searchBtn{order:8}
+    body.vue-active #ventBtn{order:9}
+    body.vue-active #joursBtn{order:10}
+    body.vue-active #triBtn{order:11}
+  }
   #triBtn .fl{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;margin-left:3px;background:#c0392b;border-radius:99px}
   #triBtn.tri-actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
   #triBtn .fl svg{display:block;width:8px;height:8px}
