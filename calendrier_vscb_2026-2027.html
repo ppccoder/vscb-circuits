@@ -1016,7 +1016,7 @@
 
   <div id="rechPanel" role="region" aria-label="Rechercher une commune">
     <h3>🔍 Rechercher une commune</h3>
-    <p class="note">Tapez les premières lettres d'une ville : la première correspondance s'affiche en surbrillance. Appuyez sur <b>Entrée</b> (ou cliquez une ville) pour ne garder que les circuits qui la traversent. Rouvrez la recherche pour ajouter une autre commune : seuls les circuits passant par <b>toutes</b> les communes retenues restent affichés. La croix × retire une commune.</p>
+    <p class="note">Tapez les premières lettres d'une ville : les communes qui commencent par ces lettres remontent aussitôt en tête de liste, la première étant en surbrillance. Appuyez sur <b>Entrée</b> (ou cliquez une ville) pour ne garder que les circuits qui la traversent. Rouvrez la recherche pour ajouter une autre commune : seuls les circuits passant par <b>toutes</b> les communes retenues restent affichés. La croix × retire une commune.</p>
     <div id="rechSel" class="rech-sel" role="group" aria-label="Communes retenues"></div>
     <div id="rechMsg" class="rechmsg" style="display:none" role="alert"></div>
     <div id="rechVilles"></div>
@@ -3029,9 +3029,12 @@ function villesDeData(){                 // relit les circuits (routes importée
 }
 function rendreVilles(q){                // q déjà sans accent et en minuscules
   const norm = v => sansAccent(v).toLowerCase();
-  let premier = null;
-  if (q) premier = villesRech.find(v => norm(v).startsWith(q)) || villesRech.find(v => norm(v).includes(q)) || null;
-  rechVilles.innerHTML = villesRech.map(v => {
+  // Saisie en cours : les communes qui commencent par ces lettres remontent en tête de liste,
+  // puis celles qui les contiennent seulement ; le reste garde l'ordre alphabétique.
+  const rang = v => !q ? 0 : (norm(v).startsWith(q) ? 0 : (norm(v).includes(q) ? 1 : 2));
+  const liste = q ? villesRech.slice().sort((a, b) => rang(a) - rang(b)) : villesRech;
+  const premier = q ? (liste.find(v => rang(v) === 0) || null) : null;
+  rechVilles.innerHTML = liste.map(v => {
     const idx = q ? norm(v).indexOf(q) : -1;
     const sel = villesFiltre.some(x => norm(x) === norm(v));
     let html = esc(v);
@@ -3045,6 +3048,8 @@ function rendreVilles(q){                // q déjà sans accent et en minuscule
       if (br.top < cr.top) rechVilles.scrollTop -= (cr.top - br.top);
       else if (br.bottom > cr.bottom) rechVilles.scrollTop += (br.bottom - cr.bottom);
     }
+  } else if (q) {
+    rechVilles.scrollTop = 0;            // saisie sans correspondance : on montre le début de la liste
   }
 }
 function premiereVille(q){
@@ -3722,7 +3727,7 @@ const helpSections = [
   { t: "Filtrer et chercher", items: [
     { i: "🗓️", t: "Jours", d: "N'affiche que les jours de la semaine cochés. Le filtre s'applique aussi aux statistiques. Le bouton de la barre passe sur fond bleu tant que certains jours sont décochés, et redevient blanc quand les sept jours sont cochés." },
     { i: "🧭", t: "Vent", d: "Ouvre une fenêtre modale : choisissez sur la rose la direction d'où vient le vent (les circuits retenus ont leur 1re moitié face au vent et la 2e sous le vent). Le bouton central passe sur ON dès qu'une flèche est choisie ; cliquez-le sur ON (ou « OK ») pour valider, sur OFF (ou « Annuler ») pour tout annuler. Les cartes filtrées ne s'affichent qu'après fermeture de la fenêtre ; re-cliquer la flèche déjà choisie remet le centre sur OFF." },
-    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Tapez les premières lettres, la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. Rouvrez la recherche pour ajouter une 2ᵉ, 3ᵉ… commune : seuls les circuits passant par toutes les communes retenues restent affichés, et un message prévient si aucun ne convient. La croix × retire une commune, « Toutes les sorties » les retire toutes. Le bouton de la barre passe sur fond bleu tant qu'au moins une commune filtre l'affichage, et redevient blanc quand le filtre est retiré." }
+    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Dès que vous tapez, les communes qui commencent par ces lettres remontent en tête de liste (puis celles qui les contiennent seulement), et la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. Rouvrez la recherche pour ajouter une 2ᵉ, 3ᵉ… commune : seuls les circuits passant par toutes les communes retenues restent affichés, et un message prévient si aucun ne convient. La croix × retire une commune, « Toutes les sorties » les retire toutes. Le bouton de la barre passe sur fond bleu tant qu'au moins une commune filtre l'affichage, et redevient blanc quand le filtre est retiré." }
   ]},
   { t: "Trier et imprimer", items: [
     { i: "📅", t: "Tri", d: "Le bouton affiche le tri en cours (📅 date, 📏 km, ⛰️ D+, 🧭 orientation) et une flèche rouge pour le sens. Il passe sur fond bleu dès qu'un tri autre que le tri chronologique par défaut est actif, et redevient blanc quand on revient à l'ordre chronologique. Un clic ouvre la liste verticale ; choisir un tri la referme, et recliquer sur le tri déjà actif inverse l'ordre (croissant / décroissant)." },
