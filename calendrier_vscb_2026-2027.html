@@ -3016,27 +3016,68 @@ const rechMsg = document.getElementById("rechMsg");
 const rechVilles = document.getElementById("rechVilles");
 let villesRech = [];                     // villes uniques traversées par les circuits
 function sansAccent(s){ return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s; }
+// Graphies abrégées d'une même commune : clé normalisée → nom retenu dans la liste
+const VILLE_ALIAS = {
+  "dampierre": "Dampierre-sur-Boutonne",
+  "dampierre sur b": "Dampierre-sur-Boutonne",
+  "celles sur b": "Celles-sur-Belle",
+  "celles belle": "Celles-sur-Belle",
+  "la foye m": "La Foye-Monjault",
+  "la foyemonjault": "La Foye-Monjault",
+  "gd mauduit": "Le Grand Mauduit",
+  "gr mauduit": "Le Grand Mauduit",
+  "le gd mauduit": "Le Grand Mauduit",
+  "doeuil sur le m": "Doeuil-sur-le-Mignon",
+  "st hilaire la p": "St Hilaire la Palud",
+  "st mande": "St Mandé-sur-Brédoire",
+  "st mande de bredoire": "St Mandé-sur-Brédoire",
+  "st georges de l": "St Georges de Longuepierre",
+  "st romans des champs": "St Roman des Champs",
+  "st romans les melle": "St Roman les Melle",
+  "st remi": "St Rémy",
+  "vernoux sur b": "Vernoux-sur-Boutonne",
+  "nuaille sur b": "Nuaillé-sur-Boutonne",
+  "nuaille": "Nuaillé-sur-Boutonne",
+  "villiers sur chize": "Villiers-sur-Chizé",
+  "cram chaban": "Cram-Chaban"
+};
+function cleVille(s){                    // casse, accents, tirets et « s/ » neutralisés
+  return sansAccent(String(s || "")).toLowerCase().replace(/(^|\s)s\//g, "$1sur ")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+const VILLE_NOM = {};                    // clé canonique → nom affiché
+Object.keys(VILLE_ALIAS).forEach(k => { VILLE_NOM[cleVille(VILLE_ALIAS[k])] = VILLE_ALIAS[k]; });
+function cleCanonique(v){ const k = cleVille(v); return cleVille(VILLE_ALIAS[k] || k); }
+function meilleureForme(formes){         // graphie la plus fréquente, en préférant accents et tirets
+  const arr = [...formes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"));
+  const max = arr[0][1];
+  const jolie = arr.find(([n, c]) => /^[A-ZÀ-Ý]/.test(n) && /[éèêàâçîïôûüÉÈÊÀÂÇÎÏÔÛÜ-]/.test(n) && c * 3 >= max);
+  return (jolie || arr[0])[0];
+}
 function villesDeData(){                 // relit les circuits (routes importées comprises)
-  const vues = new Map();
+  const groupes = new Map();             // clé canonique → (graphie → occurrences)
   DATA.forEach(ev => ev.circuits.forEach(c => {
     (c.route || "").split(/\s[–-]\s/).forEach(v => {
       v = v.trim(); if (!v) return;
-      const k = sansAccent(v).toLowerCase();
-      if (!vues.has(k)) vues.set(k, v);
+      const k = cleCanonique(v);
+      let m = groupes.get(k); if (!m) { m = new Map(); groupes.set(k, m); }
+      m.set(v, (m.get(v) || 0) + 1);
     });
   }));
-  villesRech = [...vues.values()].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
+  villesRech = [...groupes.entries()].map(([k, formes]) => VILLE_NOM[k] || meilleureForme(formes))
+    .sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
 }
 function rendreVilles(q){                // q déjà sans accent et en minuscules
   const norm = v => sansAccent(v).toLowerCase();
+  const qc = cleVille(q);
   // Saisie en cours : les communes qui commencent par ces lettres remontent en tête de liste,
   // puis celles qui les contiennent seulement ; le reste garde l'ordre alphabétique.
-  const rang = v => !q ? 0 : (norm(v).startsWith(q) ? 0 : (norm(v).includes(q) ? 1 : 2));
+  const rang = v => !qc ? 0 : (cleVille(v).startsWith(qc) ? 0 : (cleVille(v).includes(qc) ? 1 : 2));
   const liste = q ? villesRech.slice().sort((a, b) => rang(a) - rang(b)) : villesRech;
   const premier = q ? (liste.find(v => rang(v) === 0) || null) : null;
   rechVilles.innerHTML = liste.map(v => {
     const idx = q ? norm(v).indexOf(q) : -1;
-    const sel = villesFiltre.some(x => norm(x) === norm(v));
+    const sel = villesFiltre.some(x => cleCanonique(x) === cleCanonique(v));
     let html = esc(v);
     if (idx >= 0) html = esc(v.slice(0, idx)) + "<mark>" + esc(v.slice(idx, idx + q.length)) + "</mark>" + esc(v.slice(idx + q.length));
     return `<button type="button" class="ville${v === premier ? " act" : ""}${sel ? " sel" : ""}" data-ville="${escX(v)}">${sel ? '<span class="vsel" aria-hidden="true">✓</span> ' : ""}${html}</button>`;
@@ -3053,16 +3094,16 @@ function rendreVilles(q){                // q déjà sans accent et en minuscule
   }
 }
 function premiereVille(q){
-  const nq = sansAccent(q).toLowerCase();
-  return villesRech.find(v => sansAccent(v).toLowerCase().startsWith(nq))
-      || villesRech.find(v => sansAccent(v).toLowerCase().includes(nq)) || null;
+  const nq = cleVille(q);
+  return villesRech.find(v => cleVille(v).startsWith(nq))
+      || villesRech.find(v => cleVille(v).includes(nq)) || null;
 }
 let villesFiltre = [];                   // communes retenues : seuls les circuits qui les traversent toutes restent affichés
-function memeVille(a, b){ return sansAccent(a).toLowerCase() === sansAccent(b).toLowerCase(); }
+function memeVille(a, b){ return cleCanonique(a) === cleCanonique(b); }
 function circuitTraverseVilles(c, villes){
   if (!villes.length) return true;
-  const noms = (c.route || "").split(/\s[–-]\s/).map(v => sansAccent(v.trim()).toLowerCase());
-  return villes.every(ville => noms.indexOf(sansAccent(ville).toLowerCase()) >= 0);
+  const noms = (c.route || "").split(/\s[–-]\s/).map(v => cleCanonique(v));
+  return villes.every(ville => noms.indexOf(cleCanonique(ville)) >= 0);
 }
 function listeVilles(villes){            // « Chizé, Coulon et Beauvoir »
   if (villes.length < 2) return villes.join("");
@@ -3727,7 +3768,7 @@ const helpSections = [
   { t: "Filtrer et chercher", items: [
     { i: "🗓️", t: "Jours", d: "N'affiche que les jours de la semaine cochés. Le filtre s'applique aussi aux statistiques. Le bouton de la barre passe sur fond bleu tant que certains jours sont décochés, et redevient blanc quand les sept jours sont cochés." },
     { i: "🧭", t: "Vent", d: "Ouvre une fenêtre modale : choisissez sur la rose la direction d'où vient le vent (les circuits retenus ont leur 1re moitié face au vent et la 2e sous le vent). Le bouton central passe sur ON dès qu'une flèche est choisie ; cliquez-le sur ON (ou « OK ») pour valider, sur OFF (ou « Annuler ») pour tout annuler. Les cartes filtrées ne s'affichent qu'après fermeture de la fenêtre ; re-cliquer la flèche déjà choisie remet le centre sur OFF." },
-    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique. Dès que vous tapez, les communes qui commencent par ces lettres remontent en tête de liste (puis celles qui les contiennent seulement), et la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. Rouvrez la recherche pour ajouter une 2ᵉ, 3ᵉ… commune : seuls les circuits passant par toutes les communes retenues restent affichés, et un message prévient si aucun ne convient. La croix × retire une commune, « Toutes les sorties » les retire toutes. Le bouton de la barre passe sur fond bleu tant qu'au moins une commune filtre l'affichage, et redevient blanc quand le filtre est retiré." }
+    { i: "🔍", t: "Commune", d: "Ouvre la page de recherche : la liste des villes s'affiche par ordre alphabétique, en réunissant sous un seul nom les graphies d'une même commune (Dampierre, Dampierre s/B, Dampierre-sur-Boutonne…). Dès que vous tapez, les communes qui commencent par ces lettres remontent en tête de liste (puis celles qui les contiennent seulement), et la première correspondance se met en surbrillance ; Entrée (ou un clic sur la ville) revient aux cartes filtrées sur les sorties qui la traversent, comme un tri. Rouvrez la recherche pour ajouter une 2ᵉ, 3ᵉ… commune : seuls les circuits passant par toutes les communes retenues restent affichés, et un message prévient si aucun ne convient. La croix × retire une commune, « Toutes les sorties » les retire toutes. Le bouton de la barre passe sur fond bleu tant qu'au moins une commune filtre l'affichage, et redevient blanc quand le filtre est retiré." }
   ]},
   { t: "Trier et imprimer", items: [
     { i: "📅", t: "Tri", d: "Le bouton affiche le tri en cours (📅 date, 📏 km, ⛰️ D+, 🧭 orientation) et une flèche rouge pour le sens. Il passe sur fond bleu dès qu'un tri autre que le tri chronologique par défaut est actif, et redevient blanc quand on revient à l'ordre chronologique. Un clic ouvre la liste verticale ; choisir un tri la referme, et recliquer sur le tri déjà actif inverse l'ordre (croissant / décroissant)." },
