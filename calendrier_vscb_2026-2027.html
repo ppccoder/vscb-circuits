@@ -1772,7 +1772,8 @@ const NOMS_COMMUNES = {                    // noms officiels -> noms affichés d
   "Villiers-sur-Chizé": "Villiers s/Chizé",
   "Brieuil-sur-Chizé": "Brieuil s/Chizé",
   "Saint-Mandé-sur-Brédoire": "St Mandé s/Brédoire",
-  "Asnières-en-Poitou": "Asnières en Poitou"
+  "Asnières-en-Poitou": "Asnières en Poitou",
+  "Fosses": "Les Fosses"
 };
 let INDEX_POLY = null;
 function indexPoly(){                      // index spatial (grille de 0,02°) construit au 1er import
@@ -1884,8 +1885,101 @@ function communesDeTrace(pts){             // communes traversées (limites comm
       const d = distH(pts[i], c);
       if (d < bd) { bd = d; bi = i; }
     }
-    return { s: NOMS_COMMUNES[p.n] || p.n, g: pts[bi], j: bi };
+    return { s: NOMS_COMMUNES[p.n] || p.n, g: pts[bi], j: bi, a: p.a, b: p.b };
   });
+}
+
+// ---- Arrêts recalculés sur le tracé publié -----------------------------------------
+// Le planning fixe des communes et lieux-dits ; quand le GPX publié ne passe plus par
+// eux (trace réellement roulée, fichier remplacé), les repères sont recalculés sur le
+// tracé : arrêts du planning restés à proximité (repère posé sur le tracé), puis
+// communes traversées qu'aucun arrêt ne représente (passage de plus de 800 m).
+const LIEUX_VAR = {                        // point de village, quand le centre administratif s'écarte du tracé
+  "Tauché": [46.25565, -0.26643],
+  "Thorigné": [46.29163, -0.25198],
+  "Ste Blandine": [46.24080, -0.27378]
+};
+const ECART_GPX = 1500;                    // m : au-delà, le GPX ne suit plus la liste du planning
+const PASSAGE_MIN = 0.8;                   // km : passage communal retenu comme arrêt
+
+function pointSurTrace(pts, g){            // point du tracé le plus proche : le repère reste sur le tracé
+  let bi = 0, bd = 1e18;
+  for (let i = 0; i < pts.length; i++) {
+    const dy = pts[i][0] - g[0], dx = (pts[i][1] - g[1]) * 0.7;   // longitude ramenée à l'échelle du lat 46°
+    const d = dy*dy + dx*dx;
+    if (d < bd) { bd = d; bi = i; }
+  }
+  return pts[bi];
+}
+
+function stopsSurTrace(c, pts){
+  const refs = communesDeTrace(pts);       // passages communaux { s, g, j, a, b }
+  if (!refs.length) return null;
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + distH(pts[i-1], pts[i]) / 1000);
+  const proches = [];
+  (c.stops || []).forEach((s, j) => {
+    const g = c.geo && c.geo[j];
+    let bi = -1, bd = 0, bp = null;
+    for (const p of [g, LIEUX_VAR[s]]) {   // variante de village : on garde le point le plus proche du tracé
+      if (!p || p[0] == null) continue;
+      for (let i = 0; i < pts.length; i++) {
+        const dy = pts[i][0] - p[0], dx = (pts[i][1] - p[1]) * 0.7;
+        const d = dy*dy + dx*dx;
+        if (bi < 0 || d < bd) { bd = d; bi = i; bp = p; }
+      }
+    }
+    if (bi >= 0 && distH(pts[bi], bp) <= ECART_GPX) proches.push({ s: s, k: bi, km: cum[bi] });
+  });
+  proches.forEach(st => {                  // rattachement au passage communal qui contient le point
+    st.p = refs.find(p => p.a <= st.k && st.k <= p.b)
+        || refs.reduce((a, p) => Math.min(Math.abs(st.k - p.a), Math.abs(st.k - p.b)) <
+                                   Math.min(Math.abs(st.k - a.a), Math.abs(st.k - a.b)) ? p : a);
+  });
+  const depart = cleCanonique((c.stops || [])[0] || "");
+  const deja = new Set(proches.map(st => cleCanonique(st.s)));
+  let out = [];
+  refs.forEach(p => {
+    const dans = proches.filter(st => st.p === p).sort((a, b) => a.k - b.k);
+    if (dans.length) { out.push(...dans); return; }
+    if (cum[p.b] - cum[p.a] < PASSAGE_MIN) return;      // coin de commune traversé trop brièvement
+    if (deja.has(cleCanonique(p.s)) || cleCanonique(p.s) === depart) return;
+    out.push({ s: p.s, k: p.j, km: cum[p.j] });
+  });
+  // départ et arrivée aux extrémités du tracé
+  out = out.filter(st => st.k > 0 && st.k < pts.length - 1 && cleCanonique(st.s) !== depart)
+           .sort((a, b) => a.k - b.k);
+  const fin = [{ s: c.stops[0], k: 0, km: 0 }].concat(out)
+    .concat([{ s: c.stops[c.stops.length - 1], k: pts.length - 1, km: cum[cum.length - 1] }]);
+  const res = [];
+  fin.forEach(st => {                      // même commune deux fois de suite à moins de 1 km : une seule fois
+    const d = res[res.length - 1];
+    if (d && cleCanonique(d.s) === cleCanonique(st.s) && st.km - d.km < 1) return;
+    res.push(st);
+  });
+  return res;
+}
+
+function recalerArrets(){                  // recale les circuits dont le GPX s'écarte du planning
+  let modifie = false;
+  DATA.forEach(ev => (ev.circuits || []).forEach(c => {
+    const key = tk(ev.date, c), t = TRACKS[key];
+    if (!t || !t.pts || t.pts.length < 2 || !c.stops || !c.geo || IMPORTS[key]) return;
+    let ecart = 0;
+    c.geo.forEach(g => {
+      if (!g || g[0] == null) return;
+      const d = distH(pointSurTrace(t.pts, g), g);
+      if (d > ecart) ecart = d;
+    });
+    if (ecart <= ECART_GPX) return;        // planning et GPX concordent : rien à changer
+    const stops = stopsSurTrace(c, t.pts);
+    if (!stops || stops.length < 3) return;
+    c.stops = stops.map(st => st.s);
+    c.geo = stops.map(st => [t.pts[st.k][0], t.pts[st.k][1]]);
+    c.route = c.stops.join(" – ");
+    modifie = true;
+  }));
+  return modifie;
 }
 
 function importerGpx(iso, i){
@@ -2474,7 +2568,7 @@ function toggleMap(btn, iso, i){
     .addTo(map).bindPopup("<b>Départ / Arrivée</b><br>Beauvoir-sur-Niort");
   const stopMk = [];   // points oranges : surbrillance automatique quand le point bleu passe dessus
   (c.stops || []).forEach((label, j) => {
-    const pt = c.geo[j];
+    const pt = c.geo[j] && pointSurTrace(t.pts, c.geo[j]);   // repère toujours posé sur le tracé
     if (!pt) return;
     const depart = label.includes("Beauvoir");   // commune de départ : point vert
     const style = depart
@@ -2788,7 +2882,7 @@ function buildRoadbook(iso, i, sansHisto){
   const barKm = kmLarg > 14 ? 10 : 5;
   const barPx = barKm / kmLarg * (Wc - 46);
   const puces = c.stops.map((s2, j) => {
-    const g = c.geo[j]; if (!g) return "";
+    const g = c.geo[j] && pointSurTrace(full, c.geo[j]); if (!g) return "";
     const x = px(g), y = py(g);
     const vert = s2.includes("Beauvoir");
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${vert ? "#ea580c" : "#f0a500"}" stroke="#fff" stroke-width="2"/>`
@@ -3049,7 +3143,14 @@ const VILLE_ALIAS = {
   "nuaille sur b": "Nuaillé-sur-Boutonne",
   "nuaille": "Nuaillé-sur-Boutonne",
   "villiers sur chize": "Villiers-sur-Chizé",
-  "cram chaban": "Cram-Chaban"
+  "cram chaban": "Cram-Chaban",
+  "fosses": "Les Fosses",
+  "verrines": "Verrines s/Celles",
+  "verrines sur celles": "Verrines s/Celles",
+  "verrines sous celles": "Verrines s/Celles",
+  "secondigne sur belle": "Secondigné",
+  "sainte blandine": "Ste Blandine",
+  "saint romans des champs": "St Roman des Champs"
 };
 function cleVille(s){                    // casse, accents, tirets et « s/ » neutralisés
   return sansAccent(String(s || "")).toLowerCase().replace(/(^|\s)s\//g, "$1sur ")
@@ -3997,6 +4098,7 @@ async function chargerGpx(){
     if (parcoursPret) { try { await parcoursPret; } catch (e) {} }   // parcours publiés sur GitHub, fusionnés avant restauration
     try { await chargeSortiesDistantes(); } catch (e) {}             // sorties ajoutées publiées
     restaurerImports();
+    recalerArrets();                     // arrêts recalculés sur le GPX quand le tracé a changé
     // pointer sur le mois courant au démarrage
     const t = new Date();
     if (t >= new Date(2026,9,4)) { cur = new Date(t.getFullYear(), t.getMonth(), 1); }
@@ -4928,12 +5030,14 @@ const STOP_COMMUNE = {
   "St Pompain":["Saint-Pompain","79"],
   "St Roman des Champs":["Saint-Romans-des-Champs","79"],
   "St Romans des Champs":["Saint-Romans-des-Champs","79"],
+  "Saint-Romans-des-Champs":["Saint-Romans-des-Champs","79"],
   "St Roman les Melle":["Saint-Romans-lès-Melle","79"],
   "St Romans les Melle":["Saint-Romans-lès-Melle","79"],
   "St Rémi":["Saint-Rémy","79"],
   "St Rémy":["Saint-Rémy","79"],
   "St Symphorien":["Saint-Symphorien","79"],
   "Ste Blandine":["Sainte-Blandine","79"],
+  "Sainte-Blandine":["Sainte-Blandine","79"],
   "Ste Néomaye":["Sainte-Néomaye","79"],
   "Ste Ouenne":["Sainte-Ouenne","79"],
   "Sansais":["Sansais","79"],
@@ -4953,8 +5057,9 @@ const STOP_COMMUNE = {
   "Vaumoreau":["Vaumoreau","79"],
   "Vernoux s/B":["Vernoux-sur-Boutonne","79"],
   "Vernoux s/Boutonne":["Vernoux-sur-Boutonne","79"],
-  "Verrines":["Verrines-sur-Celle","79"],
-  "Verrines s/Celles":["Verrines-sur-Celle","79"],
+  "Verrines":["Verrines-sous-Celles","79"],
+  "Verrines s/Celles":["Verrines-sous-Celles","79"],
+  "Verrines-sous-Celles":["Verrines-sous-Celles","79"],
   "Villefollet":["Villefollet","79"],
   "Villiers en Bois":["Villiers-en-Bois","79"],
   "Villiers en Plaine":["Villiers-en-Plaine","79"],
