@@ -1063,6 +1063,7 @@
         <select id="prMontage">
           <option value="chambre">Chambre à air</option>
           <option value="tubeless">Tubeless</option>
+          <option value="boyau">Boyau</option>
         </select>
       </div>
       <div class="prRes" aria-live="polite">
@@ -3808,6 +3809,7 @@ function calculerPression(){
   av *= k; ar *= k;
   const reglages = [];
   if (prEls.montage.value === "tubeless") { av -= 0.2; ar -= 0.2; reglages.push("tubeless −0,2 bar"); }
+  else if (prEls.montage.value === "boyau") { av += 0.3; ar += 0.3; reglages.push("boyau +0,3 bar"); }
   const terrain = prEls.terrain.value;
   if (terrain === "mixte") { av -= 0.1; ar -= 0.1; reglages.push("terrain mixte −0,1 bar"); }
   else if (terrain === "rugueux") { av -= 0.2; ar -= 0.2; reglages.push("terrain rugueux −0,2 bar"); }
@@ -3836,7 +3838,7 @@ function chargerPression(){
   if (d.poids) prEls.poids.value = d.poids;
   prEls.terrain.value = ["lisse","mixte","rugueux"].includes(d.terrain) ? d.terrain : PRESSION.terrain[prEls.type.value];
   prEls.meteo.value = ["sec","humide"].includes(d.meteo) ? d.meteo : "sec";
-  prEls.montage.value = ["chambre","tubeless"].includes(d.montage) ? d.montage : "chambre";
+  prEls.montage.value = ["chambre","tubeless","boyau"].includes(d.montage) ? d.montage : "chambre";
   majSectionsPression(d.section, false);
   calculerPression();
 }
