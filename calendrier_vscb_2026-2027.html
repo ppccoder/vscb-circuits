@@ -285,17 +285,34 @@
   .brRes .prCard{padding:9px 4px}
   .brRes .prBar{font-size:1.25rem}
   .brSub{font-size:.74rem;color:var(--muted)}
-  .brTableWrap{max-height:180px;overflow-y:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
-  .brTable{width:100%;border-collapse:collapse;font-size:.8rem}
-  .brTable th{position:sticky;top:0;background:#f1f5f9;color:var(--muted);font-weight:600;text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}
-  .brTable th:first-child,.brTable td:first-child{text-align:left}
-  .brTable td{padding:4px 8px;text-align:right;border-bottom:1px solid rgba(148,163,184,.18);font-variant-numeric:tabular-nums}
-  .brTable tr.sel td{background:rgba(234,88,12,.12);color:var(--accent-ink);font-weight:700}
-  .brTable tr:last-child td{border-bottom:none}
-  html.sombre .brTable th{background:#141d2f;color:#a9b6c8}
-  html.sombre .brTable td{border-bottom-color:#26334c;color:#e2e8f0}
-  html.sombre .brTableWrap{border-color:#334155}
-  html.sombre .brTable tr.sel td{background:rgba(234,88,12,.22);color:#fdba74}
+  /* Tableau croisé braquet : plateaux en colonnes, pignons en lignes */
+  .brGridCtl{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;margin-top:12px;font-size:.8rem}
+  .brGridCtl select{width:100%;min-width:0;padding:5px 7px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:.8rem}
+  .brBascule{display:flex;margin-top:10px;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden}
+  .brBascule button{flex:1 1 0;min-width:0;padding:6px 5px;border:none;border-right:1px solid #cbd5e1;background:#fff;color:var(--ink);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;transition:.15s}
+  .brBascule button:last-child{border-right:none}
+  .brBascule button:hover{background:var(--accent-soft)}
+  .brBascule button.actif{background:#1e3a8a;color:#fff}
+  html.sombre .brBascule{border-color:#334155}
+  html.sombre .brBascule button{background:#0f172a;color:#e2e8f0;border-right-color:#334155}
+  html.sombre .brBascule button:hover{background:rgba(234,88,12,.24)}
+  html.sombre .brBascule button.actif{background:#2563eb;color:#fff}
+  .brGridWrap{max-height:260px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+  .brGrid{border-collapse:separate;border-spacing:0;font-size:.74rem;min-width:100%}
+  .brGrid th,.brGrid td{padding:4px 6px;text-align:center;white-space:nowrap;border-bottom:1px solid rgba(148,163,184,.18);border-right:1px solid rgba(148,163,184,.18);font-variant-numeric:tabular-nums}
+  .brGrid thead th{position:sticky;top:0;z-index:2;background:#f1f5f9;color:var(--muted);font-weight:600}
+  .brGrid thead th:first-child{left:0;z-index:3}
+  .brGrid tbody th{position:sticky;left:0;z-index:1;background:#f1f5f9;color:var(--muted);font-weight:600;text-align:left}
+  .brGrid td.selCol{background:rgba(234,88,12,.07)}
+  .brGrid thead th.selCol{color:var(--accent-ink);background:rgba(234,88,12,.14)}
+  .brGrid tr.sel td,.brGrid tr.sel th{background:rgba(234,88,12,.18);color:var(--accent-ink);font-weight:700}
+  .brGrid tr:last-child th,.brGrid tr:last-child td{border-bottom:none}
+  html.sombre .brGridWrap{border-color:#334155}
+  html.sombre .brGrid thead th,html.sombre .brGrid tbody th{background:#141d2f;color:#a9b6c8}
+  html.sombre .brGrid th,html.sombre .brGrid td{border-color:#26334c;color:#e2e8f0}
+  html.sombre .brGrid td.selCol{background:rgba(234,88,12,.12)}
+  html.sombre .brGrid thead th.selCol{background:rgba(234,88,12,.24);color:#fdba74}
+  html.sombre .brGrid tr.sel td,html.sombre .brGrid tr.sel th{background:rgba(234,88,12,.28);color:#fdba74}
   /* Mes parcours roulés — sauvegarde JSON des imports */
   #parcPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,460px);max-height:min(88vh,760px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
   #parcPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
@@ -1130,10 +1147,28 @@
         <div class="prCard"><div class="prPos">Développement</div><div class="prBar" id="brDev">–</div><div class="brSub">m / tour</div></div>
         <div class="prCard"><div class="prPos">Vitesse</div><div class="prBar" id="brVit">–</div><div class="brSub">km/h</div></div>
       </div>
-      <div class="brTableWrap" aria-label="Tous les pignons pour ce plateau">
-        <table class="brTable">
-          <thead><tr><th>Pignon</th><th>Braquet</th><th>Dév. (m)</th><th>Vitesse (km/h)</th></tr></thead>
-          <tbody id="brTbody"></tbody>
+      <div class="brGridCtl">
+        <label for="brCols">Plateaux (colonnes)</label>
+        <select id="brCols">
+          <option value="tous" selected>Tous</option>
+          <option value="choisi">Plateau choisi</option>
+          <option value="50,34">50 / 34</option>
+          <option value="52,36">52 / 36</option>
+          <option value="53,39">53 / 39</option>
+          <option value="48,32">48 / 32</option>
+          <option value="46,36">46 / 36</option>
+          <option value="50,39,30">50 / 39 / 30</option>
+        </select>
+      </div>
+      <div class="brBascule" role="group" aria-label="Valeur affichée dans le tableau">
+        <button type="button" class="actif" data-mode="braquet" aria-pressed="true">Braquet</button>
+        <button type="button" data-mode="dev" aria-pressed="false">Dév. (m)</button>
+        <button type="button" data-mode="vitesse" aria-pressed="false">Vitesse (km/h)</button>
+      </div>
+      <div class="brGridWrap" aria-label="Tableau croisé plateaux en colonnes, pignons en lignes">
+        <table class="brGrid">
+          <thead id="brGridHead"></thead>
+          <tbody id="brGridBody"></tbody>
         </table>
       </div>
       <div class="prBtns">
@@ -3997,21 +4032,52 @@ const BR = {
   cle: "vscb_braquet",
   plateaux: [28,30,32,34,36,38,39,40,42,44,46,48,50,52,53,54],
   pignons: [10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,30,32,34,36],
-  defaut: { roue: 2111, cadence: 80, plateau: 50, pignon: 19 }
+  defaut: { roue: 2111, cadence: 80, plateau: 50, pignon: 19, cols: "tous", mode: "braquet" }
 };
 const brEls = {
   roue: document.getElementById("brRoue"), cadence: document.getElementById("brCadence"),
-  plateau: document.getElementById("brPlateau"), pignon: document.getElementById("brPignon")
+  plateau: document.getElementById("brPlateau"), pignon: document.getElementById("brPignon"),
+  cols: document.getElementById("brCols")
 };
+const brModeBtns = [...document.querySelectorAll(".brBascule button")];
+let brMode = BR.defaut.mode;
+function majBoutonsBraquet(){
+  brModeBtns.forEach(b => {
+    const on = b.dataset.mode === brMode;
+    b.classList.toggle("actif", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
 brEls.plateau.innerHTML = BR.plateaux.map(n => `<option value="${n}">${n}</option>`).join("");
 brEls.pignon.innerHTML = BR.pignons.map(n => `<option value="${n}">${n}</option>`).join("");
 function enregistrerBraquet(){
   try {
     localStorage.setItem(BR.cle, JSON.stringify({
       roue: brEls.roue.value, cadence: brEls.cadence.value,
-      plateau: brEls.plateau.value, pignon: brEls.pignon.value
+      plateau: brEls.plateau.value, pignon: brEls.pignon.value,
+      cols: brEls.cols.value, mode: brMode
     }));
   } catch (e) {}
+}
+function colonnesBraquet(plateau){
+  const v = brEls.cols.value;
+  if (v === "tous") return BR.plateaux.slice().sort((a, b) => b - a);
+  if (v === "choisi") return [plateau];
+  const cols = v.split(",").map(Number).filter(n => BR.plateaux.includes(n));
+  return (cols.length ? cols : [plateau]).sort((a, b) => b - a);
+}
+function grilleBraquet(cir, cadence, plateau, pignon){
+  const cols = colonnesBraquet(plateau), mode = brMode, fr = (v, d) => v.toFixed(d).replace(".", ",");
+  document.getElementById("brGridHead").innerHTML = "<tr><th>Pignon</th>" +
+    cols.map(n => `<th${n === plateau ? ' class="selCol"' : ""}>${n}</th>`).join("") + "</tr>";
+  document.getElementById("brGridBody").innerHTML = BR.pignons.map(pg => {
+    const cells = cols.map(pl => {
+      const r = pl / pg, d = r * cir / 1000, v = d * cadence * 60 / 1000;
+      const txt = mode === "braquet" ? fr(r, 2) : mode === "dev" ? fr(d, 2) : fr(v, 1);
+      return `<td${pl === plateau ? ' class="selCol"' : ""}>${txt}</td>`;
+    }).join("");
+    return `<tr${pg === pignon ? ' class="sel"' : ""}><th scope="row">${pg}</th>${cells}</tr>`;
+  }).join("");
 }
 function calculerBraquet(){
   const cir = parseFloat(brEls.roue.value) || 2111;                     // circonférence de roue en mm
@@ -4026,10 +4092,7 @@ function calculerBraquet(){
   document.getElementById("brRatioSub").textContent = `${plateau} / ${pignon}`;
   document.getElementById("brDev").textContent = fr(dev, 2);
   document.getElementById("brVit").textContent = fr(vit, 1);
-  document.getElementById("brTbody").innerHTML = BR.pignons.map(n => {
-    const r = plateau / n, d = r * cir / 1000, v = d * cadence * 60 / 1000;
-    return `<tr${n === pignon ? ' class="sel"' : ""}><td>${n}</td><td>${fr(r, 2)}</td><td>${fr(d, 2)}</td><td>${fr(v, 1)}</td></tr>`;
-  }).join("");
+  grilleBraquet(cir, cadence, plateau, pignon);
   enregistrerBraquet();
 }
 function chargerBraquet(){
@@ -4042,9 +4105,18 @@ function chargerBraquet(){
   const pl = parseInt(d.plateau, 10), pg = parseInt(d.pignon, 10);
   brEls.plateau.value = BR.plateaux.includes(pl) ? String(pl) : String(BR.defaut.plateau);
   brEls.pignon.value = BR.pignons.includes(pg) ? String(pg) : String(BR.defaut.pignon);
+  const cols = String(d.cols);
+  brEls.cols.value = [...brEls.cols.options].some(o => o.value === cols) ? cols : BR.defaut.cols;
+  brMode = ["braquet","vitesse","dev"].includes(d.mode) ? d.mode : BR.defaut.mode;
+  majBoutonsBraquet();
   calculerBraquet();
 }
-["roue","cadence","plateau","pignon"].forEach(k => {
+brModeBtns.forEach(b => b.onclick = () => {
+  brMode = b.dataset.mode;
+  majBoutonsBraquet();
+  calculerBraquet();
+});
+["roue","cadence","plateau","pignon","cols"].forEach(k => {
   brEls[k].addEventListener("input", calculerBraquet);
   brEls[k].addEventListener("change", calculerBraquet);
 });
@@ -4062,6 +4134,9 @@ document.getElementById("brReset").onclick = () => {
   brEls.cadence.value = String(BR.defaut.cadence);
   brEls.plateau.value = String(BR.defaut.plateau);
   brEls.pignon.value = String(BR.defaut.pignon);
+  brEls.cols.value = BR.defaut.cols;
+  brMode = BR.defaut.mode;
+  majBoutonsBraquet();
   calculerBraquet();
 };
 chargerBraquet();
