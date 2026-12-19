@@ -1731,7 +1731,7 @@ const ANCIENS_ROULES = ["2026-11-21#R", "2026-11-28#R"];   // roulés remplacés
   if (change) { try { localStorage.setItem("vscb_gpx_roule", JSON.stringify(IMPORTS)); } catch (e) {} }
 })();
 const EFFETIFS = (function(){ try { return JSON.parse(localStorage.getItem("vscb_effectifs") || "{}") || {}; } catch (e) { return {}; } })();   // { "iso#label": nb cyclistes }
-const RENOMMAGES_EFF = { "2026-11-21#R": "2026-11-21#C_261121", "2026-11-28#R": "2026-11-28#C_261128" };   // anciennes clés « R » devenues sorties ajoutées
+const RENOMMAGES_EFF = { "2026-11-21#R": "2026-11-21#C_261121", "2026-11-28#R": "2026-11-28#C_261128", "2026-12-19#C261219": "2026-12-19#C_261219" };   // anciennes clés « R » devenues sorties ajoutées, ou libellé corrigé
 function migreEffectifs(){                // reporte un effectif mémorisé sous l'ancien libellé vers le nouveau
   let change = false;
   for (const old in RENOMMAGES_EFF) {
@@ -2202,6 +2202,18 @@ function memoireSorties(){
   try { localStorage.setItem("vscb_sorties", JSON.stringify(AJOUTS)); } catch (e) {}
   try { localStorage.setItem("vscb_sorties_suppr", JSON.stringify(AJOUTS_SUPPR)); } catch (e) {}
 }
+const RENOMMAGES_AJOUTS = { "2026-12-19#C261219": "2026-12-19#C_261219" };   // ancien libellé corrigé : une seule sortie au rechargement
+(function(){
+  let change = false;
+  for (const old in RENOMMAGES_AJOUTS) {
+    if (!AJOUTS[old]) continue;
+    const neu = RENOMMAGES_AJOUTS[old];
+    if (!AJOUTS[neu]) AJOUTS[neu] = Object.assign({}, AJOUTS[old], { label: String(neu).split("#")[1] });
+    delete AJOUTS[old];
+    change = true;
+  }
+  if (change) memoireSorties();
+})();
 function echantillon(pts, n){            // quelques points du tracé, pour les repères de la fiche
   if (!pts || !pts.length) return [];
   if (pts.length <= n) return pts.slice();
