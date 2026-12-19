@@ -355,9 +355,38 @@
   .gpsBtns{display:flex;gap:8px;margin-top:10px}
   .gpsBtns .btn{flex:1 1 0}
   .gpsBtns .btn[disabled]{opacity:.5;cursor:not-allowed}
-  .gpsLien{display:inline-block;margin-top:8px;font-size:.8rem;color:var(--accent-ink);font-weight:600}
+  .gpsLien{display:flex;width:100%;justify-content:center;margin-top:8px;padding:6px 9px;font-size:.8rem;text-align:center;border-color:var(--accent);color:var(--accent-ink)}
   .gpsLien[hidden]{display:none}
+  .gpsCarte{height:200px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#e8eef3;position:relative;z-index:0;overflow:hidden}
+  .gpsCarte.leaflet-container{font:inherit}
+  .gpsPointBar{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.78rem;color:var(--muted)}
+  .gpsPointInfo{flex:1 1 auto;min-width:0}
+  .gpsPointInfo.choisi{color:var(--accent-ink);font-weight:600}
+  .gpsPointBar .btn{flex:0 0 auto;padding:3px 8px;font-size:.74rem}
+  .gpsPointBar .btn[hidden]{display:none}
+  /* Plein écran de vérification / ajustement du point sur OpenStreetMap */
+  #gpsAjustFond{z-index:1290}
+  #gpsAjustPanel{display:none;flex-direction:column;position:fixed;z-index:1300;top:50%;left:50%;transform:translate(-50%,-50%);width:min(96vw,760px);height:min(90vh,680px);max-height:calc(100vh - 16px);overflow:hidden;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.32);padding:12px 14px}
+  @supports (height:100dvh){#gpsAjustPanel{height:min(90dvh,680px);max-height:calc(100dvh - 16px)}}
+  #gpsAjustPanel h3{margin:0 30px 4px 0;font-size:1.02rem}
+  #gpsAjustPanel .note{font-size:.76rem;color:var(--muted);margin:0 0 8px}
+  #gpsAjustPanel .vfermer{position:absolute;top:8px;right:10px;border:none;background:rgba(255,255,255,.6);border-radius:99px;width:28px;height:28px;font-size:14px;cursor:pointer;color:#33404a}
+  .gpsAjustCarte{flex:1 1 auto;min-height:130px;border:1px solid var(--line);border-radius:10px;background:#e8eef3;position:relative;z-index:0;overflow:hidden}
+  .gpsAjustCarte.leaflet-container{font:inherit}
+  .gpsAjustInfos{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:.8rem;color:var(--muted);min-height:1.35em}
+  .gpsAjustMsg{margin-top:2px;font-size:.76rem;color:var(--muted);min-height:1.1em}
+  .gpsAjustBtns{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap}
+  .gpsAjustBtns .btn{flex:1 1 130px}
+  .gpsAjustBtns .btn[hidden]{display:none}
+  .gpsAjustBtns .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .gpsAjustPied{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;flex-wrap:wrap}
+  .gpsAjustPied a{font-size:.76rem;color:var(--accent-ink);font-weight:600}
+  .gpsAjustPied .btn{padding:4px 10px;font-size:.8rem}
   html.sombre .gpsGrid>div{background:rgba(20,29,47,.88);border-color:#334155}
+  html.sombre .gpsCarte,html.sombre .gpsAjustCarte{background:#1e293b;border-color:#334155}
+  html.sombre .gpsPointInfo.choisi{color:#fdba74}
+  html.sombre #gpsAjustPanel{background:rgba(15,23,42,.97);border-color:rgba(148,163,184,.22);color:var(--ink)}
+  html.sombre #gpsAjustPanel .vfermer{background:rgba(148,163,184,.16);color:#cbd5e1}
   /* Mes parcours roulés — sauvegarde JSON des imports */
   #parcPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,460px);max-height:min(88vh,760px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
   #parcPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
@@ -584,7 +613,7 @@
   @media print{
     body{background:#fff;font-size:11pt}
     header, #topbar, #vueActions, #calView, #results, #circView, #circHead, #stats, #statsView, .overlay, .panelfond,
-    #ventPanel, #parcPanel, #effPanel, #helpPanel, #rechPanel, #outilsPanel{display:none !important}
+    #ventPanel, #parcPanel, #effPanel, #helpPanel, #rechPanel, #outilsPanel, #gpsAjustPanel{display:none !important}
     body.vue-active #vueView{display:block !important;max-width:none;margin:0;padding:0}
     body.vue-active #vueView .vue-print{display:block;margin:0 0 8px;font-size:13pt;font-weight:700;
       color:#1c2430;border-bottom:2px solid #ea580c;padding-bottom:4px}
@@ -1257,7 +1286,7 @@
     </div>
     <div id="outilGpsVue" style="display:none">
       <h3>📍 Ma position GPS</h3>
-      <p class="note">Activez le GPS du téléphone, puis « Activer le GPS » et autorisez la localisation. La position n'est ni enregistrée ni envoyée : elle sert seulement à l'afficher et à la partager.</p>
+      <p class="note">Activez le GPS du téléphone, puis « Activer le GPS » et autorisez la localisation. La position n'est ni enregistrée ni envoyée : elle sert seulement à l'afficher et à la partager. Pour une meilleure précision : localisation « précise » activée et dégagement vers le ciel ; les derniers relevés sont moyennés pour atténuer les sauts. Vous pouvez aussi cliquer ou toucher la carte pour placer un point et récupérer ses coordonnées GPS.</p>
       <button class="btn" id="gpsStart" type="button">📍 Activer le GPS</button>
       <div id="gpsEtat" class="gpsEtat" role="status" aria-live="polite">GPS inactif.</div>
       <div class="gpsGrid">
@@ -1267,15 +1296,41 @@
         <div><span class="gpsLab">Altitude</span><span class="gpsVal" id="gpsAlt">–</span></div>
         <div><span class="gpsLab">Relevé à</span><span class="gpsVal" id="gpsHeure">–</span></div>
       </div>
+      <div id="gpsCarte" class="gpsCarte" aria-label="Carte OpenStreetMap : cliquez ou touchez pour placer un point"></div>
+      <div class="gpsPointBar">
+        <span id="gpsPointInfo" class="gpsPointInfo" aria-live="polite">👆 Cliquez ou touchez la carte pour placer un point et récupérer ses coordonnées GPS.</span>
+        <button class="btn" id="gpsPointEffacer" type="button" hidden title="Retire le point placé sur la carte">✖ Effacer</button>
+      </div>
       <div class="gpsBtns">
         <button class="btn" id="gpsShare" type="button" disabled title="Partager la position (partage du système)">📤 Partager</button>
         <button class="btn" id="gpsCopy" type="button" disabled title="Copier le lien et les coordonnées">📋 Copier le lien</button>
       </div>
-      <a id="gpsLien" class="gpsLien" href="#" target="_blank" rel="noopener" hidden>Ouvrir dans OpenStreetMap ↗</a>
+      <button class="btn gpsLien" id="gpsLien" type="button" hidden title="Ouvrir la carte OpenStreetMap pour vérifier la position et placer le point à partager">🗺️ Ouvrir dans OpenStreetMap</button>
       <div class="prBtns">
         <span style="flex:1"></span>
         <button class="btn" id="gpsRetour" type="button">↩ Retour</button>
       </div>
+    </div>
+  </div>
+
+  <div id="gpsAjustFond" class="panelfond" aria-hidden="true"></div>
+  <div id="gpsAjustPanel" role="dialog" aria-modal="true" aria-label="Vérifier et ajuster la position sur OpenStreetMap">
+    <button class="vfermer" id="gpsAjustClose" type="button" title="Fermer">✕</button>
+    <h3>🗺️ Vérifier / ajuster sur OpenStreetMap</h3>
+    <p class="note">Marqueur <b style="color:#2563eb">bleu</b> : position GPS lissée. S'il ne tombe pas au bon endroit, cliquez ou touchez la carte pour placer le marqueur <b style="color:#ea580c">orange</b> plus près de l'endroit réel : c'est ce point qui sera partagé.</p>
+    <div id="gpsAjustCarte" class="gpsAjustCarte" aria-label="Carte OpenStreetMap interactive : cliquez ou touchez pour placer le point à partager"></div>
+    <div class="gpsAjustInfos">
+      <span id="gpsAjustInfo" class="gpsPointInfo" aria-live="polite"></span>
+    </div>
+    <div id="gpsAjustMsg" class="gpsAjustMsg" role="status" aria-live="polite"></div>
+    <div class="gpsAjustBtns">
+      <button class="btn" id="gpsAjustEffacer" type="button" hidden title="Retire le point placé : la position GPS lissée sera partagée">✖ Effacer le point</button>
+      <button class="btn" id="gpsAjustShare" type="button">📤 Partager</button>
+      <button class="btn" id="gpsAjustCopy" type="button">📋 Copier le lien</button>
+    </div>
+    <div class="gpsAjustPied">
+      <a id="gpsAjustExterne" href="https://www.openstreetmap.org/" target="_blank" rel="noopener">Ouvrir sur openstreetmap.org ↗</a>
+      <button class="btn" id="gpsAjustValider" type="button">✅ Valider</button>
     </div>
   </div>
 
@@ -1875,6 +1930,8 @@ function restaurerVue(s){
   document.body.classList.remove("vent-active");
   const op0 = document.getElementById("outilsPanel"); if (op0) op0.style.display = "none";
   const of0 = document.getElementById("outilsFond"); if (of0) of0.classList.remove("open");
+  const gp0 = document.getElementById("gpsAjustPanel"); if (gp0) gp0.style.display = "none";
+  const gf0 = document.getElementById("gpsAjustFond"); if (gf0) gf0.classList.remove("open");
   document.body.classList.remove("outils-active");
   arreterGps();
   ariaOuvre(document.getElementById("outilsBtn"), false);
@@ -3961,7 +4018,7 @@ const outilFcVue = document.getElementById("outilFcVue");
 const outilGpsVue = document.getElementById("outilGpsVue");
 let outilsScrollY = 0;
 function montrerOutil(vue){               // vue = sous-panneau d'outil, ou null pour la liste
-  if (vue !== outilGpsVue) arreterGps();  // quitter l'outil GPS coupe la localisation
+  if (vue !== outilGpsVue){ arreterGps(); if (typeof fermerAjustGps === "function") fermerAjustGps(false); }
   [outilPressionVue, outilBraquetVue, outilFcVue, outilGpsVue].forEach(v => { if (v) v.style.display = v === vue ? "" : "none"; });
   outilsAccueil.style.display = vue ? "none" : "";
   outilsPanel.scrollTop = 0;
@@ -4100,6 +4157,7 @@ function ouvrirOutils(){
   if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
 }
 function fermerOutils(){
+  fermerAjustGps(false);
   arreterGps();
   outilsPanel.style.display = "none";
   outilsFond.classList.remove("open");
@@ -4313,14 +4371,31 @@ document.getElementById("fcReset").onclick = () => {
 chargerFc();
 
 // Outil position GPS : lecture, affichage et partage de la position (rien n'est enregistré)
-let gpsWatch = null, gpsPos = null;
+let gpsWatch = null, gpsPos = null, gpsPts = [];
+let gpsChoisi = null, gpsCarte = null, gpsCarteGps = null, gpsCarteChoisi = null;
+let gpsCarteCentree = false;
+let gpsAjustMap = null, gpsAjustGpsMk = null, gpsAjustChoisiMk = null;
 const gpsEls = {
   start: document.getElementById("gpsStart"), etat: document.getElementById("gpsEtat"),
   lat: document.getElementById("gpsLat"), lng: document.getElementById("gpsLng"),
   acc: document.getElementById("gpsAcc"), alt: document.getElementById("gpsAlt"),
   heure: document.getElementById("gpsHeure"), share: document.getElementById("gpsShare"),
-  copy: document.getElementById("gpsCopy"), lien: document.getElementById("gpsLien")
+  copy: document.getElementById("gpsCopy"), lien: document.getElementById("gpsLien"),
+  carte: document.getElementById("gpsCarte"), pointInfo: document.getElementById("gpsPointInfo"),
+  pointEffacer: document.getElementById("gpsPointEffacer")
 };
+const gpsAjustEls = {
+  fond: document.getElementById("gpsAjustFond"), panel: document.getElementById("gpsAjustPanel"),
+  close: document.getElementById("gpsAjustClose"), carte: document.getElementById("gpsAjustCarte"),
+  info: document.getElementById("gpsAjustInfo"), msg: document.getElementById("gpsAjustMsg"),
+  effacer: document.getElementById("gpsAjustEffacer"), share: document.getElementById("gpsAjustShare"),
+  copy: document.getElementById("gpsAjustCopy"), valider: document.getElementById("gpsAjustValider"),
+  externe: document.getElementById("gpsAjustExterne")
+};
+function etatGps(txt){
+  gpsEls.etat.textContent = txt;
+  if (gpsAjustEls.msg) gpsAjustEls.msg.textContent = txt;
+}
 function coordGps(v, pos, neg){
   return Math.abs(v).toFixed(5).replace(".", ",") + " ° " + (v >= 0 ? pos : neg);
 }
@@ -4328,51 +4403,255 @@ function lienGps(p){
   const lat = p.coords.latitude.toFixed(5), lng = p.coords.longitude.toFixed(5);
   return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
 }
-function texteGps(p){
-  return `Ma position : ${coordGps(p.coords.latitude, "N", "S")}, ${coordGps(p.coords.longitude, "E", "O")}\n${lienGps(p)}`;
+function posChoisie(){
+  return gpsChoisi ? { coords: { latitude: gpsChoisi.lat, longitude: gpsChoisi.lng }, choisi: true } : gpsPos;
 }
-function majBoutonsGps(){
-  const on = !!gpsPos;
+function texteGps(p){
+  const prefixe = p && p.choisi ? "Point sur la carte" : "Ma position";
+  return `${prefixe} : ${coordGps(p.coords.latitude, "N", "S")}, ${coordGps(p.coords.longitude, "E", "O")}\n${lienGps(p)}`;
+}
+function majCibleGps(){                  // point choisi sur la carte prioritaire, sinon position GPS
+  const p = posChoisie(), on = !!p;
   gpsEls.share.disabled = !on;
   gpsEls.copy.disabled = !on;
+  gpsEls.lien.hidden = !on;
+  if (gpsChoisi) {
+    gpsEls.pointInfo.textContent = `Point choisi : ${coordGps(gpsChoisi.lat, "N", "S")} · ${coordGps(gpsChoisi.lng, "E", "O")}`;
+    gpsEls.pointInfo.classList.add("choisi");
+    gpsEls.pointEffacer.hidden = false;
+  } else {
+    gpsEls.pointInfo.textContent = "👆 Cliquez ou touchez la carte pour placer un point et récupérer ses coordonnées GPS.";
+    gpsEls.pointInfo.classList.remove("choisi");
+    gpsEls.pointEffacer.hidden = true;
+  }
+  // Plein écran OpenStreetMap : mêmes cibles de partage
+  gpsAjustEls.share.disabled = !on;
+  gpsAjustEls.copy.disabled = !on;
+  gpsAjustEls.effacer.hidden = !gpsChoisi;
+  gpsAjustEls.share.textContent = gpsChoisi ? "📤 Partager ce point" : "📤 Partager ma position";
+  if (on) gpsAjustEls.externe.href = lienGps(p);
+  if (gpsChoisi) {
+    gpsAjustEls.info.textContent = `Point à partager : ${coordGps(gpsChoisi.lat, "N", "S")} · ${coordGps(gpsChoisi.lng, "E", "O")}`;
+    gpsAjustEls.info.classList.add("choisi");
+  } else {
+    gpsAjustEls.info.textContent = "Aucun point placé : la position GPS lissée (marqueur bleu) sera partagée. Cliquez ou touchez la carte pour ajuster.";
+    gpsAjustEls.info.classList.remove("choisi");
+  }
+}
+function distanceGps(a1, o1, a2, o2){
+  const r = Math.PI / 180;
+  const dLa = (a2 - a1) * r, dLo = (o2 - o1) * r * Math.cos((a1 + a2) / 2 * r);
+  return 6371000 * Math.hypot(dLa, dLo);
+}
+function moyenneGps(pts){                 // moyenne pondérée par la précision de chaque relevé
+  let sw = 0, sx = 0, sy = 0;
+  pts.forEach(o => {
+    const w = 1 / (o.acc * o.acc);
+    sx += o.p.coords.latitude * w; sy += o.p.coords.longitude * w; sw += w;
+  });
+  return { lat: sx / sw, lng: sy / sw, acc: 1 / Math.sqrt(sw), n: pts.length };
+}
+function qualiteGps(acc){
+  return acc <= 10 ? "excellente" : acc <= 30 ? "bonne" : acc <= 100 ? "moyenne" : "faible";
 }
 function majGps(p){
-  gpsPos = p;
-  const c = p.coords;
-  gpsEls.lat.textContent = coordGps(c.latitude, "N", "S");
-  gpsEls.lng.textContent = coordGps(c.longitude, "E", "O");
-  gpsEls.acc.textContent = (c.accuracy != null ? "± " + Math.round(c.accuracy) + " m" : "–");
+  const c = p.coords, acc = Math.max(1, c.accuracy || 100), now = p.timestamp || Date.now();
+  gpsPts = gpsPts.filter(o => now - o.t < 12000);          // 12 s de relevés au plus
+  if (gpsPts.length){
+    const m0 = moyenneGps(gpsPts);
+    if (distanceGps(m0.lat, m0.lng, c.latitude, c.longitude) > Math.max(40, 3 * Math.max(acc, m0.acc)))
+      gpsPts = [];                                         // déplacement réel : on repart de ce point
+  }
+  gpsPts.push({ p, acc, t: now });
+  if (gpsPts.length > 8) gpsPts.shift();
+  const m = moyenneGps(gpsPts);
+  gpsPos = { coords: { latitude: m.lat, longitude: m.lng, accuracy: m.acc, altitude: c.altitude }, timestamp: now };
+  const q = qualiteGps(m.acc);
+  gpsEls.lat.textContent = coordGps(m.lat, "N", "S");
+  gpsEls.lng.textContent = coordGps(m.lng, "E", "O");
+  gpsEls.acc.textContent = "± " + (m.acc < 10 ? m.acc.toFixed(1).replace(".", ",") : Math.round(m.acc)) + " m · " + q;
   gpsEls.alt.textContent = (c.altitude != null && isFinite(c.altitude) ? Math.round(c.altitude) + " m" : "–");
-  gpsEls.heure.textContent = new Date(p.timestamp).toLocaleTimeString("fr-FR");
-  gpsEls.lien.href = lienGps(p);
-  gpsEls.lien.hidden = false;
-  gpsEls.etat.textContent = "Position reçue — suivi actif.";
-  majBoutonsGps();
+  gpsEls.heure.textContent = new Date(now).toLocaleTimeString("fr-FR");
+  const lissage = m.n > 1 ? " (lissée sur " + m.n + " relevés)" : "";
+  etatGps(m.acc > 100
+    ? "Position reçue mais précision faible" + lissage + " : activez la localisation précise ou sortez à découvert, le suivi continue."
+    : "Position reçue — précision " + q + lissage + ".");
+  majMarqueurGps();
+  majCibleGps();
 }
 function erreurGps(err){
-  arreterGps();
-  const m = {
-    1: "Localisation refusée : autorisez l'accès à la position dans les réglages du navigateur, puis réessayez.",
-    2: "Position indisponible : le GPS n'est pas activé ou le signal est trop faible.",
-    3: "Délai dépassé : activez le GPS, sortez à découvert et réessayez."
-  };
-  gpsEls.etat.textContent = m[err && err.code] || "Impossible d'obtenir la position.";
+  const code = err && err.code;
+  if (code === 1){                        // refus : inutile de continuer à chercher
+    arreterGps();
+    etatGps("Localisation refusée : autorisez l'accès à la position dans les réglages du navigateur, puis réessayez.");
+    return;
+  }
+  // indisponible (2) ou délai dépassé (3) : le suivi reste actif, le signal peut revenir
+  etatGps(code === 3
+    ? "Signal GPS encore faible (délai dépassé) — recherche en cours…"
+    : "Position indisponible pour l'instant (GPS désactivé ou signal trop faible) — recherche en cours…");
 }
 function arreterGps(){
   if (gpsWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(gpsWatch);
   gpsWatch = null;
   const b = document.getElementById("gpsStart");
   if (b){ b.textContent = "📍 Activer le GPS"; b.classList.remove("actif"); }
-  const e = document.getElementById("gpsEtat");
-  if (e) e.textContent = gpsPos ? "Suivi arrêté — dernière position affichée." : "GPS inactif.";
+  etatGps(gpsPos ? "Suivi arrêté — dernière position affichée." : "GPS inactif.");
+}
+function fondCarteGps(map){
+  const fonds = [
+    { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      opt: { maxZoom: 18, referrerPolicy: "strict-origin-when-cross-origin",
+             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' } },
+    { url: "https://tile.openstreetmap.de/{z}/{x}/{y}.png",
+      opt: { maxZoom: 18,
+             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · rendu FOSSGIS' } },
+    { url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+      opt: { maxZoom: 17, subdomains: "abc",
+             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · style <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' } }
+  ];
+  (function poser(i){
+    const f = fonds[i];
+    const lay = L.tileLayer(f.url, f.opt).addTo(map);
+    if (i < fonds.length - 1) {
+      let bascule = false;
+      lay.on("tileerror", () => {
+        if (bascule) return;
+        bascule = true;
+        map.removeLayer(lay);
+        poser(i + 1);
+      });
+    }
+  })(location.protocol === "file:" ? 1 : 0);
+}
+function initCarteGps(){
+  if (gpsCarte || !window.L || !gpsEls.carte) return;
+  const div = gpsEls.carte;
+  div.textContent = "";
+  gpsCarte = L.map(div, { center: [46.18, -0.58], zoom: 7, scrollWheelZoom: false });
+  fondCarteGps(gpsCarte);
+  gpsCarte.on("click", e => choisirPointGps(e.latlng.lat, e.latlng.lng));
+  gpsCarte.on("dragstart zoomstart", () => { gpsCarteCentree = true; });
+  if (gpsPos) {
+    gpsCarte.setView([gpsPos.coords.latitude, gpsPos.coords.longitude], 15);
+    gpsCarteCentree = true;
+    majMarqueurGps();
+  }
+  setTimeout(() => { if (gpsCarte) gpsCarte.invalidateSize(); }, 40);
+}
+function quandLeaflet(fn, echec){
+  if (window.L){ fn(); return; }
+  let essais = 0;
+  const t = setInterval(() => {
+    if (window.L){ clearInterval(t); fn(); }
+    else if (++essais >= 100){ clearInterval(t); if (echec) echec(); }
+  }, 100);
+}
+function preparerCarteGps(){             // Leaflet est chargé en différé : attendre s'il le faut
+  if (gpsCarte){ setTimeout(() => { if (gpsCarte) gpsCarte.invalidateSize(); }, 30); return; }
+  quandLeaflet(initCarteGps, () => {
+    if (gpsEls.carte) gpsEls.carte.innerHTML = '<p class="note" style="padding:10px;margin:0">⚠️ Carte indisponible (connexion internet requise).</p>';
+  });
+}
+function marqueurCarte(map, mk, ll, coul, popup, rayon){
+  if (!mk) return L.circleMarker(ll, { radius: rayon, color: "#fff", weight: 2.5, fillColor: coul, fillOpacity: 1, bubblingMouseEvents: false })
+    .addTo(map).bindPopup(popup);
+  mk.setLatLng(ll);
+  mk.setPopupContent(popup);
+  return mk;
+}
+function popupGps(ll){
+  return `<b>Position GPS (lissée)</b><br>${coordGps(ll[0], "N", "S")} · ${coordGps(ll[1], "E", "O")}`;
+}
+function popupChoisi(){
+  return `<b>Point à partager</b><br>${coordGps(gpsChoisi.lat, "N", "S")} · ${coordGps(gpsChoisi.lng, "E", "O")}`;
+}
+function majMarqueursAjust(){
+  if (!gpsAjustMap) return;
+  if (gpsPos) {
+    const ll = [gpsPos.coords.latitude, gpsPos.coords.longitude];
+    gpsAjustGpsMk = marqueurCarte(gpsAjustMap, gpsAjustGpsMk, ll, "#2563eb", popupGps(ll), 6);
+  }
+  if (gpsChoisi) {
+    gpsAjustChoisiMk = marqueurCarte(gpsAjustMap, gpsAjustChoisiMk, [gpsChoisi.lat, gpsChoisi.lng], "#ea580c", popupChoisi(), 7);
+  } else if (gpsAjustChoisiMk) {
+    gpsAjustMap.removeLayer(gpsAjustChoisiMk);
+    gpsAjustChoisiMk = null;
+  }
+}
+function majMarqueurGps(){
+  if (gpsCarte && gpsPos) {
+    const ll = [gpsPos.coords.latitude, gpsPos.coords.longitude];
+    gpsCarteGps = marqueurCarte(gpsCarte, gpsCarteGps, ll, "#2563eb", popupGps(ll), 6);
+    if (!gpsCarteCentree && !gpsChoisi) {
+      gpsCarteCentree = true;
+      gpsCarte.setView(ll, 15);
+    }
+  }
+  majMarqueursAjust();
+}
+function choisirPointGps(lat, lng){
+  gpsChoisi = { lat, lng };
+  gpsCarteCentree = true;
+  if (gpsCarte)
+    gpsCarteChoisi = marqueurCarte(gpsCarte, gpsCarteChoisi, [lat, lng], "#ea580c", popupChoisi(), 7);
+  majMarqueursAjust();
+  majCibleGps();
+}
+function effacerPointGps(){
+  gpsChoisi = null;
+  if (gpsCarte && gpsCarteChoisi) { gpsCarte.removeLayer(gpsCarteChoisi); gpsCarteChoisi = null; }
+  if (gpsAjustMap && gpsAjustChoisiMk) { gpsAjustMap.removeLayer(gpsAjustChoisiMk); gpsAjustChoisiMk = null; }
+  majCibleGps();
+}
+function initAjustGps(){
+  if (gpsAjustMap || !window.L || !gpsAjustEls.carte) return;
+  gpsAjustMap = L.map(gpsAjustEls.carte, { center: [46.18, -0.58], zoom: 7, scrollWheelZoom: false });
+  fondCarteGps(gpsAjustMap);
+  gpsAjustMap.on("click", e => choisirPointGps(e.latlng.lat, e.latlng.lng));
+  const p = posChoisie();
+  if (p) gpsAjustMap.setView([p.coords.latitude, p.coords.longitude], 17);
+  majMarqueursAjust();
+  setTimeout(() => { if (gpsAjustMap) gpsAjustMap.invalidateSize(); }, 40);
+}
+function ouvrirAjustGps(){
+  if (!posChoisie()) return;
+  gpsAjustEls.panel.style.display = "flex";
+  gpsAjustEls.fond.classList.add("open");
+  gpsAjustEls.fond.setAttribute("aria-hidden", "false");
+  gpsAjustEls.msg.textContent = gpsEls.etat.textContent;
+  majCibleGps();
+  try { gpsAjustEls.close.focus({ preventScroll: true }); } catch (e) {}
+  quandLeaflet(() => {
+    initAjustGps();
+    setTimeout(() => {
+      if (!gpsAjustMap) return;
+      gpsAjustMap.invalidateSize();
+      const p = posChoisie();
+      if (p) gpsAjustMap.setView([p.coords.latitude, p.coords.longitude], Math.max(gpsAjustMap.getZoom(), 15));
+    }, 40);
+  }, () => {
+    gpsAjustEls.info.textContent = "⚠️ Carte indisponible (connexion internet requise).";
+  });
+}
+function fermerAjustGps(rendreFocus){
+  const etaitOuvert = gpsAjustEls.panel.style.display === "flex";
+  gpsAjustEls.panel.style.display = "none";
+  gpsAjustEls.fond.classList.remove("open");
+  gpsAjustEls.fond.setAttribute("aria-hidden", "true");
+  const b = gpsEls.lien;
+  if (rendreFocus !== false && etaitOuvert && b && !b.hidden) {
+    try { b.focus({ preventScroll: true }); } catch (e) {}
+  }
 }
 async function partagerGps(){
-  if (!gpsPos) return;
-  const p = gpsPos, txt = texteGps(p), lien = lienGps(p);
+  const p = posChoisie();
+  if (!p) return;
+  const txt = texteGps(p), lien = lienGps(p);
   if (navigator.share) {
     try {
-      await navigator.share({ title: "Ma position", text: txt, url: lien });
-      gpsEls.etat.textContent = "Position partagée.";
+      await navigator.share({ title: p.choisi ? "Point sur la carte" : "Ma position", text: txt, url: lien });
+      etatGps(p.choisi ? "Point partagé." : "Position partagée.");
       return;
     } catch (e) {
       if (e && e.name === "AbortError") return;
@@ -4381,40 +4660,55 @@ async function partagerGps(){
   copierGps();
 }
 async function copierGps(){
-  if (!gpsPos) return;
+  const p = posChoisie();
+  if (!p) return;
   try {
-    await navigator.clipboard.writeText(texteGps(gpsPos));
-    gpsEls.etat.textContent = "Lien et coordonnées copiés — collez-les dans un message.";
+    await navigator.clipboard.writeText(texteGps(p));
+    etatGps("Lien et coordonnées copiés — collez-les dans un message.");
   } catch (e) {
-    gpsEls.etat.textContent = "Copie impossible ici : utilisez « Partager » ou le lien OpenStreetMap.";
+    etatGps("Copie impossible ici : utilisez « Partager » ou le lien OpenStreetMap.");
   }
 }
 function demarrerGps(){
   if (!navigator.geolocation || !window.isSecureContext) {
-    gpsEls.etat.textContent = "Géolocalisation indisponible : ouvrez le site en HTTPS (GitHub Pages) et autorisez la localisation.";
+    etatGps("Géolocalisation indisponible : ouvrez le site en HTTPS (GitHub Pages) et autorisez la localisation.");
     return;
   }
   if (gpsWatch !== null) return;
-  gpsEls.etat.textContent = "Recherche du signal GPS…";
+  gpsPts = [];
+  etatGps("Recherche du signal GPS…");
   gpsEls.start.textContent = "⏹ Arrêter";
   gpsEls.start.classList.add("actif");
   gpsWatch = navigator.geolocation.watchPosition(majGps, erreurGps, {
-    enableHighAccuracy: true, maximumAge: 5000, timeout: 20000
+    enableHighAccuracy: true, maximumAge: 0, timeout: 15000   // relevés frais, jamais en cache
   });
 }
 gpsEls.start.onclick = () => { if (gpsWatch !== null) arreterGps(); else demarrerGps(); };
 gpsEls.share.onclick = partagerGps;
 gpsEls.copy.onclick = copierGps;
+gpsEls.pointEffacer.onclick = effacerPointGps;
+gpsEls.lien.onclick = ouvrirAjustGps;
+gpsAjustEls.close.onclick = fermerAjustGps;
+gpsAjustEls.valider.onclick = fermerAjustGps;
+gpsAjustEls.fond.onclick = fermerAjustGps;
+gpsAjustEls.effacer.onclick = effacerPointGps;
+gpsAjustEls.share.onclick = partagerGps;
+gpsAjustEls.copy.onclick = copierGps;
+gpsAjustEls.panel.addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.preventDefault(); fermerAjustGps(); }
+});
 document.getElementById("outilGps").onclick = () => {
   montrerOutil(outilGpsVue);
+  preparerCarteGps();
   try { gpsEls.start.focus({ preventScroll: true }); } catch (e) {}
 };
 document.getElementById("gpsRetour").onclick = () => {
+  fermerAjustGps();
   montrerOutil(null);
   const b = document.getElementById("outilGps");
   if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
 };
-majBoutonsGps();
+majCibleGps();
 
 // ---- Mes parcours roulés : liste + sauvegarde / chargement JSON des imports ----
 const parcPanel = document.getElementById("parcPanel");
