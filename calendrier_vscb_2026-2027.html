@@ -171,10 +171,11 @@
     body.vue-active #printBtn{order:5}
     body.vue-active #themeBtn{order:6}
     body.vue-active #helpBtn{order:7}
-    body.vue-active #searchBtn{order:8}
-    body.vue-active #ventBtn{order:9}
-    body.vue-active #joursBtn{order:10}
-    body.vue-active #triBtn{order:11}
+    body.vue-active #outilsBtn{order:8}
+    body.vue-active #searchBtn{order:9}
+    body.vue-active #ventBtn{order:10}
+    body.vue-active #joursBtn{order:11}
+    body.vue-active #triBtn{order:12}
   }
   #triBtn .fl{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;margin-left:3px;background:#c0392b;border-radius:99px}
   #triBtn.tri-actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
@@ -220,7 +221,7 @@
   @keyframes pospulse{0%,100%{opacity:1}50%{opacity:.3}}
   .plabel{font-size:.7rem;color:var(--muted)}
   /* Vue circuit plein écran (façon vue cartes) : barre dédiée + fiche intégrée à la page */
-  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #statsBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn, .toolbar.mode-circ #triBtn, .toolbar.mode-circ #themeBtn, .toolbar.mode-circ #printBtn{display:none}
+  .toolbar.mode-circ #searchBtn, .toolbar.mode-circ #todayBtn, .toolbar.mode-circ #ventBtn, .toolbar.mode-circ #parcBtn, .toolbar.mode-circ #helpBtn, .toolbar.mode-circ #effBtn, .toolbar.mode-circ #statsBtn, .toolbar.mode-circ #vueBtn, .toolbar.mode-circ #joursBtn, .toolbar.mode-circ #outilsBtn, .toolbar.mode-circ #triBtn, .toolbar.mode-circ #themeBtn, .toolbar.mode-circ #printBtn{display:none}
   #circHead{display:none;max-width:960px;margin:2px auto 2px}
   #circHead h2{margin:0 0 2px;font-size:1.15rem}
   #circHead .date-sub{color:var(--muted);font-size:.85rem}
@@ -241,7 +242,7 @@
   #circActions #cbDl,#circActions #cbImp{min-width:44px;padding:3px 8px}
   html.sombre .ico-img,#circActions .btn:hover .ico-img{filter:invert(1)}
   /* Vue roadbook intégrée (façon vue circuit) : barre dédiée + contenu imprimable dans la page */
-  .toolbar.mode-rb #searchBtn, .toolbar.mode-rb #todayBtn, .toolbar.mode-rb #ventBtn, .toolbar.mode-rb #circActions, .toolbar.mode-rb #parcBtn, .toolbar.mode-rb #helpBtn, .toolbar.mode-rb #effBtn, .toolbar.mode-rb #statsBtn, .toolbar.mode-rb #vueBtn, .toolbar.mode-rb #joursBtn, .toolbar.mode-rb #themeBtn, .toolbar.mode-rb #triBtn, .toolbar.mode-rb #printBtn{display:none}
+  .toolbar.mode-rb #searchBtn, .toolbar.mode-rb #todayBtn, .toolbar.mode-rb #ventBtn, .toolbar.mode-rb #circActions, .toolbar.mode-rb #parcBtn, .toolbar.mode-rb #helpBtn, .toolbar.mode-rb #effBtn, .toolbar.mode-rb #statsBtn, .toolbar.mode-rb #vueBtn, .toolbar.mode-rb #joursBtn, .toolbar.mode-rb #outilsBtn, .toolbar.mode-rb #themeBtn, .toolbar.mode-rb #triBtn, .toolbar.mode-rb #printBtn{display:none}
   #rbActions{display:none;gap:10px}
   #rbView{display:none;max-width:210mm;margin:6px auto 24px;background:#fff;border:1px solid #e3e8ee;border-radius:10px;padding:16px 18px;box-shadow:0 4px 16px rgba(20,30,45,.10)}
   @media print{#rbView{display:block !important;max-width:none;border:none;box-shadow:none;margin:0;padding:0}}
@@ -256,6 +257,29 @@
   #ventPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
   #ventPanel .note{font-size:.78rem;color:var(--muted);margin:0 0 8px}
   #ventPanel .vfermer{position:absolute;top:8px;right:10px;border:none;background:rgba(255,255,255,.6);border-radius:99px;width:28px;height:28px;font-size:14px;cursor:pointer;color:#33404a}
+  /* Outils : liste extensible + calculateur de pression des pneus */
+  #outilsBtn.actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+  #outilsPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,440px);max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
+  @supports (height:100dvh){#outilsPanel{max-height:calc(100dvh - 16px)}}
+  #outilsPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
+  #outilsPanel .note{font-size:.78rem;color:var(--muted);margin:0 0 10px}
+  #outilsPanel .vfermer{position:absolute;top:8px;right:10px;border:none;background:rgba(255,255,255,.6);border-radius:99px;width:28px;height:28px;font-size:14px;cursor:pointer;color:#33404a}
+  .outilItem{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:11px 12px;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer;transition:.15s}
+  .outilItem:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .outilItem .oi{font-size:1.35rem;line-height:1;flex:0 0 auto}
+  .outilItem b{display:block}
+  .outilItem small{display:block;color:var(--muted);font-size:.75rem;font-weight:400}
+  .outilItem .oi-chev{margin-left:auto;font-size:1.2rem;color:var(--muted)}
+  .prForm{display:grid;grid-template-columns:1fr minmax(120px,auto);gap:7px 10px;align-items:center;font-size:.86rem;margin:0 0 12px}
+  .prForm input,.prForm select{width:100%;min-width:0;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:.86rem}
+  .prRes{display:flex;gap:10px}
+  .prCard{flex:1 1 0;text-align:center;border:1px solid rgba(234,88,12,.35);border-radius:12px;padding:9px 6px;background:rgba(234,88,12,.07)}
+  .prCard .prPos{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent-ink)}
+  .prCard .prBar{font-size:1.55rem;font-weight:800;color:var(--accent-ink);line-height:1.25}
+  .prCard .prPsi{font-size:.8rem;color:var(--muted)}
+  #prInfo{display:block;margin-top:8px;font-size:.75rem;color:var(--muted);line-height:1.4}
+  .prBtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .prBtns .btn{min-width:0}
   /* Mes parcours roulés — sauvegarde JSON des imports */
   #parcPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,460px);max-height:min(88vh,760px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
   #parcPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
@@ -482,7 +506,7 @@
   @media print{
     body{background:#fff;font-size:11pt}
     header, #topbar, #vueActions, #calView, #results, #circView, #circHead, #stats, #statsView, .overlay, .panelfond,
-    #ventPanel, #parcPanel, #effPanel, #helpPanel, #rechPanel{display:none !important}
+    #ventPanel, #parcPanel, #effPanel, #helpPanel, #rechPanel, #outilsPanel{display:none !important}
     body.vue-active #vueView{display:block !important;max-width:none;margin:0;padding:0}
     body.vue-active #vueView .vue-print{display:block;margin:0 0 8px;font-size:13pt;font-weight:700;
       color:#1c2430;border-bottom:2px solid #ea580c;padding-bottom:4px}
@@ -566,7 +590,7 @@
   /* Masquage des jours non sélectionnés */
   .jour-cache{display:none !important}
   /* Modale sélection jours */
-  body.jours-active,body.vent-active{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+  body.jours-active,body.vent-active,body.outils-active{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   #joursModal{display:none;position:fixed;z-index:1300;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center}
   #joursModal .modal-content{background:#fff;border-radius:12px;padding:20px;min-width:300px;max-width:90vw;max-height:80vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
   #joursModal h3{margin-top:0;margin-bottom:15px;font-size:1.1rem}
@@ -761,6 +785,12 @@
   html.sombre .rose .vf-head{fill:#60a5fa}
   html.sombre #ventPanel :focus-visible{outline-color:#60a5fa}
   html.sombre .rose text{fill:#cbd5e1}
+  html.sombre #outilsBtn.actif{background:#2563eb;border-color:#60a5fa;color:#fff}
+  html.sombre #outilsPanel{background:rgba(15,23,42,.97);border-color:rgba(148,163,184,.22);color:var(--ink)}
+  html.sombre #outilsPanel .vfermer{background:rgba(148,163,184,.16);color:#cbd5e1}
+  html.sombre .outilItem{background:#141d2f;border-color:#334155;color:#e2e8f0}
+  html.sombre .outilItem:hover{background:rgba(234,88,12,.2);border-color:#fb923c}
+  html.sombre .prCard{background:rgba(234,88,12,.14);border-color:rgba(251,146,60,.4)}
   html.sombre #ventPanel,
   html.sombre #parcPanel{
     background:rgba(15,23,42,.97);border-color:rgba(148,163,184,.22);color:var(--ink)}
@@ -909,6 +939,7 @@
     <button class="btn" id="statsBtn" title="Statistiques des sorties : exercices, distance, dénivelé, participants" aria-label="Statistiques des sorties" aria-pressed="false">📊<span class="lbl"> Stats</span></button>
     <button class="btn" id="helpBtn" title="Aide : explications des fonctionnalités du calendrier" aria-label="Aide" aria-expanded="false">❓<span class="lbl"> Aide</span></button>
     <button class="btn" id="joursBtn" title="Filtrer l'affichage par jours de la semaine" aria-label="Filtrer par jours de la semaine" aria-haspopup="dialog" aria-expanded="false">🗓️<span class="lbl"> Jours</span></button>
+    <button class="btn" id="outilsBtn" title="Outils : pression des pneus, etc." aria-label="Outils" aria-haspopup="dialog" aria-expanded="false">🧰<span class="lbl"> Outils</span></button>
     <button class="btn" id="themeBtn" title="Passer en mode sombre" aria-label="Basculer le mode sombre" aria-pressed="false">🌓</button>
     <div id="circActions" style="display:none"></div>
     <div id="statsActions">
@@ -987,6 +1018,63 @@
     <div class="ventBtns">
       <button class="btn" id="ventAnnuler" type="button">Annuler</button>
       <button class="btn btn-vert" id="ventOk" type="button">OK</button>
+    </div>
+  </div>
+
+  <div id="outilsFond" class="panelfond" aria-hidden="true"></div>
+  <div id="outilsPanel" role="dialog" aria-modal="true" aria-label="Outils">
+    <button class="vfermer" id="outilsClose" title="Fermer">✕</button>
+    <div id="outilsAccueil">
+      <h3>🧰 Outils</h3>
+      <p class="note">Petits outils du club. Vos réglages restent mémorisés sur cet appareil.</p>
+      <button class="outilItem" id="outilPression" type="button">
+        <span class="oi" aria-hidden="true">🛞</span>
+        <span><b>Pression des pneus</b><small>Pression conseillée avant / arrière (bar et psi)</small></span>
+        <span class="oi-chev" aria-hidden="true">›</span>
+      </button>
+    </div>
+    <div id="outilPressionVue" style="display:none">
+      <h3>🛞 Pression des pneus</h3>
+      <p class="note">Estimation de départ pour rouler à la bonne pression : ajustez ensuite selon vos sensations.</p>
+      <div class="prForm">
+        <label for="prPoids">Poids cycliste (kg)</label>
+        <input type="number" id="prPoids" min="30" max="150" step="1" value="75" inputmode="decimal">
+        <label for="prType">Type de vélo</label>
+        <select id="prType">
+          <option value="route">Route</option>
+          <option value="gravel">Gravel / chemins</option>
+          <option value="vtt">VTT</option>
+          <option value="ville">Ville / randonnée</option>
+        </select>
+        <label for="prSection">Section du pneu</label>
+        <select id="prSection"></select>
+        <label for="prTerrain">Terrain</label>
+        <select id="prTerrain">
+          <option value="lisse">Lisse (bitume)</option>
+          <option value="mixte">Mixte</option>
+          <option value="rugueux">Rugueux / cassant</option>
+        </select>
+        <label for="prMeteo">Météo</label>
+        <select id="prMeteo">
+          <option value="sec">Sec</option>
+          <option value="humide">Humide / pluie</option>
+        </select>
+        <label for="prMontage">Montage</label>
+        <select id="prMontage">
+          <option value="chambre">Chambre à air</option>
+          <option value="tubeless">Tubeless</option>
+        </select>
+      </div>
+      <div class="prRes" aria-live="polite">
+        <div class="prCard"><div class="prPos">Avant</div><div class="prBar" id="prAv">–</div><div class="prPsi" id="prAvPsi">–</div></div>
+        <div class="prCard"><div class="prPos">Arrière</div><div class="prBar" id="prAr">–</div><div class="prPsi" id="prArPsi">–</div></div>
+      </div>
+      <span id="prInfo"></span>
+      <div class="prBtns">
+        <button class="btn" id="prReset" type="button">Valeurs par défaut</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="prRetour" type="button">↩ Retour</button>
+      </div>
     </div>
   </div>
 
@@ -1584,6 +1672,10 @@ function restaurerVue(s){
   statsOpen = false;
   ventPanel.style.display = "none";
   document.body.classList.remove("vent-active");
+  const op0 = document.getElementById("outilsPanel"); if (op0) op0.style.display = "none";
+  const of0 = document.getElementById("outilsFond"); if (of0) of0.classList.remove("open");
+  document.body.classList.remove("outils-active");
+  ariaOuvre(document.getElementById("outilsBtn"), false);
   if (!document.body.classList.contains("jours-active")) document.body.style.top = "";
   const vf0 = document.getElementById("ventFond"); if (vf0) vf0.classList.remove("open");
   ventAvant = null;
@@ -3655,6 +3747,183 @@ ventPanel.addEventListener("keydown", e => {
   else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
 });
 majVent();
+
+// ---- Outils : liste extensible + calculateur de pression des pneus ----
+const outilsBtn = document.getElementById("outilsBtn");
+const outilsPanel = document.getElementById("outilsPanel");
+const outilsFond = document.getElementById("outilsFond");
+const outilsAccueil = document.getElementById("outilsAccueil");
+const outilPressionVue = document.getElementById("outilPressionVue");
+let outilsScrollY = 0;
+const PRESSION = {
+  cle: "vscb_pression",
+  sections: { route:[23,25,28,30,32,35], gravel:[32,35,38,40,45,50], vtt:[50,54,57,61,66], ville:[32,35,37,40,45,50] },
+  defaut: { route:25, gravel:40, vtt:57, ville:37 },
+  terrain: { route:"lisse", gravel:"mixte", vtt:"rugueux", ville:"lisse" },
+  pouces: { 50:"2.0", 54:"2.1", 57:"2.25", 61:"2.4", 66:"2.6" },
+  max: { route:8, gravel:5.5, vtt:3.2, ville:6 },
+  // Pressions de départ (avant, arrière en bar) pour 75 kg + 9 kg de vélo, chambre à air, sec
+  base: [[23,6.2,6.6],[25,5.6,6.0],[28,5.0,5.4],[30,4.6,5.0],[32,4.3,4.7],[35,3.8,4.2],[37,3.5,3.9],
+    [40,3.1,3.5],[45,2.6,2.9],[50,2.2,2.5],[54,1.9,2.1],[57,1.7,1.9],[61,1.5,1.7],[66,1.3,1.5]]
+};
+const prEls = {
+  poids: document.getElementById("prPoids"), type: document.getElementById("prType"),
+  section: document.getElementById("prSection"), terrain: document.getElementById("prTerrain"),
+  meteo: document.getElementById("prMeteo"), montage: document.getElementById("prMontage")
+};
+function basePress(w){
+  const T = PRESSION.base;
+  if (w <= T[0][0]) return [T[0][1], T[0][2]];
+  for (let i = 1; i < T.length; i++) if (w <= T[i][0]) {
+    const t = (w - T[i-1][0]) / (T[i][0] - T[i-1][0]);
+    return [T[i-1][1] + (T[i][1]-T[i-1][1])*t, T[i-1][2] + (T[i][2]-T[i-1][2])*t];
+  }
+  const L = T[T.length - 1]; return [L[1], L[2]];
+}
+function majSectionsPression(sec, forcerDefaut){
+  const type = prEls.type.value, liste = PRESSION.sections[type] || PRESSION.sections.route;
+  prEls.section.innerHTML = liste.map(w =>
+    `<option value="${w}">${type === "vtt" && PRESSION.pouces[w] ? PRESSION.pouces[w] + "″ (" + w + " mm)" : w + " mm"}</option>`).join("");
+  let val = parseFloat(sec);
+  if (!val) val = PRESSION.defaut[type];
+  else if (!liste.includes(val))
+    val = forcerDefaut ? PRESSION.defaut[type] : liste.reduce((a, b) => Math.abs(b - val) < Math.abs(a - val) ? b : a, liste[0]);
+  if (!liste.includes(val)) val = liste[0];
+  prEls.section.value = String(val);
+}
+function enregistrerPression(){
+  try {
+    localStorage.setItem(PRESSION.cle, JSON.stringify({
+      poids: prEls.poids.value, type: prEls.type.value, section: prEls.section.value,
+      terrain: prEls.terrain.value, meteo: prEls.meteo.value, montage: prEls.montage.value
+    }));
+  } catch (e) {}
+}
+function calculerPression(){
+  const type = prEls.type.value;
+  const poids = Math.min(150, Math.max(30, parseFloat(prEls.poids.value) || 75));
+  const section = parseFloat(prEls.section.value) || 25;
+  let [av, ar] = basePress(section);
+  const k = Math.pow((poids + 9) / 84, 0.8);   // référence : 75 kg de cycliste + 9 kg de vélo
+  av *= k; ar *= k;
+  const reglages = [];
+  if (prEls.montage.value === "tubeless") { av -= 0.2; ar -= 0.2; reglages.push("tubeless −0,2 bar"); }
+  const terrain = prEls.terrain.value;
+  if (terrain === "mixte") { av -= 0.1; ar -= 0.1; reglages.push("terrain mixte −0,1 bar"); }
+  else if (terrain === "rugueux") { av -= 0.2; ar -= 0.2; reglages.push("terrain rugueux −0,2 bar"); }
+  if (prEls.meteo.value === "humide") { av -= 0.1; ar -= 0.1; reglages.push("humide −0,1 bar"); }
+  const maxi = PRESSION.max[type] || 8;
+  av = Math.round(Math.min(maxi, Math.max(0.8, av)) * 10) / 10;
+  ar = Math.round(Math.min(maxi + 0.2, Math.max(0.9, ar)) * 10) / 10;
+  const fr = b => b.toFixed(1).replace(".", ",");
+  const psi = b => Math.round(b * 14.5038);
+  document.getElementById("prAv").textContent = fr(av) + " bar";
+  document.getElementById("prAvPsi").textContent = "≈ " + psi(av) + " psi";
+  document.getElementById("prAr").textContent = fr(ar) + " bar";
+  document.getElementById("prArPsi").textContent = "≈ " + psi(ar) + " psi";
+  const val = prEls.section.value;
+  document.getElementById("prInfo").textContent =
+    `Pour ${poids} kg de cycliste (≈ ${Math.round(poids + 9)} kg vélo compris), pneu de ${val} mm`
+    + (reglages.length ? " · " + reglages.join(" · ") : "")
+    + ". Gonflez à froid et vérifiez avant chaque sortie.";
+  enregistrerPression();
+}
+function chargerPression(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(PRESSION.cle) || "null"); } catch (e) {}
+  d = d || {};
+  prEls.type.value = PRESSION.sections[d.type] ? d.type : "route";
+  if (d.poids) prEls.poids.value = d.poids;
+  prEls.terrain.value = ["lisse","mixte","rugueux"].includes(d.terrain) ? d.terrain : PRESSION.terrain[prEls.type.value];
+  prEls.meteo.value = ["sec","humide"].includes(d.meteo) ? d.meteo : "sec";
+  prEls.montage.value = ["chambre","tubeless"].includes(d.montage) ? d.montage : "chambre";
+  majSectionsPression(d.section, false);
+  calculerPression();
+}
+prEls.type.onchange = () => {
+  prEls.terrain.value = PRESSION.terrain[prEls.type.value] || "lisse";
+  majSectionsPression(null, true);
+  calculerPression();
+};
+["poids","section","terrain","meteo","montage"].forEach(k => {
+  prEls[k].addEventListener("input", calculerPression);
+  prEls[k].addEventListener("change", calculerPression);
+});
+document.getElementById("prReset").onclick = () => {
+  prEls.poids.value = "75"; prEls.type.value = "route";
+  prEls.terrain.value = "lisse"; prEls.meteo.value = "sec"; prEls.montage.value = "chambre";
+  majSectionsPression(null, true);
+  calculerPression();
+};
+document.getElementById("outilPression").onclick = () => {
+  outilsAccueil.style.display = "none";
+  outilPressionVue.style.display = "";
+  outilsPanel.scrollTop = 0;
+  try { prEls.poids.focus({ preventScroll: true }); } catch (e) {}
+};
+document.getElementById("prRetour").onclick = () => {
+  outilsAccueil.style.display = "";
+  outilPressionVue.style.display = "none";
+  outilsPanel.scrollTop = 0;
+  const b = document.getElementById("outilPression");
+  if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+};
+function ajusterOutilsHauteur(){
+  if (outilsPanel.style.display !== "flex") return;
+  const vv = window.visualViewport;
+  const dispo = (vv && vv.height) ? vv.height : window.innerHeight;
+  if (!dispo) return;
+  const haut = (vv && typeof vv.offsetTop === "number") ? vv.offsetTop : 0;
+  outilsPanel.style.maxHeight = Math.max(160, Math.round(dispo - 16)) + "px";
+  outilsPanel.style.top = Math.round(haut + dispo / 2) + "px";
+}
+function ouvrirOutils(){
+  if (statsOpen) fermerStats();
+  if (ventPanel.style.display === "flex") fermerVent(true);
+  outilsAccueil.style.display = "";
+  outilPressionVue.style.display = "none";
+  outilsScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  document.body.style.top = -outilsScrollY + "px";
+  document.body.classList.add("outils-active");
+  outilsFond.classList.add("open");
+  outilsPanel.style.display = "flex";
+  outilsPanel.scrollTop = 0;
+  ajusterOutilsHauteur();
+  ariaOuvre(outilsBtn, true);
+  const b = document.getElementById("outilPression");
+  if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+}
+function fermerOutils(){
+  outilsPanel.style.display = "none";
+  outilsFond.classList.remove("open");
+  document.body.classList.remove("outils-active");
+  document.body.style.top = "";
+  if (!document.body.classList.contains("jours-active")) window.scrollTo(0, outilsScrollY);
+  ariaOuvre(outilsBtn, false);
+  try { outilsBtn.focus({ preventScroll: true }); } catch (e) {}
+}
+outilsBtn.onclick = () => {
+  if (outilsPanel.style.display === "flex") fermerOutils();
+  else ouvrirOutils();
+};
+outilsFond.onclick = fermerOutils;
+document.getElementById("outilsClose").onclick = fermerOutils;
+window.addEventListener("resize", ajusterOutilsHauteur);
+window.addEventListener("orientationchange", () => setTimeout(ajusterOutilsHauteur, 250));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", ajusterOutilsHauteur);
+  window.visualViewport.addEventListener("scroll", ajusterOutilsHauteur);
+}
+outilsPanel.addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.preventDefault(); fermerOutils(); return; }
+  if (e.key !== "Tab") return;
+  const f = [...outilsPanel.querySelectorAll("button, input, select, [tabindex]")].filter(el => !el.disabled && el.offsetParent !== null);
+  if (!f.length) return;
+  const premier = f[0], dernier = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+  else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
+});
+chargerPression();
 
 // ---- Mes parcours roulés : liste + sauvegarde / chargement JSON des imports ----
 const parcPanel = document.getElementById("parcPanel");
