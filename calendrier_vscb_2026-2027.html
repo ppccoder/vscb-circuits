@@ -1286,7 +1286,7 @@
     </div>
     <div id="outilGpsVue" style="display:none">
       <h3>📍 Ma position GPS</h3>
-      <p class="note">Activez le GPS du téléphone, puis « Activer le GPS » et autorisez la localisation. La position n'est ni enregistrée ni envoyée : elle sert seulement à l'afficher et à la partager. Pour une meilleure précision : localisation « précise » activée et dégagement vers le ciel ; les derniers relevés sont moyennés pour atténuer les sauts. Vous pouvez aussi cliquer ou toucher la carte pour placer un point et récupérer ses coordonnées GPS.</p>
+      <p class="note">Activez le GPS du téléphone, puis « Activer le GPS » et autorisez la localisation. La position n'est ni enregistrée ni envoyée : elle sert seulement à l'afficher et à la partager. Pour une meilleure précision : localisation « précise » activée et dégagement vers le ciel. Vous pouvez aussi cliquer ou toucher la carte pour placer un point et récupérer ses coordonnées GPS.</p>
       <button class="btn" id="gpsStart" type="button">📍 Activer le GPS</button>
       <div id="gpsEtat" class="gpsEtat" role="status" aria-live="polite">GPS inactif.</div>
       <div class="gpsGrid">
@@ -1317,14 +1317,14 @@
   <div id="gpsAjustPanel" role="dialog" aria-modal="true" aria-label="Vérifier et ajuster la position sur OpenStreetMap">
     <button class="vfermer" id="gpsAjustClose" type="button" title="Fermer">✕</button>
     <h3>🗺️ Vérifier / ajuster sur OpenStreetMap</h3>
-    <p class="note">Marqueur <b style="color:#2563eb">bleu</b> : position GPS lissée. S'il ne tombe pas au bon endroit, cliquez ou touchez la carte pour placer le marqueur <b style="color:#ea580c">orange</b> plus près de l'endroit réel : c'est ce point qui sera partagé.</p>
+    <p class="note">Marqueur <b style="color:#2563eb">bleu</b> : position GPS. S'il ne tombe pas au bon endroit, cliquez ou touchez la carte pour placer le marqueur <b style="color:#ea580c">orange</b> plus près de l'endroit réel : c'est ce point qui sera partagé.</p>
     <div id="gpsAjustCarte" class="gpsAjustCarte" aria-label="Carte OpenStreetMap interactive : cliquez ou touchez pour placer le point à partager"></div>
     <div class="gpsAjustInfos">
       <span id="gpsAjustInfo" class="gpsPointInfo" aria-live="polite"></span>
     </div>
     <div id="gpsAjustMsg" class="gpsAjustMsg" role="status" aria-live="polite"></div>
     <div class="gpsAjustBtns">
-      <button class="btn" id="gpsAjustEffacer" type="button" hidden title="Retire le point placé : la position GPS lissée sera partagée">✖ Effacer le point</button>
+      <button class="btn" id="gpsAjustEffacer" type="button" hidden title="Retire le point placé : la position GPS sera partagée">✖ Effacer le point</button>
       <button class="btn" id="gpsAjustShare" type="button">📤 Partager</button>
       <button class="btn" id="gpsAjustCopy" type="button">📋 Copier le lien</button>
     </div>
@@ -4371,7 +4371,7 @@ document.getElementById("fcReset").onclick = () => {
 chargerFc();
 
 // Outil position GPS : lecture, affichage et partage de la position (rien n'est enregistré)
-let gpsWatch = null, gpsPos = null, gpsPts = [];
+let gpsWatch = null, gpsPos = null;
 let gpsChoisi = null, gpsCarte = null, gpsCarteGps = null, gpsCarteChoisi = null;
 let gpsCarteCentree = false;
 let gpsAjustMap = null, gpsAjustGpsMk = null, gpsAjustChoisiMk = null;
@@ -4434,48 +4434,25 @@ function majCibleGps(){                  // point choisi sur la carte prioritair
     gpsAjustEls.info.textContent = `Point à partager : ${coordGps(gpsChoisi.lat, "N", "S")} · ${coordGps(gpsChoisi.lng, "E", "O")}`;
     gpsAjustEls.info.classList.add("choisi");
   } else {
-    gpsAjustEls.info.textContent = "Aucun point placé : la position GPS lissée (marqueur bleu) sera partagée. Cliquez ou touchez la carte pour ajuster.";
+    gpsAjustEls.info.textContent = "Aucun point placé : la position GPS (marqueur bleu) sera partagée. Cliquez ou touchez la carte pour ajuster.";
     gpsAjustEls.info.classList.remove("choisi");
   }
-}
-function distanceGps(a1, o1, a2, o2){
-  const r = Math.PI / 180;
-  const dLa = (a2 - a1) * r, dLo = (o2 - o1) * r * Math.cos((a1 + a2) / 2 * r);
-  return 6371000 * Math.hypot(dLa, dLo);
-}
-function moyenneGps(pts){                 // moyenne pondérée par la précision de chaque relevé
-  let sw = 0, sx = 0, sy = 0;
-  pts.forEach(o => {
-    const w = 1 / (o.acc * o.acc);
-    sx += o.p.coords.latitude * w; sy += o.p.coords.longitude * w; sw += w;
-  });
-  return { lat: sx / sw, lng: sy / sw, acc: 1 / Math.sqrt(sw), n: pts.length };
 }
 function qualiteGps(acc){
   return acc <= 10 ? "excellente" : acc <= 30 ? "bonne" : acc <= 100 ? "moyenne" : "faible";
 }
 function majGps(p){
   const c = p.coords, acc = Math.max(1, c.accuracy || 100), now = p.timestamp || Date.now();
-  gpsPts = gpsPts.filter(o => now - o.t < 12000);          // 12 s de relevés au plus
-  if (gpsPts.length){
-    const m0 = moyenneGps(gpsPts);
-    if (distanceGps(m0.lat, m0.lng, c.latitude, c.longitude) > Math.max(40, 3 * Math.max(acc, m0.acc)))
-      gpsPts = [];                                         // déplacement réel : on repart de ce point
-  }
-  gpsPts.push({ p, acc, t: now });
-  if (gpsPts.length > 8) gpsPts.shift();
-  const m = moyenneGps(gpsPts);
-  gpsPos = { coords: { latitude: m.lat, longitude: m.lng, accuracy: m.acc, altitude: c.altitude }, timestamp: now };
-  const q = qualiteGps(m.acc);
-  gpsEls.lat.textContent = coordGps(m.lat, "N", "S");
-  gpsEls.lng.textContent = coordGps(m.lng, "E", "O");
-  gpsEls.acc.textContent = "± " + (m.acc < 10 ? m.acc.toFixed(1).replace(".", ",") : Math.round(m.acc)) + " m · " + q;
+  gpsPos = { coords: { latitude: c.latitude, longitude: c.longitude, accuracy: acc, altitude: c.altitude }, timestamp: now };
+  const q = qualiteGps(acc);
+  gpsEls.lat.textContent = coordGps(c.latitude, "N", "S");
+  gpsEls.lng.textContent = coordGps(c.longitude, "E", "O");
+  gpsEls.acc.textContent = "± " + (acc < 10 ? acc.toFixed(1).replace(".", ",") : Math.round(acc)) + " m · " + q;
   gpsEls.alt.textContent = (c.altitude != null && isFinite(c.altitude) ? Math.round(c.altitude) + " m" : "–");
   gpsEls.heure.textContent = new Date(now).toLocaleTimeString("fr-FR");
-  const lissage = m.n > 1 ? " (lissée sur " + m.n + " relevés)" : "";
-  etatGps(m.acc > 100
-    ? "Position reçue mais précision faible" + lissage + " : activez la localisation précise ou sortez à découvert, le suivi continue."
-    : "Position reçue — précision " + q + lissage + ".");
+  etatGps(acc > 100
+    ? "Position reçue mais précision faible : activez la localisation précise ou sortez à découvert, le suivi continue."
+    : "Position reçue — précision " + q + ".");
   majMarqueurGps();
   majCibleGps();
 }
@@ -4561,7 +4538,7 @@ function marqueurCarte(map, mk, ll, coul, popup, rayon){
   return mk;
 }
 function popupGps(ll){
-  return `<b>Position GPS (lissée)</b><br>${coordGps(ll[0], "N", "S")} · ${coordGps(ll[1], "E", "O")}`;
+  return `<b>Position GPS</b><br>${coordGps(ll[0], "N", "S")} · ${coordGps(ll[1], "E", "O")}`;
 }
 function popupChoisi(){
   return `<b>Point à partager</b><br>${coordGps(gpsChoisi.lat, "N", "S")} · ${coordGps(gpsChoisi.lng, "E", "O")}`;
@@ -4675,7 +4652,6 @@ function demarrerGps(){
     return;
   }
   if (gpsWatch !== null) return;
-  gpsPts = [];
   etatGps("Recherche du signal GPS…");
   gpsEls.start.textContent = "⏹ Arrêter";
   gpsEls.start.classList.add("actif");
