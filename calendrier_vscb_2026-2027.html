@@ -316,6 +316,16 @@
   html.sombre .brGrid thead th.selCol{background:#472b27;color:#fdba74}
   html.sombre .brGrid tr.sel td{background:#4c2922;color:#fdba74}
   html.sombre .brGrid tr.sel th{background:#502e25;color:#fdba74}
+  /* Outil fréquence cardiaque : zones % FC max et Karvonen */
+  .fcTableWrap{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .fcTable{width:100%;border-collapse:collapse;font-size:.78rem}
+  .fcTable th{color:var(--muted);font-weight:600;text-align:right;padding:5px 6px;border-bottom:1px solid var(--line)}
+  .fcTable th:first-child,.fcTable td:first-child{text-align:left}
+  .fcTable td{padding:5px 6px;text-align:right;border-bottom:1px solid rgba(148,163,184,.18);font-variant-numeric:tabular-nums}
+  .fcTable tr:last-child td{border-bottom:none}
+  .fcDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+  #fcMsg{margin:6px 0 0;font-size:.78rem;color:var(--sunday-ink);min-height:1.1em}
+  #fcResume{margin:6px 0 0;font-size:.78rem;color:var(--muted)}
   /* Mes parcours roulés — sauvegarde JSON des imports */
   #parcPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,460px);max-height:min(88vh,760px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
   #parcPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
@@ -1073,6 +1083,11 @@
         <span><b>Calcul de braquet</b><small>Braquet, développement et vitesse selon plateau, pignon et cadence</small></span>
         <span class="oi-chev" aria-hidden="true">›</span>
       </button>
+      <button class="outilItem" id="outilFc" type="button">
+        <span class="oi" aria-hidden="true">❤️</span>
+        <span><b>Fréquence cardiaque</b><small>5 zones de travail : % de FC max et méthode de Karvonen</small></span>
+        <span class="oi-chev" aria-hidden="true">›</span>
+      </button>
     </div>
     <div id="outilPressionVue" style="display:none">
       <h3>🛞 Pression des pneus</h3>
@@ -1178,6 +1193,29 @@
         <button class="btn" id="brReset" type="button">Valeurs par défaut</button>
         <span style="flex:1"></span>
         <button class="btn" id="brRetour" type="button">↩ Retour</button>
+      </div>
+    </div>
+    <div id="outilFcVue" style="display:none">
+      <h3>❤️ Fréquence cardiaque</h3>
+      <p class="note">Saisissez votre FC au repos et votre FC maximale : les 5 zones sont calculées en % de la FC max et par la méthode de Karvonen (réserve cardiaque).</p>
+      <div class="prForm">
+        <label for="fcRepo">FC au repos (bpm)</label>
+        <input type="number" id="fcRepo" min="30" max="110" step="1" value="60" inputmode="numeric">
+        <label for="fcMax">FC maximale (bpm)</label>
+        <input type="number" id="fcMax" min="100" max="230" step="1" value="180" inputmode="numeric">
+      </div>
+      <div class="fcTableWrap">
+        <table class="fcTable">
+          <thead><tr><th>Zone</th><th>%</th><th>% FC max</th><th>Karvonen</th></tr></thead>
+          <tbody id="fcTbody"></tbody>
+        </table>
+      </div>
+      <div id="fcMsg" role="alert"></div>
+      <div id="fcResume"></div>
+      <div class="prBtns">
+        <button class="btn" id="fcReset" type="button">Valeurs par défaut</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="fcRetour" type="button">↩ Retour</button>
       </div>
     </div>
   </div>
@@ -3859,9 +3897,10 @@ const outilsFond = document.getElementById("outilsFond");
 const outilsAccueil = document.getElementById("outilsAccueil");
 const outilPressionVue = document.getElementById("outilPressionVue");
 const outilBraquetVue = document.getElementById("outilBraquetVue");
+const outilFcVue = document.getElementById("outilFcVue");
 let outilsScrollY = 0;
 function montrerOutil(vue){               // vue = sous-panneau d'outil, ou null pour la liste
-  [outilPressionVue, outilBraquetVue].forEach(v => { if (v) v.style.display = v === vue ? "" : "none"; });
+  [outilPressionVue, outilBraquetVue, outilFcVue].forEach(v => { if (v) v.style.display = v === vue ? "" : "none"; });
   outilsAccueil.style.display = vue ? "none" : "";
   outilsPanel.scrollTop = 0;
 }
@@ -4143,6 +4182,72 @@ document.getElementById("brReset").onclick = () => {
   calculerBraquet();
 };
 chargerBraquet();
+
+// Outil fréquence cardiaque : 5 zones en % de FC max et méthode de Karvonen
+const FC = {
+  cle: "vscb_fc",
+  defaut: { repos: 60, max: 180 },
+  zones: [
+    { n: 1, nom: "Récupération", bas: 50, haut: 60, coul: "#38bdf8" },
+    { n: 2, nom: "Endurance", bas: 60, haut: 70, coul: "#22c55e" },
+    { n: 3, nom: "Tempo", bas: 70, haut: 80, coul: "#eab308" },
+    { n: 4, nom: "Seuil", bas: 80, haut: 90, coul: "#f97316" },
+    { n: 5, nom: "Maximum", bas: 90, haut: 100, coul: "#ef4444" }
+  ]
+};
+const fcEls = { repos: document.getElementById("fcRepo"), max: document.getElementById("fcMax") };
+function enregistrerFc(){
+  try { localStorage.setItem(FC.cle, JSON.stringify({ repos: fcEls.repos.value, max: fcEls.max.value })); } catch (e) {}
+}
+function calculerFc(){
+  const repos = Math.min(110, Math.max(30, Math.round(parseFloat(fcEls.repos.value) || FC.defaut.repos)));
+  const max = Math.min(230, Math.max(100, Math.round(parseFloat(fcEls.max.value) || FC.defaut.max)));
+  const msg = document.getElementById("fcMsg"), resume = document.getElementById("fcResume");
+  if (max <= repos) {
+    document.getElementById("fcTbody").innerHTML = "";
+    msg.textContent = "La FC maximale doit être supérieure à la FC au repos.";
+    resume.textContent = "";
+    enregistrerFc();
+    return;
+  }
+  msg.textContent = "";
+  const reserve = max - repos;                         // réserve cardiaque (Karvonen)
+  document.getElementById("fcTbody").innerHTML = FC.zones.map(z => {
+    const mb = Math.round(max * z.bas / 100), mh = Math.round(max * z.haut / 100);
+    const kb = Math.round(repos + reserve * z.bas / 100), kh = Math.round(repos + reserve * z.haut / 100);
+    return `<tr><td><span class="fcDot" style="background:${z.coul}"></span>Z${z.n} · ${z.nom}</td>` +
+      `<td>${z.bas}–${z.haut} %</td><td>${mb}–${mh} bpm</td><td>${kb}–${kh} bpm</td></tr>`;
+  }).join("");
+  resume.textContent = `Réserve cardiaque : ${reserve} bpm (FC max − FC repos). Karvonen = FC repos + % × réserve.`;
+  enregistrerFc();
+}
+function chargerFc(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(FC.cle) || "null"); } catch (e) {}
+  d = d || {};
+  if (d.repos) fcEls.repos.value = d.repos;
+  if (d.max) fcEls.max.value = d.max;
+  calculerFc();
+}
+["repos","max"].forEach(k => {
+  fcEls[k].addEventListener("input", calculerFc);
+  fcEls[k].addEventListener("change", calculerFc);
+});
+document.getElementById("outilFc").onclick = () => {
+  montrerOutil(outilFcVue);
+  try { fcEls.repos.focus({ preventScroll: true }); } catch (e) {}
+};
+document.getElementById("fcRetour").onclick = () => {
+  montrerOutil(null);
+  const b = document.getElementById("outilFc");
+  if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+};
+document.getElementById("fcReset").onclick = () => {
+  fcEls.repos.value = String(FC.defaut.repos);
+  fcEls.max.value = String(FC.defaut.max);
+  calculerFc();
+};
+chargerFc();
 
 // ---- Mes parcours roulés : liste + sauvegarde / chargement JSON des imports ----
 const parcPanel = document.getElementById("parcPanel");
