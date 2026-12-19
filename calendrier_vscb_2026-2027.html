@@ -323,6 +323,22 @@
   .fcTable th:first-child,.fcTable td:first-child{text-align:left}
   .fcTable td{padding:5px 6px;text-align:right;border-bottom:1px solid rgba(148,163,184,.18);font-variant-numeric:tabular-nums}
   .fcTable tr:last-child td{border-bottom:none}
+  /* Chaque zone surlignée de sa couleur (fond + filet gauche) */
+  .fcTable tr.fc-z1 td{background:rgba(56,189,248,.14)}
+  .fcTable tr.fc-z2 td{background:rgba(34,197,94,.14)}
+  .fcTable tr.fc-z3 td{background:rgba(234,179,8,.16)}
+  .fcTable tr.fc-z4 td{background:rgba(249,115,22,.14)}
+  .fcTable tr.fc-z5 td{background:rgba(239,68,68,.14)}
+  .fcTable tr.fc-z1 td:first-child{box-shadow:inset 3px 0 0 #38bdf8}
+  .fcTable tr.fc-z2 td:first-child{box-shadow:inset 3px 0 0 #22c55e}
+  .fcTable tr.fc-z3 td:first-child{box-shadow:inset 3px 0 0 #eab308}
+  .fcTable tr.fc-z4 td:first-child{box-shadow:inset 3px 0 0 #f97316}
+  .fcTable tr.fc-z5 td:first-child{box-shadow:inset 3px 0 0 #ef4444}
+  html.sombre .fcTable tr.fc-z1 td{background:rgba(56,189,248,.2)}
+  html.sombre .fcTable tr.fc-z2 td{background:rgba(34,197,94,.2)}
+  html.sombre .fcTable tr.fc-z3 td{background:rgba(234,179,8,.22)}
+  html.sombre .fcTable tr.fc-z4 td{background:rgba(249,115,22,.2)}
+  html.sombre .fcTable tr.fc-z5 td{background:rgba(239,68,68,.2)}
   .fcDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
   #fcMsg{margin:6px 0 0;font-size:.78rem;color:var(--sunday-ink);min-height:1.1em}
   #fcResume{margin:6px 0 0;font-size:.78rem;color:var(--muted)}
@@ -4215,7 +4231,7 @@ function calculerFc(){
   document.getElementById("fcTbody").innerHTML = FC.zones.map(z => {
     const mb = Math.round(max * z.bas / 100), mh = Math.round(max * z.haut / 100);
     const kb = Math.round(repos + reserve * z.bas / 100), kh = Math.round(repos + reserve * z.haut / 100);
-    return `<tr><td><span class="fcDot" style="background:${z.coul}"></span>Z${z.n} · ${z.nom}</td>` +
+    return `<tr class="fc-z${z.n}"><td><span class="fcDot" style="background:${z.coul}"></span>Z${z.n} · ${z.nom}</td>` +
       `<td>${z.bas}–${z.haut} %</td><td>${mb}–${mh} bpm</td><td>${kb}–${kh} bpm</td></tr>`;
   }).join("");
   resume.textContent = `Réserve cardiaque : ${reserve} bpm (FC max − FC repos). Karvonen = FC repos + % × réserve.`;
