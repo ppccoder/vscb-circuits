@@ -342,6 +342,22 @@
   .fcDot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
   #fcMsg{margin:6px 0 0;font-size:.78rem;color:var(--sunday-ink);min-height:1.1em}
   #fcResume{margin:6px 0 0;font-size:.78rem;color:var(--muted)}
+  /* Outil position GPS : relevé et partage */
+  #gpsStart{display:flex;width:100%;justify-content:center}
+  #gpsStart.actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+  html.sombre #gpsStart.actif{background:#2563eb;border-color:#60a5fa;color:#fff}
+  .gpsEtat{margin-top:8px;font-size:.78rem;color:var(--muted);min-height:2.2em}
+  .gpsGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:10px}
+  .gpsGrid>div{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:0}
+  .gpsGrid>div:last-child{grid-column:1/-1}
+  .gpsLab{display:block;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .gpsVal{display:block;font-size:.86rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .gpsBtns{display:flex;gap:8px;margin-top:10px}
+  .gpsBtns .btn{flex:1 1 0}
+  .gpsBtns .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .gpsLien{display:inline-block;margin-top:8px;font-size:.8rem;color:var(--accent-ink);font-weight:600}
+  .gpsLien[hidden]{display:none}
+  html.sombre .gpsGrid>div{background:rgba(20,29,47,.88);border-color:#334155}
   /* Mes parcours roulés — sauvegarde JSON des imports */
   #parcPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,460px);max-height:min(88vh,760px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
   #parcPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
@@ -1104,6 +1120,11 @@
         <span><b>Fréquence cardiaque</b><small>5 zones de travail : % de FC max et méthode de Karvonen</small></span>
         <span class="oi-chev" aria-hidden="true">›</span>
       </button>
+      <button class="outilItem" id="outilGps" type="button">
+        <span class="oi" aria-hidden="true">📍</span>
+        <span><b>Ma position GPS</b><small>Afficher sa position et la partager (GPS activé)</small></span>
+        <span class="oi-chev" aria-hidden="true">›</span>
+      </button>
     </div>
     <div id="outilPressionVue" style="display:none">
       <h3>🛞 Pression des pneus</h3>
@@ -1232,6 +1253,28 @@
         <button class="btn" id="fcReset" type="button">Valeurs par défaut</button>
         <span style="flex:1"></span>
         <button class="btn" id="fcRetour" type="button">↩ Retour</button>
+      </div>
+    </div>
+    <div id="outilGpsVue" style="display:none">
+      <h3>📍 Ma position GPS</h3>
+      <p class="note">Activez le GPS du téléphone, puis « Activer le GPS » et autorisez la localisation. La position n'est ni enregistrée ni envoyée : elle sert seulement à l'afficher et à la partager.</p>
+      <button class="btn" id="gpsStart" type="button">📍 Activer le GPS</button>
+      <div id="gpsEtat" class="gpsEtat" role="status" aria-live="polite">GPS inactif.</div>
+      <div class="gpsGrid">
+        <div><span class="gpsLab">Latitude</span><span class="gpsVal" id="gpsLat">–</span></div>
+        <div><span class="gpsLab">Longitude</span><span class="gpsVal" id="gpsLng">–</span></div>
+        <div><span class="gpsLab">Précision</span><span class="gpsVal" id="gpsAcc">–</span></div>
+        <div><span class="gpsLab">Altitude</span><span class="gpsVal" id="gpsAlt">–</span></div>
+        <div><span class="gpsLab">Relevé à</span><span class="gpsVal" id="gpsHeure">–</span></div>
+      </div>
+      <div class="gpsBtns">
+        <button class="btn" id="gpsShare" type="button" disabled title="Partager la position (partage du système)">📤 Partager</button>
+        <button class="btn" id="gpsCopy" type="button" disabled title="Copier le lien et les coordonnées">📋 Copier le lien</button>
+      </div>
+      <a id="gpsLien" class="gpsLien" href="#" target="_blank" rel="noopener" hidden>Ouvrir dans OpenStreetMap ↗</a>
+      <div class="prBtns">
+        <span style="flex:1"></span>
+        <button class="btn" id="gpsRetour" type="button">↩ Retour</button>
       </div>
     </div>
   </div>
@@ -1833,6 +1876,7 @@ function restaurerVue(s){
   const op0 = document.getElementById("outilsPanel"); if (op0) op0.style.display = "none";
   const of0 = document.getElementById("outilsFond"); if (of0) of0.classList.remove("open");
   document.body.classList.remove("outils-active");
+  arreterGps();
   ariaOuvre(document.getElementById("outilsBtn"), false);
   if (!document.body.classList.contains("jours-active")) document.body.style.top = "";
   const vf0 = document.getElementById("ventFond"); if (vf0) vf0.classList.remove("open");
@@ -3914,9 +3958,11 @@ const outilsAccueil = document.getElementById("outilsAccueil");
 const outilPressionVue = document.getElementById("outilPressionVue");
 const outilBraquetVue = document.getElementById("outilBraquetVue");
 const outilFcVue = document.getElementById("outilFcVue");
+const outilGpsVue = document.getElementById("outilGpsVue");
 let outilsScrollY = 0;
 function montrerOutil(vue){               // vue = sous-panneau d'outil, ou null pour la liste
-  [outilPressionVue, outilBraquetVue, outilFcVue].forEach(v => { if (v) v.style.display = v === vue ? "" : "none"; });
+  if (vue !== outilGpsVue) arreterGps();  // quitter l'outil GPS coupe la localisation
+  [outilPressionVue, outilBraquetVue, outilFcVue, outilGpsVue].forEach(v => { if (v) v.style.display = v === vue ? "" : "none"; });
   outilsAccueil.style.display = vue ? "none" : "";
   outilsPanel.scrollTop = 0;
 }
@@ -4054,6 +4100,7 @@ function ouvrirOutils(){
   if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
 }
 function fermerOutils(){
+  arreterGps();
   outilsPanel.style.display = "none";
   outilsFond.classList.remove("open");
   document.body.classList.remove("outils-active");
@@ -4264,6 +4311,110 @@ document.getElementById("fcReset").onclick = () => {
   calculerFc();
 };
 chargerFc();
+
+// Outil position GPS : lecture, affichage et partage de la position (rien n'est enregistré)
+let gpsWatch = null, gpsPos = null;
+const gpsEls = {
+  start: document.getElementById("gpsStart"), etat: document.getElementById("gpsEtat"),
+  lat: document.getElementById("gpsLat"), lng: document.getElementById("gpsLng"),
+  acc: document.getElementById("gpsAcc"), alt: document.getElementById("gpsAlt"),
+  heure: document.getElementById("gpsHeure"), share: document.getElementById("gpsShare"),
+  copy: document.getElementById("gpsCopy"), lien: document.getElementById("gpsLien")
+};
+function coordGps(v, pos, neg){
+  return Math.abs(v).toFixed(5).replace(".", ",") + " ° " + (v >= 0 ? pos : neg);
+}
+function lienGps(p){
+  const lat = p.coords.latitude.toFixed(5), lng = p.coords.longitude.toFixed(5);
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
+}
+function texteGps(p){
+  return `Ma position : ${coordGps(p.coords.latitude, "N", "S")}, ${coordGps(p.coords.longitude, "E", "O")}\n${lienGps(p)}`;
+}
+function majBoutonsGps(){
+  const on = !!gpsPos;
+  gpsEls.share.disabled = !on;
+  gpsEls.copy.disabled = !on;
+}
+function majGps(p){
+  gpsPos = p;
+  const c = p.coords;
+  gpsEls.lat.textContent = coordGps(c.latitude, "N", "S");
+  gpsEls.lng.textContent = coordGps(c.longitude, "E", "O");
+  gpsEls.acc.textContent = (c.accuracy != null ? "± " + Math.round(c.accuracy) + " m" : "–");
+  gpsEls.alt.textContent = (c.altitude != null && isFinite(c.altitude) ? Math.round(c.altitude) + " m" : "–");
+  gpsEls.heure.textContent = new Date(p.timestamp).toLocaleTimeString("fr-FR");
+  gpsEls.lien.href = lienGps(p);
+  gpsEls.lien.hidden = false;
+  gpsEls.etat.textContent = "Position reçue — suivi actif.";
+  majBoutonsGps();
+}
+function erreurGps(err){
+  arreterGps();
+  const m = {
+    1: "Localisation refusée : autorisez l'accès à la position dans les réglages du navigateur, puis réessayez.",
+    2: "Position indisponible : le GPS n'est pas activé ou le signal est trop faible.",
+    3: "Délai dépassé : activez le GPS, sortez à découvert et réessayez."
+  };
+  gpsEls.etat.textContent = m[err && err.code] || "Impossible d'obtenir la position.";
+}
+function arreterGps(){
+  if (gpsWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch = null;
+  const b = document.getElementById("gpsStart");
+  if (b){ b.textContent = "📍 Activer le GPS"; b.classList.remove("actif"); }
+  const e = document.getElementById("gpsEtat");
+  if (e) e.textContent = gpsPos ? "Suivi arrêté — dernière position affichée." : "GPS inactif.";
+}
+async function partagerGps(){
+  if (!gpsPos) return;
+  const p = gpsPos, txt = texteGps(p), lien = lienGps(p);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Ma position", text: txt, url: lien });
+      gpsEls.etat.textContent = "Position partagée.";
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  copierGps();
+}
+async function copierGps(){
+  if (!gpsPos) return;
+  try {
+    await navigator.clipboard.writeText(texteGps(gpsPos));
+    gpsEls.etat.textContent = "Lien et coordonnées copiés — collez-les dans un message.";
+  } catch (e) {
+    gpsEls.etat.textContent = "Copie impossible ici : utilisez « Partager » ou le lien OpenStreetMap.";
+  }
+}
+function demarrerGps(){
+  if (!navigator.geolocation || !window.isSecureContext) {
+    gpsEls.etat.textContent = "Géolocalisation indisponible : ouvrez le site en HTTPS (GitHub Pages) et autorisez la localisation.";
+    return;
+  }
+  if (gpsWatch !== null) return;
+  gpsEls.etat.textContent = "Recherche du signal GPS…";
+  gpsEls.start.textContent = "⏹ Arrêter";
+  gpsEls.start.classList.add("actif");
+  gpsWatch = navigator.geolocation.watchPosition(majGps, erreurGps, {
+    enableHighAccuracy: true, maximumAge: 5000, timeout: 20000
+  });
+}
+gpsEls.start.onclick = () => { if (gpsWatch !== null) arreterGps(); else demarrerGps(); };
+gpsEls.share.onclick = partagerGps;
+gpsEls.copy.onclick = copierGps;
+document.getElementById("outilGps").onclick = () => {
+  montrerOutil(outilGpsVue);
+  try { gpsEls.start.focus({ preventScroll: true }); } catch (e) {}
+};
+document.getElementById("gpsRetour").onclick = () => {
+  montrerOutil(null);
+  const b = document.getElementById("outilGps");
+  if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+};
+majBoutonsGps();
 
 // ---- Mes parcours roulés : liste + sauvegarde / chargement JSON des imports ----
 const parcPanel = document.getElementById("parcPanel");
