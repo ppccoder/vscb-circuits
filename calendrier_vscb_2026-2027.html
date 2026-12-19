@@ -280,6 +280,22 @@
   #prInfo{display:block;margin-top:8px;font-size:.75rem;color:var(--muted);line-height:1.4}
   .prBtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .prBtns .btn{min-width:0}
+  /* Outil braquet : 3 résultats + tableau des pignons */
+  .brRes{display:flex;gap:8px}
+  .brRes .prCard{padding:9px 4px}
+  .brRes .prBar{font-size:1.25rem}
+  .brSub{font-size:.74rem;color:var(--muted)}
+  .brTableWrap{max-height:180px;overflow-y:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+  .brTable{width:100%;border-collapse:collapse;font-size:.8rem}
+  .brTable th{position:sticky;top:0;background:#f1f5f9;color:var(--muted);font-weight:600;text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}
+  .brTable th:first-child,.brTable td:first-child{text-align:left}
+  .brTable td{padding:4px 8px;text-align:right;border-bottom:1px solid rgba(148,163,184,.18);font-variant-numeric:tabular-nums}
+  .brTable tr.sel td{background:rgba(234,88,12,.12);color:var(--accent-ink);font-weight:700}
+  .brTable tr:last-child td{border-bottom:none}
+  html.sombre .brTable th{background:#141d2f;color:#a9b6c8}
+  html.sombre .brTable td{border-bottom-color:#26334c;color:#e2e8f0}
+  html.sombre .brTableWrap{border-color:#334155}
+  html.sombre .brTable tr.sel td{background:rgba(234,88,12,.22);color:#fdba74}
   /* Mes parcours roulés — sauvegarde JSON des imports */
   #parcPanel{display:none;flex-direction:column;position:fixed;z-index:1200;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,460px);max-height:min(88vh,760px);overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 12px 40px rgba(20,30,45,.28);padding:14px 16px 16px}
   #parcPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
@@ -1032,6 +1048,11 @@
         <span><b>Pression des pneus</b><small>Pression conseillée avant / arrière (bar et psi)</small></span>
         <span class="oi-chev" aria-hidden="true">›</span>
       </button>
+      <button class="outilItem" id="outilBraquet" type="button">
+        <span class="oi" aria-hidden="true">⚙️</span>
+        <span><b>Calcul de braquet</b><small>Braquet, développement et vitesse selon plateau, pignon et cadence</small></span>
+        <span class="oi-chev" aria-hidden="true">›</span>
+      </button>
     </div>
     <div id="outilPressionVue" style="display:none">
       <h3>🛞 Pression des pneus</h3>
@@ -1075,6 +1096,49 @@
         <button class="btn" id="prReset" type="button">Valeurs par défaut</button>
         <span style="flex:1"></span>
         <button class="btn" id="prRetour" type="button">↩ Retour</button>
+      </div>
+    </div>
+    <div id="outilBraquetVue" style="display:none">
+      <h3>⚙️ Calcul de braquet</h3>
+      <p class="note">Braquet (plateau / pignon), développement (m par tour) et vitesse pour la cadence choisie.</p>
+      <div class="prForm">
+        <label for="brRoue">Roue</label>
+        <select id="brRoue">
+          <option value="2099">700×23 (2,10 m)</option>
+          <option value="2111" selected>700×25 (2,11 m)</option>
+          <option value="2130">700×28 (2,13 m)</option>
+          <option value="2155">700×32 (2,16 m)</option>
+          <option value="2174">700×35 (2,17 m)</option>
+          <option value="2205">700×40 (2,21 m)</option>
+          <option value="2237">700×45 (2,24 m)</option>
+          <option value="2070">26×2.0 (2,07 m)</option>
+          <option value="2168">27.5×2.1 (2,17 m)</option>
+          <option value="2218">27.5×2.4 (2,22 m)</option>
+          <option value="2287">29×2.1 (2,29 m)</option>
+          <option value="2337">29×2.4 (2,34 m)</option>
+        </select>
+        <label for="brCadence">Cadence (tr/min)</label>
+        <input type="number" id="brCadence" min="20" max="180" step="1" value="80" inputmode="numeric">
+        <label for="brPlateau">Plateau (dents)</label>
+        <select id="brPlateau"></select>
+        <label for="brPignon">Pignon (dents)</label>
+        <select id="brPignon"></select>
+      </div>
+      <div class="brRes" aria-live="polite">
+        <div class="prCard"><div class="prPos">Braquet</div><div class="prBar" id="brRatio">–</div><div class="brSub" id="brRatioSub">–</div></div>
+        <div class="prCard"><div class="prPos">Développement</div><div class="prBar" id="brDev">–</div><div class="brSub">m / tour</div></div>
+        <div class="prCard"><div class="prPos">Vitesse</div><div class="prBar" id="brVit">–</div><div class="brSub">km/h</div></div>
+      </div>
+      <div class="brTableWrap" aria-label="Tous les pignons pour ce plateau">
+        <table class="brTable">
+          <thead><tr><th>Pignon</th><th>Braquet</th><th>Dév. (m)</th><th>Vitesse (km/h)</th></tr></thead>
+          <tbody id="brTbody"></tbody>
+        </table>
+      </div>
+      <div class="prBtns">
+        <button class="btn" id="brReset" type="button">Valeurs par défaut</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="brRetour" type="button">↩ Retour</button>
       </div>
     </div>
   </div>
@@ -3755,7 +3819,13 @@ const outilsPanel = document.getElementById("outilsPanel");
 const outilsFond = document.getElementById("outilsFond");
 const outilsAccueil = document.getElementById("outilsAccueil");
 const outilPressionVue = document.getElementById("outilPressionVue");
+const outilBraquetVue = document.getElementById("outilBraquetVue");
 let outilsScrollY = 0;
+function montrerOutil(vue){               // vue = sous-panneau d'outil, ou null pour la liste
+  [outilPressionVue, outilBraquetVue].forEach(v => { if (v) v.style.display = v === vue ? "" : "none"; });
+  outilsAccueil.style.display = vue ? "none" : "";
+  outilsPanel.scrollTop = 0;
+}
 const PRESSION = {
   cle: "vscb_pression",
   sections: { route:[23,25,28,30,32,35], gravel:[32,35,38,40,45,50], vtt:[50,54,57,61,66], ville:[32,35,37,40,45,50] },
@@ -3858,15 +3928,11 @@ document.getElementById("prReset").onclick = () => {
   calculerPression();
 };
 document.getElementById("outilPression").onclick = () => {
-  outilsAccueil.style.display = "none";
-  outilPressionVue.style.display = "";
-  outilsPanel.scrollTop = 0;
+  montrerOutil(outilPressionVue);
   try { prEls.poids.focus({ preventScroll: true }); } catch (e) {}
 };
 document.getElementById("prRetour").onclick = () => {
-  outilsAccueil.style.display = "";
-  outilPressionVue.style.display = "none";
-  outilsPanel.scrollTop = 0;
+  montrerOutil(null);
   const b = document.getElementById("outilPression");
   if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
 };
@@ -3882,14 +3948,12 @@ function ajusterOutilsHauteur(){
 function ouvrirOutils(){
   if (statsOpen) fermerStats();
   if (ventPanel.style.display === "flex") fermerVent(true);
-  outilsAccueil.style.display = "";
-  outilPressionVue.style.display = "none";
+  montrerOutil(null);
   outilsScrollY = window.scrollY || document.documentElement.scrollTop || 0;
   document.body.style.top = -outilsScrollY + "px";
   document.body.classList.add("outils-active");
   outilsFond.classList.add("open");
   outilsPanel.style.display = "flex";
-  outilsPanel.scrollTop = 0;
   ajusterOutilsHauteur();
   ariaOuvre(outilsBtn, true);
   const b = document.getElementById("outilPression");
@@ -3926,6 +3990,80 @@ outilsPanel.addEventListener("keydown", e => {
   else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
 });
 chargerPression();
+
+// Outil braquet : braquet, développement et vitesse (plateau / pignon × circonférence × cadence)
+const BR = {
+  cle: "vscb_braquet",
+  plateaux: [28,30,32,34,36,38,39,40,42,44,46,48,50,52,53,54],
+  pignons: [10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,30,32,34,36],
+  defaut: { roue: 2111, cadence: 80, plateau: 50, pignon: 19 }
+};
+const brEls = {
+  roue: document.getElementById("brRoue"), cadence: document.getElementById("brCadence"),
+  plateau: document.getElementById("brPlateau"), pignon: document.getElementById("brPignon")
+};
+brEls.plateau.innerHTML = BR.plateaux.map(n => `<option value="${n}">${n}</option>`).join("");
+brEls.pignon.innerHTML = BR.pignons.map(n => `<option value="${n}">${n}</option>`).join("");
+function enregistrerBraquet(){
+  try {
+    localStorage.setItem(BR.cle, JSON.stringify({
+      roue: brEls.roue.value, cadence: brEls.cadence.value,
+      plateau: brEls.plateau.value, pignon: brEls.pignon.value
+    }));
+  } catch (e) {}
+}
+function calculerBraquet(){
+  const cir = parseFloat(brEls.roue.value) || 2111;                     // circonférence de roue en mm
+  const cadence = Math.min(180, Math.max(20, parseFloat(brEls.cadence.value) || 80));   // tr/min
+  const plateau = parseInt(brEls.plateau.value, 10) || 50;
+  const pignon = parseInt(brEls.pignon.value, 10) || 19;
+  const ratio = plateau / pignon;
+  const dev = ratio * cir / 1000;                                       // m par tour de pédalier
+  const vit = dev * cadence * 60 / 1000;                                // km/h
+  const fr = (v, d) => v.toFixed(d).replace(".", ",");
+  document.getElementById("brRatio").textContent = fr(ratio, 2);
+  document.getElementById("brRatioSub").textContent = `${plateau} / ${pignon}`;
+  document.getElementById("brDev").textContent = fr(dev, 2);
+  document.getElementById("brVit").textContent = fr(vit, 1);
+  document.getElementById("brTbody").innerHTML = BR.pignons.map(n => {
+    const r = plateau / n, d = r * cir / 1000, v = d * cadence * 60 / 1000;
+    return `<tr${n === pignon ? ' class="sel"' : ""}><td>${n}</td><td>${fr(r, 2)}</td><td>${fr(d, 2)}</td><td>${fr(v, 1)}</td></tr>`;
+  }).join("");
+  enregistrerBraquet();
+}
+function chargerBraquet(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(BR.cle) || "null"); } catch (e) {}
+  d = d || {};
+  const roue = String(d.roue);
+  brEls.roue.value = [...brEls.roue.options].some(o => o.value === roue) ? roue : String(BR.defaut.roue);
+  if (d.cadence) brEls.cadence.value = d.cadence;
+  const pl = parseInt(d.plateau, 10), pg = parseInt(d.pignon, 10);
+  brEls.plateau.value = BR.plateaux.includes(pl) ? String(pl) : String(BR.defaut.plateau);
+  brEls.pignon.value = BR.pignons.includes(pg) ? String(pg) : String(BR.defaut.pignon);
+  calculerBraquet();
+}
+["roue","cadence","plateau","pignon"].forEach(k => {
+  brEls[k].addEventListener("input", calculerBraquet);
+  brEls[k].addEventListener("change", calculerBraquet);
+});
+document.getElementById("outilBraquet").onclick = () => {
+  montrerOutil(outilBraquetVue);
+  try { brEls.plateau.focus({ preventScroll: true }); } catch (e) {}
+};
+document.getElementById("brRetour").onclick = () => {
+  montrerOutil(null);
+  const b = document.getElementById("outilBraquet");
+  if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+};
+document.getElementById("brReset").onclick = () => {
+  brEls.roue.value = String(BR.defaut.roue);
+  brEls.cadence.value = String(BR.defaut.cadence);
+  brEls.plateau.value = String(BR.defaut.plateau);
+  brEls.pignon.value = String(BR.defaut.pignon);
+  calculerBraquet();
+};
+chargerBraquet();
 
 // ---- Mes parcours roulés : liste + sauvegarde / chargement JSON des imports ----
 const parcPanel = document.getElementById("parcPanel");
