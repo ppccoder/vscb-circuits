@@ -4126,7 +4126,6 @@ document.getElementById("prReset").onclick = () => {
 };
 document.getElementById("outilPression").onclick = () => {
   montrerOutil(outilPressionVue);
-  try { prEls.poids.focus({ preventScroll: true }); } catch (e) {}
 };
 document.getElementById("prRetour").onclick = () => {
   montrerOutil(null);
@@ -4285,7 +4284,6 @@ brModeBtns.forEach(b => b.onclick = () => {
 });
 document.getElementById("outilBraquet").onclick = () => {
   montrerOutil(outilBraquetVue);
-  try { brEls.plateau.focus({ preventScroll: true }); } catch (e) {}
 };
 document.getElementById("brRetour").onclick = () => {
   montrerOutil(null);
@@ -4356,7 +4354,6 @@ function chargerFc(){
 });
 document.getElementById("outilFc").onclick = () => {
   montrerOutil(outilFcVue);
-  try { fcEls.repos.focus({ preventScroll: true }); } catch (e) {}
 };
 document.getElementById("fcRetour").onclick = () => {
   montrerOutil(null);
