@@ -824,6 +824,14 @@
   html.sombre #fabAdd{background:#2563eb}
   html.sombre #fabAdd:hover{background:#38bdf8}
   @media print{ #fabAdd{display:none !important} }
+  /* Bouton flottant SOS : accès direct à l'appel d'urgence depuis l'écran principal */
+  #sosBtn{display:none;position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:1100;width:56px;height:56px;border:0;border-radius:50%;background:#c0392b;color:#fff;font:800 .92rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 22px rgba(192,57,43,.42);align-items:center;justify-content:center;transition:background .15s,transform .15s,box-shadow .15s}
+  body.vue-active #sosBtn{display:flex}
+  #sosBtn:hover{background:#e74c3c;transform:translateY(-2px);box-shadow:0 12px 28px rgba(231,76,60,.48)}
+  #sosBtn:active{transform:translateY(0)}
+  html.sombre #sosBtn{background:#dc2626}
+  html.sombre #sosBtn:hover{background:#ef4444}
+  @media print{ #sosBtn{display:none !important} }
   /* Boutons de vue dans toolbar */
   #vueBtn.actif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
 
@@ -1110,6 +1118,7 @@
   <div id="circView"></div>
   <div id="vueView"></div>
   <button type="button" id="fabAdd" title="Ajouter un circuit" aria-label="Ajouter un circuit" aria-haspopup="dialog">+</button>
+  <button type="button" id="sosBtn" title="Appel d'urgence : 15, 17, 18, 112" aria-label="SOS — appel d'urgence" aria-haspopup="dialog" aria-expanded="false">SOS</button>
   <div id="statsView" aria-label="Statistiques des sorties">
     <div class="st-banner">
       <div class="st-top">
@@ -1982,6 +1991,7 @@ function restaurerVue(s){
   document.body.classList.remove("outils-active");
   arreterGps();
   ariaOuvre(document.getElementById("outilsBtn"), false);
+  ariaOuvre(document.getElementById("sosBtn"), false);
   if (!document.body.classList.contains("jours-active")) document.body.style.top = "";
   const vf0 = document.getElementById("ventFond"); if (vf0) vf0.classList.remove("open");
   ventAvant = null;
@@ -4056,6 +4066,7 @@ majVent();
 
 // ---- Outils : liste extensible + calculateur de pression des pneus ----
 const outilsBtn = document.getElementById("outilsBtn");
+const sosBtn = document.getElementById("sosBtn");
 const outilsPanel = document.getElementById("outilsPanel");
 const outilsFond = document.getElementById("outilsFond");
 const outilsAccueil = document.getElementById("outilsAccueil");
@@ -4065,6 +4076,7 @@ const outilBraquetVue = document.getElementById("outilBraquetVue");
 const outilFcVue = document.getElementById("outilFcVue");
 const outilGpsVue = document.getElementById("outilGpsVue");
 let outilsScrollY = 0;
+let outilsDeclencheur = outilsBtn;
 function montrerOutil(vue){               // vue = sous-panneau d'outil, ou null pour la liste
   if (vue !== outilGpsVue){ arreterGps(); if (typeof fermerAjustGps === "function") fermerAjustGps(false); }
   [outilUrgenceVue, outilPressionVue, outilBraquetVue, outilFcVue, outilGpsVue].forEach(v => { if (v) v.style.display = v === vue ? "" : "none"; });
@@ -4197,10 +4209,11 @@ function ajusterOutilsHauteur(){
   outilsPanel.style.maxHeight = Math.max(160, Math.round(dispo - 16)) + "px";
   outilsPanel.style.top = Math.round(haut + dispo / 2) + "px";
 }
-function ouvrirOutils(){
+function ouvrirOutils(vue, declencheur){
   if (statsOpen) fermerStats();
   if (ventPanel.style.display === "flex") fermerVent(true);
-  montrerOutil(null);
+  montrerOutil(vue || null);
+  outilsDeclencheur = declencheur || outilsBtn;
   outilsScrollY = window.scrollY || document.documentElement.scrollTop || 0;
   document.body.style.top = -outilsScrollY + "px";
   document.body.classList.add("outils-active");
@@ -4208,7 +4221,8 @@ function ouvrirOutils(){
   outilsPanel.style.display = "flex";
   ajusterOutilsHauteur();
   ariaOuvre(outilsBtn, true);
-  const b = document.getElementById("outilPression");
+  ariaOuvre(sosBtn, true);
+  const b = document.getElementById(vue === outilUrgenceVue ? "urgence15" : "outilPression");
   if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
 }
 function fermerOutils(){
@@ -4220,11 +4234,16 @@ function fermerOutils(){
   document.body.style.top = "";
   if (!document.body.classList.contains("jours-active")) window.scrollTo(0, outilsScrollY);
   ariaOuvre(outilsBtn, false);
-  try { outilsBtn.focus({ preventScroll: true }); } catch (e) {}
+  ariaOuvre(sosBtn, false);
+  try { outilsDeclencheur.focus({ preventScroll: true }); } catch (e) {}
 }
 outilsBtn.onclick = () => {
   if (outilsPanel.style.display === "flex") fermerOutils();
   else ouvrirOutils();
+};
+if (sosBtn) sosBtn.onclick = () => {
+  if (outilsPanel.style.display === "flex") fermerOutils();
+  else ouvrirOutils(outilUrgenceVue, sosBtn);
 };
 outilsFond.onclick = fermerOutils;
 document.getElementById("outilsClose").onclick = fermerOutils;
