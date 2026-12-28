@@ -319,6 +319,12 @@
   html.sombre .brGrid thead th.selCol{background:#472b27;color:#fdba74}
   html.sombre .brGrid tr.sel td{background:#4c2922;color:#fdba74}
   html.sombre .brGrid tr.sel th{background:#502e25;color:#fdba74}
+  /* Cases cliquables : choisissent le plateau (colonne) et le pignon (ligne) */
+  .brGrid tbody td{cursor:pointer}
+  .brGrid tbody td:hover{background:#fce9dd}
+  .brGrid tr.sel td:hover{background:#f7d5c3}
+  html.sombre .brGrid tbody td:hover{background:#3a2c33}
+  html.sombre .brGrid tr.sel td:hover{background:#5b322a}
   /* Outil fréquence cardiaque : zones % FC max et Karvonen */
   .fcTableWrap{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .fcTable{width:100%;border-collapse:collapse;font-size:.78rem}
@@ -1256,7 +1262,7 @@
     </div>
     <div id="outilBraquetVue" style="display:none">
       <h3>⚙️ Calcul de braquet</h3>
-      <p class="note">Braquet (plateau / pignon), développement (m par tour) et vitesse pour la cadence choisie.</p>
+      <p class="note">Braquet (plateau / pignon), développement (m par tour) et vitesse pour la cadence choisie. Un clic sur une case du tableau sélectionne le plateau et le pignon correspondants.</p>
       <div class="prForm">
         <label for="brRoue">Roue</label>
         <select id="brRoue">
@@ -4311,11 +4317,20 @@ function grilleBraquet(cir, cadence, plateau, pignon){
     const cells = cols.map(pl => {
       const r = pl / pg, d = r * cir / 1000, v = d * cadence * 60 / 1000;
       const txt = mode === "braquet" ? fr(r, 2) : mode === "dev" ? fr(d, 2) : fr(v, 1);
-      return `<td${pl === plateau ? ' class="selCol"' : ""}>${txt}</td>`;
+      return `<td${pl === plateau ? ' class="selCol"' : ""} data-pl="${pl}" data-pg="${pg}" title="Plateau ${pl} × pignon ${pg} — cliquer pour sélectionner">${txt}</td>`;
     }).join("");
     return `<tr${pg === pignon ? ' class="sel"' : ""}><th scope="row">${pg}</th>${cells}</tr>`;
   }).join("");
 }
+document.getElementById("brGridBody").addEventListener("click", e => {
+  const td = e.target.closest("td[data-pl][data-pg]");
+  if (!td) return;
+  const pl = parseInt(td.dataset.pl, 10), pg = parseInt(td.dataset.pg, 10);
+  if (!BR.plateaux.includes(pl) || !BR.pignons.includes(pg)) return;
+  brEls.plateau.value = String(pl);
+  brEls.pignon.value = String(pg);
+  calculerBraquet();
+});
 function calculerBraquet(){
   const cir = parseFloat(brEls.roue.value) || 2111;                     // circonférence de roue en mm
   const cadence = Math.min(180, Math.max(20, parseFloat(brEls.cadence.value) || 80));   // tr/min
