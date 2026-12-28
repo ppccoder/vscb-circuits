@@ -264,8 +264,11 @@
   #outilsPanel h3{margin:0 26px 4px 0;font-size:1.05rem}
   #outilsPanel .note{font-size:.78rem;color:var(--muted);margin:0 0 10px}
   #outilsPanel .vfermer{position:absolute;top:8px;right:10px;border:none;background:rgba(255,255,255,.6);border-radius:99px;width:28px;height:28px;font-size:14px;cursor:pointer;color:#33404a}
-  .outilItem{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:11px 12px;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer;transition:.15s}
+  .outilItem{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0 0 8px;padding:11px 12px;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:.9rem;text-decoration:none;cursor:pointer;transition:.15s}
   .outilItem:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .outilItem.outilUrgence{border-color:rgba(192,57,43,.5);background:#fdecea;color:#8f2418}
+  .outilItem.outilUrgence small{color:#9b2c1f}
+  .outilItem.outilUrgence:hover{border-color:#c0392b;background:#f9d6d2}
   .outilItem .oi{font-size:1.35rem;line-height:1;flex:0 0 auto}
   .outilItem b{display:block}
   .outilItem small{display:block;color:var(--muted);font-size:.75rem;font-weight:400}
@@ -904,6 +907,9 @@
   html.sombre #outilsPanel .vfermer{background:rgba(148,163,184,.16);color:#cbd5e1}
   html.sombre .outilItem{background:#141d2f;border-color:#334155;color:#e2e8f0}
   html.sombre .outilItem:hover{background:rgba(234,88,12,.2);border-color:#fb923c}
+  html.sombre .outilItem.outilUrgence{background:rgba(192,57,43,.22);border-color:rgba(248,113,113,.55);color:#fecaca}
+  html.sombre .outilItem.outilUrgence small{color:#fca5a5}
+  html.sombre .outilItem.outilUrgence:hover{background:rgba(192,57,43,.34);border-color:#f87171}
   html.sombre .prCard{background:rgba(234,88,12,.14);border-color:rgba(251,146,60,.4)}
   html.sombre #ventPanel,
   html.sombre #parcPanel{
@@ -1141,6 +1147,11 @@
     <div id="outilsAccueil">
       <h3>🧰 Outils</h3>
       <p class="note">Petits outils du club. Vos réglages restent mémorisés sur cet appareil.</p>
+      <a class="outilItem outilUrgence" id="outilUrgence" href="tel:15" title="Appeler le SAMU (15) — lance directement l'appel">
+        <span class="oi" aria-hidden="true">🚑</span>
+        <span><b>Appeler le 15 (SAMU)</b><small>En cas de chute : appuyez pour lancer directement l'appel</small></span>
+        <span class="oi-chev" aria-hidden="true">📞</span>
+      </a>
       <button class="outilItem" id="outilPression" type="button">
         <span class="oi" aria-hidden="true">🛞</span>
         <span><b>Pression des pneus</b><small>Pression conseillée avant / arrière (bar et psi)</small></span>
@@ -4189,7 +4200,7 @@ if (window.visualViewport) {
 outilsPanel.addEventListener("keydown", e => {
   if (e.key === "Escape") { e.preventDefault(); fermerOutils(); return; }
   if (e.key !== "Tab") return;
-  const f = [...outilsPanel.querySelectorAll("button, input, select, [tabindex]")].filter(el => !el.disabled && el.offsetParent !== null);
+  const f = [...outilsPanel.querySelectorAll("button, input, select, a[href], [tabindex]")].filter(el => !el.disabled && el.offsetParent !== null);
   if (!f.length) return;
   const premier = f[0], dernier = f[f.length - 1];
   if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
