@@ -1147,11 +1147,11 @@
     <div id="outilsAccueil">
       <h3>🧰 Outils</h3>
       <p class="note">Petits outils du club. Vos réglages restent mémorisés sur cet appareil.</p>
-      <a class="outilItem outilUrgence" id="outilUrgence" href="tel:15" title="Appeler le SAMU (15) — lance directement l'appel">
-        <span class="oi" aria-hidden="true">🚑</span>
-        <span><b>Appeler le 15 (SAMU)</b><small>En cas de chute : appuyez pour lancer directement l'appel</small></span>
-        <span class="oi-chev" aria-hidden="true">📞</span>
-      </a>
+      <button class="outilItem outilUrgence" id="outilUrgence" type="button">
+        <span class="oi" aria-hidden="true">🆘</span>
+        <span><b>Appel d'urgence</b><small>15 (SAMU), 17 (Police), 18 (Pompiers), 112 (Europe)</small></span>
+        <span class="oi-chev" aria-hidden="true">›</span>
+      </button>
       <button class="outilItem" id="outilPression" type="button">
         <span class="oi" aria-hidden="true">🛞</span>
         <span><b>Pression des pneus</b><small>Pression conseillée avant / arrière (bar et psi)</small></span>
@@ -1172,6 +1172,34 @@
         <span><b>Ma position GPS</b><small>Afficher sa position et la partager (GPS activé)</small></span>
         <span class="oi-chev" aria-hidden="true">›</span>
       </button>
+    </div>
+    <div id="outilUrgenceVue" style="display:none">
+      <h3>🆘 Appel d'urgence</h3>
+      <p class="note">En cas de chute ou d'accident, appuyez sur le numéro adapté : l'appel est lancé directement. Le 112 fonctionne depuis tout téléphone, même sans carte SIM.</p>
+      <a class="outilItem outilUrgence" id="urgence15" href="tel:15" title="Appeler le SAMU (15) — lance directement l'appel">
+        <span class="oi" aria-hidden="true">🚑</span>
+        <span><b>15 — SAMU</b><small>Urgence médicale</small></span>
+        <span class="oi-chev" aria-hidden="true">📞</span>
+      </a>
+      <a class="outilItem outilUrgence" id="urgence17" href="tel:17" title="Appeler la Police Secours (17) — lance directement l'appel">
+        <span class="oi" aria-hidden="true">🚓</span>
+        <span><b>17 — Police / Gendarmerie</b><small>Secours de police</small></span>
+        <span class="oi-chev" aria-hidden="true">📞</span>
+      </a>
+      <a class="outilItem outilUrgence" id="urgence18" href="tel:18" title="Appeler les pompiers (18) — lance directement l'appel">
+        <span class="oi" aria-hidden="true">🚒</span>
+        <span><b>18 — Pompiers</b><small>Secours et lutte contre l'incendie</small></span>
+        <span class="oi-chev" aria-hidden="true">📞</span>
+      </a>
+      <a class="outilItem outilUrgence" id="urgence112" href="tel:112" title="Appeler le numéro d'urgence européen (112) — lance directement l'appel">
+        <span class="oi" aria-hidden="true">🇪🇺</span>
+        <span><b>112 — Urgence européenne</b><small>Numéro unique, même sans carte SIM</small></span>
+        <span class="oi-chev" aria-hidden="true">📞</span>
+      </a>
+      <div class="prBtns">
+        <span style="flex:1"></span>
+        <button class="btn" id="urgenceRetour" type="button">↩ Retour</button>
+      </div>
     </div>
     <div id="outilPressionVue" style="display:none">
       <h3>🛞 Pression des pneus</h3>
@@ -4031,6 +4059,7 @@ const outilsBtn = document.getElementById("outilsBtn");
 const outilsPanel = document.getElementById("outilsPanel");
 const outilsFond = document.getElementById("outilsFond");
 const outilsAccueil = document.getElementById("outilsAccueil");
+const outilUrgenceVue = document.getElementById("outilUrgenceVue");
 const outilPressionVue = document.getElementById("outilPressionVue");
 const outilBraquetVue = document.getElementById("outilBraquetVue");
 const outilFcVue = document.getElementById("outilFcVue");
@@ -4038,7 +4067,7 @@ const outilGpsVue = document.getElementById("outilGpsVue");
 let outilsScrollY = 0;
 function montrerOutil(vue){               // vue = sous-panneau d'outil, ou null pour la liste
   if (vue !== outilGpsVue){ arreterGps(); if (typeof fermerAjustGps === "function") fermerAjustGps(false); }
-  [outilPressionVue, outilBraquetVue, outilFcVue, outilGpsVue].forEach(v => { if (v) v.style.display = v === vue ? "" : "none"; });
+  [outilUrgenceVue, outilPressionVue, outilBraquetVue, outilFcVue, outilGpsVue].forEach(v => { if (v) v.style.display = v === vue ? "" : "none"; });
   outilsAccueil.style.display = vue ? "none" : "";
   outilsPanel.scrollTop = 0;
 }
@@ -4142,6 +4171,14 @@ document.getElementById("prReset").onclick = () => {
   prEls.terrain.value = "lisse"; prEls.meteo.value = "sec"; prEls.montage.value = "chambre";
   majSectionsPression(null, true);
   calculerPression();
+};
+document.getElementById("outilUrgence").onclick = () => {
+  montrerOutil(outilUrgenceVue);
+};
+document.getElementById("urgenceRetour").onclick = () => {
+  montrerOutil(null);
+  const b = document.getElementById("outilUrgence");
+  if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
 };
 document.getElementById("outilPression").onclick = () => {
   montrerOutil(outilPressionVue);
