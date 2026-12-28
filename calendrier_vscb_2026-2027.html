@@ -319,6 +319,9 @@
   html.sombre .brGrid thead th.selCol{background:#472b27;color:#fdba74}
   html.sombre .brGrid tr.sel td{background:#4c2922;color:#fdba74}
   html.sombre .brGrid tr.sel th{background:#502e25;color:#fdba74}
+  /* Valeurs proches (± 0,1) de la case sélectionnée */
+  .brGrid tbody td.near{background:#dbeafe;color:#1e3a8a}
+  html.sombre .brGrid tbody td.near{background:#1e3a5f;color:#bfdbfe}
   /* Cases cliquables : choisissent le plateau (colonne) et le pignon (ligne) */
   .brGrid tbody td{cursor:pointer}
   .brGrid tbody td:hover{background:#fce9dd}
@@ -1262,7 +1265,7 @@
     </div>
     <div id="outilBraquetVue" style="display:none">
       <h3>⚙️ Calcul de braquet</h3>
-      <p class="note">Braquet (plateau / pignon), développement (m par tour) et vitesse pour la cadence choisie. Un clic sur une case du tableau sélectionne le plateau et le pignon correspondants.</p>
+      <p class="note">Braquet (plateau / pignon), développement (m par tour) et vitesse pour la cadence choisie. Un clic sur une case du tableau sélectionne le plateau et le pignon correspondants ; les cases à ± 0,1 de sa valeur sont surlignées en bleu pâle.</p>
       <div class="prForm">
         <label for="brRoue">Roue</label>
         <select id="brRoue">
@@ -4311,13 +4314,22 @@ function colonnesBraquet(plateau){
 }
 function grilleBraquet(cir, cadence, plateau, pignon){
   const cols = colonnesBraquet(plateau), mode = brMode, fr = (v, d) => v.toFixed(d).replace(".", ",");
+  const valeurCellule = (pl, pg) => {                 // valeur affichée, arrondie comme dans le tableau
+    const d = (pl / pg) * cir / 1000;
+    if (mode === "braquet") return Math.round((pl / pg) * 100) / 100;
+    if (mode === "dev") return Math.round(d * 100) / 100;
+    return Math.round(d * cadence * 60 / 1000 * 10) / 10;
+  };
+  const valSel = valeurCellule(plateau, pignon);
   document.getElementById("brGridHead").innerHTML = "<tr><th>Pignon</th>" +
     cols.map(n => `<th${n === plateau ? ' class="selCol"' : ""}>${n}</th>`).join("") + "</tr>";
   document.getElementById("brGridBody").innerHTML = BR.pignons.map(pg => {
     const cells = cols.map(pl => {
       const r = pl / pg, d = r * cir / 1000, v = d * cadence * 60 / 1000;
       const txt = mode === "braquet" ? fr(r, 2) : mode === "dev" ? fr(d, 2) : fr(v, 1);
-      return `<td${pl === plateau ? ' class="selCol"' : ""} data-pl="${pl}" data-pg="${pg}" title="Plateau ${pl} × pignon ${pg} — cliquer pour sélectionner">${txt}</td>`;
+      const proche = !(pl === plateau && pg === pignon) && Math.abs(valeurCellule(pl, pg) - valSel) <= 0.1 + 1e-9;
+      const cls = [pl === plateau ? "selCol" : "", proche ? "near" : ""].filter(Boolean).join(" ");
+      return `<td${cls ? ` class="${cls}"` : ""} data-pl="${pl}" data-pg="${pg}" title="Plateau ${pl} × pignon ${pg} — cliquer pour sélectionner">${txt}</td>`;
     }).join("");
     return `<tr${pg === pignon ? ' class="sel"' : ""}><th scope="row">${pg}</th>${cells}</tr>`;
   }).join("");
