@@ -319,6 +319,9 @@
   html.sombre .brGrid thead th.selCol{background:#472b27;color:#fdba74}
   html.sombre .brGrid tr.sel td{background:#4c2922;color:#fdba74}
   html.sombre .brGrid tr.sel th{background:#502e25;color:#fdba74}
+  /* Cellule sélectionnée : fond foncé pour la repérer immédiatement */
+  .brGrid tr.sel td.selCase{background:#c2410c;color:#fff;font-weight:700}
+  html.sombre .brGrid tr.sel td.selCase{background:#ea580c;color:#fff}
   /* Valeurs proches (± 0,1) de la case sélectionnée */
   .brGrid tbody td.near{background:#dbeafe;color:#1e3a8a}
   html.sombre .brGrid tbody td.near{background:#1e3a5f;color:#bfdbfe}
@@ -326,8 +329,10 @@
   .brGrid tbody td{cursor:pointer}
   .brGrid tbody td:hover{background:#fce9dd}
   .brGrid tr.sel td:hover{background:#f7d5c3}
+  .brGrid tr.sel td.selCase:hover{background:#9a3412}
   html.sombre .brGrid tbody td:hover{background:#3a2c33}
   html.sombre .brGrid tr.sel td:hover{background:#5b322a}
+  html.sombre .brGrid tr.sel td.selCase:hover{background:#f97316}
   /* Outil fréquence cardiaque : zones % FC max et Karvonen */
   .fcTableWrap{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
   .fcTable{width:100%;border-collapse:collapse;font-size:.78rem}
@@ -4327,8 +4332,9 @@ function grilleBraquet(cir, cadence, plateau, pignon){
     const cells = cols.map(pl => {
       const r = pl / pg, d = r * cir / 1000, v = d * cadence * 60 / 1000;
       const txt = mode === "braquet" ? fr(r, 2) : mode === "dev" ? fr(d, 2) : fr(v, 1);
-      const proche = !(pl === plateau && pg === pignon) && Math.abs(valeurCellule(pl, pg) - valSel) <= 0.1 + 1e-9;
-      const cls = [pl === plateau ? "selCol" : "", proche ? "near" : ""].filter(Boolean).join(" ");
+      const choisie = pl === plateau && pg === pignon;
+      const proche = !choisie && Math.abs(valeurCellule(pl, pg) - valSel) <= 0.1 + 1e-9;
+      const cls = [pl === plateau ? "selCol" : "", choisie ? "selCase" : "", proche ? "near" : ""].filter(Boolean).join(" ");
       return `<td${cls ? ` class="${cls}"` : ""} data-pl="${pl}" data-pg="${pg}" title="Plateau ${pl} × pignon ${pg} — cliquer pour sélectionner">${txt}</td>`;
     }).join("");
     return `<tr${pg === pignon ? ' class="sel"' : ""}><th scope="row">${pg}</th>${cells}</tr>`;
